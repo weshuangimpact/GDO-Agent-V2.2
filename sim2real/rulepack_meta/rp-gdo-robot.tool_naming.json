@@ -1,0 +1,27 @@
+{
+ "rulepack": "rp-gdo-robot.v2.0.0",
+ "split_groups": [
+  "move_grasp",
+  "move_place",
+  "move_retreat"
+ ],
+ "groups": [
+  "move_approach",
+  "move_grasp",
+  "move_transport",
+  "move_place",
+  "move_retreat",
+  "gripper_set"
+ ],
+ "phase_to_group": {
+  "approach": "move_approach",
+  "descend": "move_grasp",
+  "grasp": "gripper_set",
+  "lift": "move_transport",
+  "carry": "move_transport",
+  "place": "move_place",
+  "release": "gripper_set",
+  "retreat": "move_retreat"
+ },
+ "naming": "<group>; split groups: <group>__<target>"
+}

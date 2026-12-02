@@ -6,7 +6,7 @@
    "target": "shaft_top",
    "pre": "通過",
    "sb": "OK 0.1cm",
-   "mj": "OK 0.2cm",
+   "mj": "OK 0.1cm",
    "g": "成功",
    "m": "成功",
    "same": true
@@ -50,7 +50,7 @@
    "target": "shaft_top",
    "pre": "通過",
    "sb": "OK 0.1cm",
-   "mj": "OK 0.2cm",
+   "mj": "OK 0.1cm",
    "g": "成功",
    "m": "成功",
    "same": true
@@ -94,7 +94,7 @@
    "target": "shaft_top",
    "pre": "碰撞",
    "sb": "OK 0.1cm 碰撞1",
-   "mj": "MISS 碰撞2",
+   "mj": "OK 0.0cm 碰撞2",
    "g": "失敗",
    "m": "失敗",
    "same": true
@@ -103,11 +103,11 @@
    "case": "bt_collision",
    "i": 2,
    "target": "gear_top_right",
-   "pre": "碰撞",
-   "sb": "OK 0.0cm 碰撞1",
-   "mj": "MISS 碰撞2",
-   "g": "失敗",
-   "m": "失敗",
+   "pre": "通過",
+   "sb": "OK 0.0cm",
+   "mj": "OK 1.0cm",
+   "g": "成功",
+   "m": "成功",
    "same": true
   },
   {
@@ -125,9 +125,9 @@
    "case": "bt_collision",
    "i": "整體",
    "target": "",
-   "pre": "錯誤 2",
+   "pre": "錯誤 1",
    "sb": "FAIL 3/3",
-   "mj": "FAIL 1/3",
+   "mj": "FAIL 3/3",
    "g": "預檢退回",
    "m": "FAIL",
    "same": true
@@ -138,7 +138,7 @@
    "target": "shaft_top",
    "pre": "通過",
    "sb": "OK 0.1cm",
-   "mj": "OK 0.2cm",
+   "mj": "OK 0.1cm",
    "g": "成功",
    "m": "成功",
    "same": true
@@ -149,7 +149,7 @@
    "target": "gear_top_left",
    "pre": "通過",
    "sb": "OK 2.0cm",
-   "mj": "OK 0.0cm",
+   "mj": "OK 0.1cm",
    "g": "成功",
    "m": "成功",
    "same": true
@@ -171,7 +171,7 @@
    "target": "shaft_top",
    "pre": "通過",
    "sb": "OK 0.1cm",
-   "mj": "OK 0.2cm",
+   "mj": "OK 0.1cm",
    "g": "成功",
    "m": "成功",
    "same": true

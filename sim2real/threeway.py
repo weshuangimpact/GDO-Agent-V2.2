@@ -1,7 +1,7 @@
 # Milestone 13 item 8: sandbox / MuJoCo 4.1 / Newton 1.8 (CPU) three-way comparison (results + run time)
 import json, os
 O = 'out'
-MJ_WALL = {'bt_pass': 3.05, 'bt_sequence': 2.19}   # this machine, measured with gdo_mujoco.py (no rendering)
+MJ_WALL = {'bt_pass': 3.05, 'bt_sequence': 2.19}   # milestone 13 measurement (no rendering); MuJoCo verdicts rerun in milestone 14   # this machine, measured with gdo_mujoco.py (no rendering)
 rows = []
 for b in ['bt_pass', 'bt_sequence', 'bt_grasp_miss', 'bt_collision', 'bt_sequence_orig']:
     r = {}

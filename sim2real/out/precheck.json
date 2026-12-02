@@ -1,27 +1,22 @@
 {
  "bt_pass": {
   "errors": 0,
-  "warnings": 0,
   "items": []
  },
  "bt_grasp_miss": {
   "errors": 1,
-  "warnings": 0,
   "items": [
    "err #2 抓取點：任務 #2 gear_top_left：抓取高度 y=0.15 高於物件頂端 0.05 m（差 10.0 cm） → 抓取點不在物件內，會抓空 (MISS)"
   ]
  },
  "bt_collision": {
-  "errors": 2,
-  "warnings": 0,
+  "errors": 1,
   "items": [
-   "err #1 碰撞：任務 #1 shaft_top：抓取姿態下 夾爪掌↔bin_wall_n、手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點",
-   "err #2 碰撞：任務 #2 gear_top_right：抓取姿態下 手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
+   "err #1 碰撞：任務 #1 shaft_top：抓取姿態下 夾爪掌↔bin_wall_n、手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
   ]
  },
  "bt_sequence": {
   "errors": 0,
-  "warnings": 0,
   "items": []
  },
  "bt_sequence_刪除任務1": {
@@ -32,9 +27,8 @@
  },
  "bt_sequence_舊抓取點": {
   "errors": 1,
-  "warnings": 0,
   "items": [
-   "err #2 偏移：任務 #2 gear_top_left：抓取點沿夾爪閉合方向偏離物件中心 5.0 cm（上限 3.5 cm）→ 兩指無法跨在物件兩側，會抓空 (MISS)"
+   "err #2 偏移：任務 #2 gear_top_left：抓取點沿夾爪閉合方向偏離物件中心 5.0 cm（上限 2.0 cm）→ 兩指無法跨在物件兩側，會抓空 (MISS)"
   ]
  }
 }

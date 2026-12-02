@@ -24,11 +24,8 @@ CONTAINER = 'gdo-ursim'
 
 
 def split_tool(name):
-    """Tool name format: <cmd>_<phase>__<target> (same as sim_to_rule.py / gdo_upstream.py)"""
-    head = name.split('__', 1)[0]
-    for p in PHASES:
-        if head.endswith('_' + p): return head[:-len(p) - 1], p
-    return head, None
+    """Tool name format (milestone 14): <group> or <group>__<target>; the group decides the URScript (move_* -> movel, gripper_set -> DO0)"""
+    return name.split('__', 1)[0], None
 
 
 def stack():
@@ -57,7 +54,7 @@ def execute(cmds, prefix):
     from ursim_io import Recorder, URAdapter, to_ur, seg_dev, ang_err_deg
     rec = Recorder('127.0.0.1'); rec.start(); time.sleep(0.5)
     ad = URAdapter('127.0.0.1', rec, prefix)
-    first = next(c for c in cmds if c['cmd'] == 'move_l')
+    first = next(c for c in cmds if c['cmd'].startswith('move_'))
     ad.pre_position(to_ur(first))
     t0 = time.perf_counter()
     for c in cmds: ad.forward(c)
@@ -66,7 +63,7 @@ def execute(cmds, prefix):
     S = rec.samples
     rows, prev = [], to_ur(first)[:3]
     for s in ad.sent:
-        if s['cmd'] != 'move_l': continue
+        if not s['cmd'].startswith('move_'): continue
         seg = [x for x in S if s['t0'] <= x[0] <= s['t1'] + 0.02]
         end, tgt = (seg[-1][1] if seg else None), s['target_ur']
         c = next(x for x in cmds if x['seq'] == s['seq'])
@@ -77,8 +74,9 @@ def execute(cmds, prefix):
                      'path_dev_mm': round(1000 * max((seg_dev(x[1][:3], prev, tgt[:3]) for x in seg), default=0), 4),
                      'planned_s': round(c['t_end_s'] - c['t_start_s'], 3), 'actual_s': round(s['t1'] - s['t0'], 3)})
         prev = tgt[:3]
-    grips = [{'seq': s['seq'], 'cmd': s['cmd'], 'do0_end': bool([x for x in S if s['t0'] <= x[0] <= s['t1'] + 0.02][-1][2] & 1), 'expect': s['cmd'] == 'gripper_close'}
-             for s in ad.sent if s['cmd'] != 'move_l']
+    closed = {c['seq']: c['gripper_width_m'] < 0.05 for c in cmds if c['cmd'] == 'gripper_set'}
+    grips = [{'seq': s['seq'], 'cmd': s['cmd'], 'do0_end': bool([x for x in S if s['t0'] <= x[0] <= s['t1'] + 0.02][-1][2] & 1), 'expect': closed[s['seq']]}
+             for s in ad.sent if s['cmd'] == 'gripper_set']
     errs = [r['pos_err_mm'] for r in rows if r['pos_err_mm'] is not None]
     return {'sent': len(ad.sent), 'urscript': [s['urscript'] for s in ad.sent], 'pos_table': rows, 'gripper': grips,
             'pos_err_mm_mean': round(sum(errs) / len(errs), 4) if errs else None, 'pos_err_mm_max': max(errs) if errs else None,
@@ -114,12 +112,12 @@ def main():
     cmds = []
     for tc in received:
         cmd, phase = split_tool(tc['function']['name'])
-        c = json.loads(tc['function']['arguments']); c.update(cmd=cmd, phase=phase); cmds.append(c)
+        c = json.loads(tc['function']['arguments']); c['cmd'] = cmd; cmds.append(c)
     run = None
     if all_allow and not a.no_robot:
         run = execute(cmds, prefix=f'gdo_{sid[:8]}')
     after = None if a.no_robot else ursim_program_starts()
-    rp_path = os.path.join(st['rulepack_dir'], 'rp-gdo-robot.v1.0.0.json')
+    rp_path = os.path.join(st['rulepack_dir'], 'rp-gdo-robot.v2.0.0.json')
     vf = verify(ev_path, rp_path)
     rep = {
         'format': 'gdo.mvp_adjudicated_run/1', 'scenario': a.scenario, 'session_id': sid, 'evidence_file': ev_path,

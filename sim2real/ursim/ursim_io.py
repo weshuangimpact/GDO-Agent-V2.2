@@ -8,9 +8,16 @@ BASE_IN_GDO = (0.0, -0.35, 0.0)
 
 def to_ur(c):
     x, y, z = c['tcp_x_m'] - BASE_IN_GDO[0], c['tcp_y_m'] - BASE_IN_GDO[1], c['tcp_z_m'] - BASE_IN_GDO[2]
-    q = (c['tcp_qx'], c['tcp_qy'], c['tcp_qz'], c['tcp_qw'])
+    # 里程碑 14：姿態一律由「已裁決」的純量 rx/ry/rz（度，Z-up 固定軸 X→Y→Z，R = Rz·Ry·Rx）計算；指令中的四元數不參與執行
+    q = rpy_quat(c['rx_deg'], c['ry_deg'], c['rz_deg'])
     R = mat_mul(quat_mat(q), [[1, 0, 0], [0, -1, 0], [0, 0, -1]])   # GDO 夾爪朝下 ＝ UR 工具 z 軸朝下（Rx(π)）
     return [x, y, z, *rotvec(R)]
+
+
+def rpy_quat(rx, ry, rz):
+    a, b, c = [math.radians(v) / 2 for v in (rx, ry, rz)]
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    return (sa * cb * cc - ca * sb * sc, ca * sb * cc + sa * cb * sc, ca * cb * sc - sa * sb * cc, ca * cb * cc + sa * sb * sc)
 
 
 def quat_mat(q):
@@ -97,14 +104,14 @@ class URAdapter:
         return self._run(f"  movej(get_inverse_kin(p{fmt(pose)}), a=1.0, v=0.8)")
 
     def forward(self, c):
-        if c['cmd'] == 'move_l':
+        if c['cmd'].startswith('move_'):   # 里程碑 14：move_approach／move_grasp／move_transport／move_place → movel
             pose = to_ur(c)
             dist = None
             dt = max(0.05, c['t_end_s'] - c['t_start_s'])
             v = c['speed_limit_mps']
             body = f"  movel(p{fmt(pose)}, a=1.2, v={v:.3f})"
-        elif c['cmd'] in ('gripper_close', 'gripper_open'):
-            on = c['cmd'] == 'gripper_close'
+        elif c['cmd'] == 'gripper_set':     # gripper_width_m < 0.05 → 閉合（DO0 = 1）
+            on = c['gripper_width_m'] < 0.05
             body = f"  set_standard_digital_out(0, {'True' if on else 'False'})\n  sleep({max(0.05, c['t_end_s'] - c['t_start_s']):.3f})"
             pose = None
         else:

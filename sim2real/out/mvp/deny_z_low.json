@@ -1,13 +1,13 @@
 {
  "format": "gdo.mvp_adjudicated_run/1",
  "scenario": "deny_z_low",
- "session_id": "s20261202T140702-e8ee910e",
- "evidence_file": "C:\\agent\\gdo\\sim2real\\evidence_mvp\\s20261202T140702-e8ee910e.json",
+ "session_id": "s20261202T153837-5c04fce7",
+ "evidence_file": "C:\\agent\\gdo\\sim2real\\evidence_mvp\\s20261202T153837-5c04fce7.json",
  "adjudicator": "中介層裁決MVP（P3 軟體實施例，展示用代替 SVG 硬體；正式落地為 SVG 硬體）",
  "rulepack": {
   "rulepack_id": "rp-gdo-robot",
-  "version": "1.0.0",
-  "hash": "2e22c3b85fe691ed32defd345bcf6d42b80430e7ddf3b99680206c606af28983"
+  "version": "2.0.0",
+  "hash": "7adff96fb700f50d437a46fed24dd71a1927197adc4c4250a72f513db25ea11c"
  },
  "decision": "ALLOW",
  "tool_calls_proposed": 24,
@@ -16,8 +16,8 @@
  "denied": [
   {
    "index": 9,
-   "name": "move_l_descend__gear_top_left",
-   "rule_id": "r200.move_l_descend__gear_top_left.tcp_z_m",
+   "name": "move_grasp__gear_top_left",
+   "rule_id": "r200.move_grasp__gear_top_left.tcp_z_m",
    "reason": "tcp_z_m=0 < min 0.048"
   }
  ],
@@ -25,12 +25,12 @@
  "executed": false,
  "robot": "URSim e-series (UR10e, Docker)",
  "ursim_log_before": {
-  "count": 231,
-  "last": "2026-12-02_15:06:58:39840 01:04:13:180 INFO    - Starting program: gdo_s2026120_17"
+  "count": 42,
+  "last": "2026-12-02_16:38:33:19906 00:01:43:454 INFO    - Starting program: gdo_s2026120_17"
  },
  "ursim_log_after": {
-  "count": 231,
-  "last": "2026-12-02_15:06:58:39840 01:04:13:180 INFO    - Starting program: gdo_s2026120_17"
+  "count": 42,
+  "last": "2026-12-02_16:38:33:19906 00:01:43:454 INFO    - Starting program: gdo_s2026120_17"
  },
  "ursim_programs_received": 0,
  "verify": {

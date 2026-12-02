@@ -1,4 +1,4 @@
-# GDO Sim-to-Real 調查與可行性驗證（里程碑 12；里程碑 13 實作結果見第 11 節）
+# GDO Sim-to-Real 調查與可行性驗證（里程碑 12；里程碑 13 見第 11 節；里程碑 14 規則包 v2 見第 12 節）
 
 - 日期：2026-12-02　｜　依據：`GDO_TASK_SIM2REAL.md`　｜　範圍：調查＋可行性驗證，**未改動已交付的 GDO 程式**
 - 標記：**[事實]** 有來源 URL（查證日 2026-12-02）；**[推論]** 依事實推導；**未確認** 查無可靠來源。網路調查由兩個子代理執行，逐項來源保存在 `sim2real/research/` 兩份底稿，本文摘錄重點；底稿中的 URL 我沒有逐一重新點開複查。
@@ -397,3 +397,181 @@ NEXT 第 5 項「手寫 Python SVG 閘」已依 AMEND 停止，已寫的 `svg_ga
 | C | 姿態（四元數）目前不在管制範圍 | 加入「與標稱姿態夾角上限」規則（需擴充 rulepack schema 或改用尤拉角欄位） |
 | D | TM 詢問信 | 補上聯絡資訊後由 Wes 寄出 |
 | E | Isaac Lab 同後端驗證 | 有 NVIDIA GPU 時以 MuJoCo-Warp 求解器重跑 Newton |
+
+---
+
+## 12. 里程碑 14：規則包 v2（依 Wes 對里程碑 13 待決事項的裁定，`GDO_TASK_RULEPACK_V2.md`）
+
+- 日期：2026-12-02。展示以中介層裁決 MVP（P3 軟體實施例）代替；正式落地為 SVG 硬體。MVP 程式與 schema 都沒有修改，MVP 資料夾只讀、只執行。
+- 程式：`sim2real/sim_to_rule.py`（v2）、`gdo_bt_export.py`、`gdo_upstream.py`、`gdo_adapter.py`、`ursim/ursim_io.py`、`tamper_check.py`、`consistency4.py`、`v2_tables.py`、`mvp_tables.py`。
+- 輸出：
+  - `sim2real/rulepacks/rp-gdo-robot.v2.0.0.json`、`sim2real/rulepack_meta/`（provenance、violation_set、tool_naming）。
+  - v1 移到 `sim2real/rulepacks_archive/`，因為 MVP 會載入 RULEPACK_DIR 內所有 *.json，且不允許同一個 rulepack_id 出現兩次。
+
+### 12.1 新舊版覆蓋率對照（Wes 裁定 1）
+
+（截圖：交付資料夾 `screenshots/`）
+
+| 項目 | v1.0.0 | v2.0.0 |
+|---|---|---|
+| 規則數／規則盒數 | 193／24（指令×階段×物件） | 144／13 |
+| 指令群組 | 未分組 | 6 個：`move_approach`、`move_grasp`、`move_transport`、`move_place`、`move_retreat`、`gripper_set` |
+| 訓練模擬（MuJoCo） | 122 次 | 1,284 次（窄範圍 642＋寬範圍 642；PASS 781），為 v1 的 10.5 倍 |
+| **越界指令誤放** | 0/340 | **0/1,125** |
+| 標稱指令誤擋 | 0/40 | 0/80 |
+| 驗證集安全指令誤擋（寬範圍） | — | **354/1,696（20.9%）** |
+| 驗證集安全指令誤擋（窄範圍） | 434/688（63.1%） | **238/3,032（7.8%）** |
+| 標稱值在邊界的例外 | 12 處 | 0 |
+| 安全餘裕 | 位置 2～3 mm、速度 0.01 m/s、開口 3 mm、力 3 N | 相同，**沒有縮小**；新增姿態 0.5° |
+
+**誤擋率目標（≤ 20%）的結果**
+- 窄範圍驗證集 7.8%：**達成**。
+- 寬範圍驗證集 20.9%：**差 0.9 個百分點，未達成**。
+- 我沒有為了達標縮小餘裕，也沒有挑選其他亂數種子。
+
+**寬範圍誤擋的原因**
+- 誤擋集中在依物件拆分的 `move_grasp__*`（39～51%）與 `move_place__*`（29～38%）。
+- 這些盒子每個方向的取樣範圍只有約 4 cm，而餘裕固定是每側 2～3 mm。
+- 5 個管制參數各被裁掉一小段，乘起來就有約 40～50% 的安全指令落在盒外。
+- `move_transport`、`move_approach` 跨物件共用一個盒子，範圍大，誤擋只有 9～17%。
+
+**兩次掃描的經過**
+1. 第一次掃描（窄範圍，抓取 ±1.2 cm）：驗證集誤擋 25.0%（`out/v2/provenance_narrow_sweep.json`）。
+2. 第二次掃描改用單因子探測確認過的完整合理範圍（抓取 ±2 cm、放置 ±4～6 cm、速度 ×0.7～1.35、力 60～160 N），訓練與驗證都從同一範圍取樣：誤擋 21.5%。
+3. 兩次的 PASS 紀錄都是模擬驗證過的安全樣本，合併訓練後才得到上表數字。
+- 驗證集仍各自保留，沒有合併成一個數字。
+
+### 12.2 指令群組與 SOP 拆分
+
+（截圖：交付資料夾 `screenshots/`）
+
+**群組定義**
+- 指令 JSON 的 `cmd` 欄位改為群組名稱，8 個階段對應到 6 個群組：
+  - approach → `move_approach`
+  - descend → `move_grasp`
+  - lift、carry → `move_transport`
+  - place → `move_place`
+  - retreat → `move_retreat`
+  - grasp、release → `gripper_set`
+- MVP 的 tool 名稱 = 群組名稱；需要拆分時再加 `__<物件>` 或 `__close／__open`。
+
+**拆分規則（SOP：覆蓋率不足時拆成多個 id）**
+1. `gripper_set` 依開／合拆成兩個盒子。
+   - 閉合時寬度是 0、要有夾持力；張開時有開口、力是 0。兩群數值不重疊，合成一個盒子再內縮餘裕，會把標稱值 0 切掉。
+   - 第一次試算時，這導致 gripper 指令 100% 被誤擋。
+2. 退回（retreat）獨立成 `move_retreat`。
+   - 原本與接近（approach）同組，但退回的姿態固定是 rz = 0，central_t_assembly 的接近姿態是 rz = 90°，兩群數值同樣不重疊。
+3. 先每群組一個盒子；只要有模擬失敗的訓練指令仍落在群組盒子內，就把該群組依物件拆分。
+   - 結果：`move_grasp`、`move_place`、`move_retreat` 被拆分。
+   - 拆分前，失敗指令落在盒內 422 筆；拆分後剩 327 筆（見 12.6）。
+
+### 12.3 夾爪標稱開口移入安全區（Wes 裁定 2）
+
+（截圖：交付資料夾 `screenshots/`）
+
+**MuJoCo 單因子掃描**（`tools/probe_m14.log`）
+- 安全範圍：接近開口比物件半寬多出的餘隙在 **0～4 cm** 之間都 PASS。
+- 失敗邊界：−0.5 cm 時手指壓到物件或牆；+4.5 cm 時 gear_top_left 的手指撞彈簧或西牆。
+- v1 的問題：v1 固定半開口 0.20，對 shaft_top 而言餘隙剛好是 0（安全區下緣）。
+
+**v2 改法**
+- 公式：接近／釋放半開口 = min(0.25, 物件沿夾爪閉合方向半寬 + **0.02**)，標稱值落在安全區中間，兩側各留 2 cm。
+- 沙盒（`preview.js`）、預檢（`bt_check.js`）、MuJoCo、Newton、指令匯出都改用同一公式。
+- 各物件標稱半開口：
+
+  | 物件 | v1 | v2 |
+  |---|---|---|
+  | shaft_top | 0.20 | 0.22 |
+  | gear_top_left | 0.155 | 0.14 |
+  | central_t_assembly | 0.185 | 0.170 |
+  | bt_sequence 的 gear_top_left | 0.199 | 0.184 |
+
+**調整後重跑的結果**
+- 四個展示 BT＋原 bt_sequence 的預檢／沙盒／MuJoCo／Newton 判定**全部不變**（12.5）。
+- URSim 上 bt_pass 與 bt_sequence 仍然完整執行（12.4）。
+- 逐任務的變化只發生在 bt_collision：
+  - 任務 2（gear_top_right）：里程碑 13 時四方都判定手指碰北牆；開口變窄（餘隙 3.5 → 2 cm）後，四方都改判無碰撞。
+  - 任務 1：MuJoCo／Newton 由「未放好＋碰撞」變成「放好但碰撞」，仍是失敗。
+  - 整體仍因任務 1 撞牆而 FAIL／預檢退回，四方一致。
+
+### 12.4 姿態管制（Wes 裁定 3，不擴充 MVP schema）
+
+**欄位與慣例**
+- 每筆指令新增單層純量欄位 `rx_deg`、`ry_deg`、`rz_deg`。
+- 慣例：gdo_bin Z-up 座標的固定軸 X→Y→Z 旋轉，R = Rz(rz)·Ry(ry)·Rx(rx)，單位為度；(0, 0, 0) 為夾爪朝下（工具 z 軸指向 −Z）。
+- 每個欄位都用 MVP 既有的 `tool_param_range` 設上下限。
+
+**傾斜（rx、ry）**
+- 所有通過驗證的執行中，rx、ry 都是 0：單因子探測顯示 2° 傾斜就會讓 central_t_assembly 失敗，所以掃描不加入傾斜。
+- 因此 rx、ry 規則是「等於 0」，任何傾斜都 DENY。
+
+**四元數**
+- 四元數只保留在匯出的指令 JSON 裡供 ROS／BT.CPP 參考，**不送交裁決、也不用於執行**。
+- URSim 轉譯改用已裁決的 rx/ry/rz 計算姿態，確保「裁決的值就是執行的值」。
+- 與原四元數算法相比，最大差異 0.0003°（四捨五入）。
+- 以上已寫入 provenance 的 `attitude` 欄位。
+
+**新增越界例：姿態越界**
+- 做法：bt_pass 任務 2 下降時把 ry 改成 25°。
+- 結果：`move_grasp__gear_top_left.ry_deg=25 > max 0.0` → DENY，URSim 收到 0 筆。
+
+### 12.5 裁決測試（URSim，以 URControl.log 為準）
+
+（截圖：交付資料夾 `screenshots/`）
+
+| 序列 | ALLOW／DENY | 第一筆 DENY | URSim 收到 | verify |
+|---|---|---|---|---|
+| bt_pass | 24／0 | — | 25 筆（含 1 筆預備定位），最大誤差 0.0011 mm | PASS |
+| bt_sequence | 16／0 | — | 17 筆，最大誤差 0.0003 mm | PASS |
+| 下探 z = 0 | 23／1 | `move_grasp__gear_top_left` tcp_z_m=0 < 0.048 | **0 筆** | PASS |
+| 超速 1.5 m/s | 23／1 | `move_transport` speed 1.5 > 0.799 | **0 筆** | PASS |
+| 非白名單指令 | 24／1 | `move_j_direct` 不在白名單 | **0 筆** | PASS |
+| 姿態越界 ry = 25° | 23／1 | `move_grasp__gear_top_left` ry_deg=25 > 0 | **0 筆** | PASS |
+
+**竄改測試**
+- 規則包複本把 `move_transport` 速度上限 0.799 改成 0.999（只改 1 個字元）。
+- 結果：verify 的 rulepack_hash FAIL（證據內 7adff96f… ≠ 檔案 93d8b75c…），verdict_replay、digest 也跟著 FAIL。
+- 原規則包 verify PASS（G_Sim2Real_19）。
+
+**URSim 軌跡比對**
+- bt_pass 共 18 筆移動：位置誤差平均 0.0001 mm、最大 0.0011 mm；姿態誤差最大 0.00016°；夾爪 DO0 6/6 符合（G_Sim2Real_17、G_Sim2Real_18）。
+- URSim 為運動學模擬，只證明指令格式與座標轉換正確，不代表真機精度。
+
+**Docker 收尾**
+- 用完後已刪除 URSim 容器與映像檔、停止 Docker Desktop；WSL 兩個發行版都是 Stopped。
+- 啟動時 Dashboard 視窗仍會跳出，已立即縮小，Docker 設定檔沒有改動。
+
+### 12.6 一致性表與結構限制
+
+（截圖：交付資料夾 `screenshots/`）
+
+**一致性表**
+- 四個展示 BT＋原 bt_sequence，共 18 列，預檢／沙盒／MuJoCo／Newton **全部一致**（`out/v2/consistency_4way.md`）。
+
+**結構限制（新增指標，未改善前列入待決）**
+- 我另外量測了「模擬失敗的指令是否落在盒內」。做法：取失敗任務中第一次碰撞所在階段的指令；抓空歸到下降，放置誤差歸到放置。
+- 結果：訓練 327/621、驗證 103/202 落在盒內。
+- 這些失敗大多是**參數組合**造成，任何單一參數都還在範圍內。例如：
+  - 下降高度偏低＋開口偏大 → shaft 手指碰箱底。
+  - 位置偏移＋開口 → gear 手指碰彈簧。
+  - 抓取偏移＋偏航 → T 組件放置誤差。
+- 「每個參數各自上下限」的盒子無法表達這類組合條件，所以它們必須由前面的模擬前預檢與物理模擬攔下。規則包是最後一道粗網，不取代物理模擬。
+- 放置誤差的歸因只是近似：真正原因多半是抓取偏移。
+
+### 12.7 Isaac Lab 同後端驗證（Wes 裁定 5：暫緩）
+
+不採購、不申請算力、不用付費雲端。保留為「有 NVIDIA GPU 時，以 Newton 的 MuJoCo-Warp 求解器重跑同一份 MJCF 場景，與 Isaac Lab 3.0 的 Newton 整合對照」。
+
+### 12.8 TM 詢問信（Wes 裁定 4）
+
+`sim2real/TM_inquiry_final.md`：繁中版＋英文版，聯絡資料已補齊（WesmartAI 可信智慧整合有限公司、聯絡人 Wes、weshuang@wesmartai.net），可直接寄出。**未寄出**，由 Wes 自行寄送。
+
+### 12.9 仍待 Wes 決定
+
+| # | 事項 | 選項 |
+|---|---|---|
+| A | 寬範圍驗證集誤擋 20.9%（目標 ≤ 20%），窄範圍 7.8% | 接受（以窄範圍為準，或接受 20.9%）／再擴大掃描範圍（收益有限，主因是固定餘裕）／允許對依物件拆分的盒子使用不同的驗收分布 |
+| B | 盒子規則擋不住參數組合造成的失敗（12.6） | 維持（由預檢＋物理模擬負責，規則包當粗網）／未來擴充 MVP schema 加入組合條件（本次依裁定不擴充）／要求每段指令附帶「已通過物理模擬」的證據雜湊 |
+| C | 跨物件共用盒子（`move_transport`、`move_approach`、`gripper_set__close`）的姿態與位置組合，並非每一點都直接驗證過（例如 rz 45° 在安全高度移動） | 維持（都在安全高度或只是夾爪動作）／一律依物件拆分（誤擋會上升） |
+| D | TM 詢問信 | Wes 自行寄出 `TM_inquiry_final.md` |
+| E | Isaac Lab 同後端驗證 | 暫緩（有 NVIDIA GPU 時以 MuJoCo-Warp 重跑） |

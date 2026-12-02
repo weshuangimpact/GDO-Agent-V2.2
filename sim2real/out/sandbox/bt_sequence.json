@@ -1,10 +1,10 @@
 {
  "gdo_sandbox": "5.0",
- "generated_at": "2026-12-02T12:50:50.029Z",
+ "generated_at": "2026-12-02T14:57:10.920Z",
  "bt": {
   "_demo": {
    "title": "展示 4：依序推演—先移開障礙再夾取",
-   "expect": "ALLOW/PASS",
+   "expect": "預檢通過/PASS",
    "note": "任務 1 先把 shaft_top 移到放置區；任務 2 以 30° 斜向夾持 gear_top_left（抓取點在齒輪中心沿閉合方向 2 cm），其中一指會經過 shaft_top 原位置，所以必須先移走 shaft_top。里程碑 13 修正：原抓取點 [-0.35, 0.05, -0.365] 偏離齒輪中心太遠（垂直閉合方向 8.5 cm），真實摩擦夾持會把齒輪擠出去。"
   },
   "Action": "Sequence",
@@ -59,7 +59,7 @@
    }
   ]
  },
- "bt_sha256": "fcdfcd71f4bea9d2a6891fb2d24fb6c859b32905a1291e4f3d50874f3ce2f907",
+ "bt_sha256": "ca5c81fa71c9058d9e8654d754b4c05b3bc0dc4d8d26750a3002744ee2653cf7",
  "tasks": [
   {
    "index": 0,

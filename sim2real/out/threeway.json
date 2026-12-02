@@ -16,11 +16,11 @@
    "verdict": "PASS",
    "success": "3/3",
    "collisions": 0,
-   "sim_s": 37.84,
+   "sim_s": 37.8,
    "err_cm": [
-    0.22,
-    0.02,
-    0.7
+    0.05,
+    0.01,
+    0.69
    ],
    "wall_s": 3.05
   },
@@ -28,13 +28,13 @@
    "verdict": "PASS",
    "success": "3/3",
    "collisions": 0,
-   "sim_s": 37.84,
+   "sim_s": 37.8,
    "err_cm": [
-    0.2,
-    0.02,
-    0.69
+    0.06,
+    0.01,
+    0.7
    ],
-   "wall_s": 45.11
+   "wall_s": 32.21
   },
   "agree": true
  },
@@ -54,10 +54,10 @@
    "verdict": "PASS",
    "success": "2/2",
    "collisions": 0,
-   "sim_s": 25.52,
+   "sim_s": 25.56,
    "err_cm": [
-    0.22,
-    0.04
+    0.05,
+    0.14
    ],
    "wall_s": 2.19
   },
@@ -65,12 +65,12 @@
    "verdict": "PASS",
    "success": "2/2",
    "collisions": 0,
-   "sim_s": 25.52,
+   "sim_s": 25.56,
    "err_cm": [
-    0.2,
-    0.04
+    0.06,
+    0.03
    ],
-   "wall_s": 29.33
+   "wall_s": 24.2
   },
   "agree": true
  },
@@ -79,7 +79,7 @@
    "verdict": "FAIL",
    "success": "2/3",
    "collisions": 0,
-   "sim_s": 30.89,
+   "sim_s": 30.79,
    "err_cm": [
     0.07,
     null,
@@ -93,9 +93,9 @@
    "collisions": 0,
    "sim_s": 29.05,
    "err_cm": [
-    0.22,
+    0.05,
     null,
-    0.7
+    0.69
    ],
    "wall_s": null
   },
@@ -105,11 +105,11 @@
    "collisions": 0,
    "sim_s": 29.05,
    "err_cm": [
-    0.2,
+    0.06,
     null,
-    0.69
+    0.7
    ],
-   "wall_s": 32.02
+   "wall_s": 18.95
   },
   "agree": true
  },
@@ -117,7 +117,7 @@
   "sandbox": {
    "verdict": "FAIL",
    "success": "3/3",
-   "collisions": 2,
+   "collisions": 1,
    "sim_s": 38.09,
    "err_cm": [
     0.08,
@@ -128,27 +128,27 @@
   },
   "mujoco": {
    "verdict": "FAIL",
-   "success": "1/3",
-   "collisions": 4,
-   "sim_s": 26.26,
+   "success": "3/3",
+   "collisions": 2,
+   "sim_s": 38.24,
    "err_cm": [
-    null,
-    null,
-    1.06
+    0.0,
+    1.03,
+    1.07
    ],
    "wall_s": null
   },
   "newton": {
    "verdict": "FAIL",
-   "success": "1/3",
-   "collisions": 4,
-   "sim_s": 26.26,
+   "success": "3/3",
+   "collisions": 2,
+   "sim_s": 38.24,
    "err_cm": [
-    null,
-    null,
-    1.06
+    0.0,
+    1.03,
+    1.07
    ],
-   "wall_s": 30.18
+   "wall_s": 34.45
   },
   "agree": true
  },
@@ -157,7 +157,7 @@
    "verdict": "FAIL",
    "success": "1/2",
    "collisions": 0,
-   "sim_s": 20.12,
+   "sim_s": 20.02,
    "err_cm": [
     0.07,
     null
@@ -168,9 +168,9 @@
    "verdict": "FAIL",
    "success": "1/2",
    "collisions": 1,
-   "sim_s": 20.52,
+   "sim_s": 20.56,
    "err_cm": [
-    0.22,
+    0.05,
     null
    ],
    "wall_s": null
@@ -179,12 +179,12 @@
    "verdict": "FAIL",
    "success": "1/2",
    "collisions": 1,
-   "sim_s": 25.44,
+   "sim_s": 20.56,
    "err_cm": [
-    0.2,
-    13.3
+    0.06,
+    null
    ],
-   "wall_s": 26.36
+   "wall_s": 38.65
   },
   "agree": true
  }

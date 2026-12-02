@@ -1,6 +1,6 @@
 {
  "gdo_sandbox": "5.0",
- "generated_at": "2026-12-02T12:50:27.813Z",
+ "generated_at": "2026-12-02T14:56:57.846Z",
  "bt": {
   "_demo": {
    "title": "展示 3：抓取點貼牆 → 撞擊料箱（FAIL）",
@@ -108,14 +108,7 @@
    "placed": true,
    "placement_error_m": 0,
    "cycle_time_s": 12.592,
-   "collisions": [
-    {
-     "a": "gripper",
-     "b": "bin_wall_n",
-     "phase": "下降",
-     "t": 15.517
-    }
-   ]
+   "collisions": []
   },
   {
    "index": 2,
@@ -130,7 +123,7 @@
  "summary": {
   "total": 3,
   "success": 3,
-  "collisions": 2,
+  "collisions": 1,
   "total_time_s": 38.09,
   "verdict": "FAIL"
  },
@@ -138,7 +131,7 @@
  "goal_clauses": null,
  "goal_result": null,
  "static_check": {
-  "errors": 2,
+  "errors": 1,
   "warnings": 0,
   "findings": [
    {
@@ -146,12 +139,6 @@
     "task": 1,
     "rule": "碰撞",
     "text": "任務 #1 shaft_top：抓取姿態下 夾爪掌↔bin_wall_n、手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
-   },
-   {
-    "level": "err",
-    "task": 2,
-    "rule": "碰撞",
-    "text": "任務 #2 gear_top_right：抓取姿態下 手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
    }
   ]
  }

@@ -20,9 +20,9 @@ const SPEED_FAST = 0.6;          // m/s
 const SPEED_FINE = 0.25;         // m/s
 const ANG_SPEED = 1.6;           // rad/s
 const GRIP_SPEED = 0.35;         // m/s（開合）
-const GRIP_OPEN = 0.2;
+const GRIP_OPEN = 0.25;        // 夾爪開口上限（半開口）；里程碑 14 由 0.2 提高，標稱開口改由「物件半寬 + 餘隙」決定
 const GRIP_MIN = 0.012;
-const GRIP_CLEAR = 0.035;        // 接近時手指與目標的餘隙
+const GRIP_CLEAR = 0.02;         // 接近時手指與目標的餘隙（里程碑 14：MuJoCo 安全範圍 0～4 cm，取中間 2 cm）
 const FINGER_T = 0.018;          // 指厚（沿夾爪 X）
 const PALM_Y = 0.11;
 const FINGER_H = 0.115, FINGER_D = 0.06, FINGER_CY = (-0.025 + 0.09) / 2;
@@ -701,7 +701,7 @@ async function runTask(t) {
   highlightTarget(t.target);
   logEvent(`[${t.index + 1}/${n}] 開始：${t.target}`);
 
-  // 接近時張開：上限 GRIP_OPEN (0.2)，並依目標寬度 + 餘隙自動限制，避免手指掃到料箱牆或鄰近物件
+  // 接近時張開：上限 GRIP_OPEN (0.25)，並依目標寬度 + 餘隙自動限制，避免手指掃到料箱牆或鄰近物件
   const openW = Math.min(GRIP_OPEN, halfWidthAlongGripX(body, qGrasp) + GRIP_CLEAR);
   setPhase(0);
   await moveTo([ox, SAFE_Y, oz], qGrasp, SPEED_FAST, openW); checkToken(tok);

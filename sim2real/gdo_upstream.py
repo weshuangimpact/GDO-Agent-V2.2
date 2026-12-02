@@ -12,6 +12,7 @@ Scenarios:
   deny_z_low                  -> bt_pass task 2 descend z set to 0.0 m (below the safe bin-floor height)
   deny_speed                  -> bt_pass task 2 carry speed set to 1.5 m/s
   deny_unknown                -> a non-allowlisted command move_j_direct inserted after bt_pass task 1
+  deny_attitude               -> bt_pass task 2 descend (move_grasp) tilted: ry_deg = 25 (milestone 14)
 Start: uvicorn gdo_upstream:app --host 127.0.0.1 --port 8790 (cwd = sim2real; see mvp_stack.ps1)
 """
 from __future__ import annotations
@@ -27,11 +28,22 @@ app = FastAPI(docs_url=None, redoc_url=None)
 RECEIVED: list[dict] = []
 
 
-def tool_name(c): return f"{c['cmd']}_{c['phase']}__{c['target']}"   # same naming as sim_to_rule.py: command x phase x object
+import sys
+sys.path.insert(0, HERE)
+from gdo_bt_export import tool_name as _tool_name
+NAMING = os.path.join(HERE, 'rulepack_meta', 'rp-gdo-robot.tool_naming.json')
+NOT_SENT = ('cmd', 'tcp_qx', 'tcp_qy', 'tcp_qz', 'tcp_qw')   # 里程碑 14：四元數不送裁決（姿態以 rx/ry/rz 裁決與執行）
+
+
+def split_groups():
+    return json.load(open(NAMING, encoding='utf-8'))['split_groups'] if os.path.exists(NAMING) else []
+
+
+def tool_name(c): return _tool_name(c, split_groups())   # same naming as sim_to_rule.py: command group (split by target when Sim-to-Rule says so)
 
 
 def to_args(c):
-    a = {k: v for k, v in c.items() if v is not None and k not in ('cmd', 'phase')}
+    a = {k: v for k, v in c.items() if v is not None and k not in NOT_SENT}
     a['robot_id'] = ROBOT_ID
     return a
 
@@ -54,11 +66,13 @@ def scenario(name: str) -> list[dict]:
     cs = copy.deepcopy(load('bt_pass'))
     if name == 'deny_z_low':
         k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'descend'); cs[k]['tcp_z_m'] = 0.0
+    elif name == 'deny_attitude':
+        k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'descend'); cs[k]['ry_deg'] = 25.0
     elif name == 'deny_speed':
         k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'carry'); cs[k]['speed_limit_mps'] = 1.5
     elif name == 'deny_unknown':
         k = next(i for i, c in enumerate(cs) if c['task'] == 2) - 1
-        x = dict(cs[k]); x.update(cmd='move_j', phase='direct', phase_zh='關節直驅')   # tool name move_j_direct__<target>: not in the allowlist
+        x = dict(cs[k]); x.update(cmd='move_j_direct', phase='direct', phase_zh='關節直驅')   # tool name move_j_direct: not in the allowlist
         cs.insert(k + 1, x)
         for i, c in enumerate(cs, 1): c['seq'] = i
     else:

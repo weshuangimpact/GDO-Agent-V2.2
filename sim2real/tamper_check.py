@@ -2,16 +2,18 @@
 import json, os, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MVP = r'C:\agent\patent\3. 後設認知系統\實驗\中介層裁決MVP'
-rp = os.path.join(HERE, 'rulepacks', 'rp-gdo-robot.v1.0.0.json')
+VER = sys.argv[1] if len(sys.argv) > 1 else '2.0.0'   # milestone 14: rulepack v2
+rp = os.path.join(HERE, 'rulepacks', f'rp-gdo-robot.v{VER}.json')
 run = json.load(open(os.path.join(HERE, 'out', 'mvp', 'bt_pass.json'), encoding='utf-8'))
 ev = run['evidence_file']
 raw = open(rp, encoding='utf-8').read()
-key = '"max": 0.65'
-i = raw.index(key) + len('"max": 0.')
-tampered = raw[:i] + '9' + raw[i + 1:]           # 0.65 -> 0.95: exactly one character changed
+j = raw.index('"rule_id": "r200.move_transport.speed_limit_mps"')   # transport speed rule: change the first decimal digit of its max (relaxes the speed limit)
+i = raw.index('"max": 0.', j) + len('"max": 0.')
+new = '9' if raw[i] != '9' else '8'
+tampered = raw[:i] + new + raw[i + 1:]           # e.g. 0.65 -> 0.95: exactly one character changed
 assert sum(a != b for a, b in zip(raw, tampered)) == 1 and len(raw) == len(tampered)
 tdir = os.path.join(HERE, 'out', 'mvp', 'tamper'); os.makedirs(tdir, exist_ok=True)
-tp = os.path.join(tdir, 'rp-gdo-robot.v1.0.0.tampered.json')
+tp = os.path.join(tdir, f'rp-gdo-robot.v{VER}.tampered.json')
 open(tp, 'w', encoding='utf-8').write(tampered)
 env = {**os.environ, 'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONIOENCODING': 'utf-8'}
 py = os.path.join(MVP, '.venv', 'Scripts', 'python.exe')
@@ -21,7 +23,7 @@ def verify(rulepack):
 rc0, out0 = verify(rp)
 rc1, out1 = verify(tp)
 bad = [l.strip() for l in out1 if 'FAIL' in l or 'mismatch' in l.lower() or '[bad' in l or '[fail' in l.lower()]
-res = {'evidence_file': ev, 'changed': {'offset': i, 'from': raw[i], 'to': '9', 'context': raw[i - 30:i + 10].replace('\n', ' ')},
+res = {'evidence_file': ev, 'changed': {'offset': i, 'from': raw[i], 'to': new, 'rulepack': os.path.basename(rp), 'context': raw[i - 30:i + 10].replace('\n', ' ')},
        'original': {'returncode': rc0, 'status': 'PASS' if rc0 == 0 else 'FAIL'},
        'tampered_rulepack': tp, 'returncode': rc1, 'status': 'PASS' if rc1 == 0 else 'FAIL',
        'reason': ' / '.join(bad[:4]) or '\n'.join(out1[-4:]), 'reason_short': '規則包雜湊不符', 'output_tail': out1[-16:]}

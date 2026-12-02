@@ -1,6 +1,6 @@
 {
  "gdo_sandbox": "5.0",
- "generated_at": "2026-12-02T12:50:12.970Z",
+ "generated_at": "2026-12-02T14:56:38.187Z",
  "bt": {
   "_demo": {
    "title": "展示 2：抓取點偏離 → 抓取失敗（FAIL）",
@@ -100,7 +100,7 @@
    "grasp": "MISS",
    "placed": false,
    "placement_error_m": null,
-   "cycle_time_s": 6.092,
+   "cycle_time_s": 5.992,
    "collisions": []
   },
   {
@@ -117,7 +117,7 @@
   "total": 3,
   "success": 2,
   "collisions": 0,
-  "total_time_s": 30.89,
+  "total_time_s": 30.79,
   "verdict": "FAIL"
  },
  "goal": null,

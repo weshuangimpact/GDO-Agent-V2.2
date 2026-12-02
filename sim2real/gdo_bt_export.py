@@ -1,4 +1,4 @@
-"""GDO BT JSON 匯出（里程碑 12 §3.2）
+"""GDO BT JSON 匯出（里程碑 12 §3.2；里程碑 14 改為指令群組＋純量姿態 rx/ry/rz）
 
 把 GDO 的候選 BT（Sequence ＋ FindGraspPoint）轉成：
  (a) BehaviorTree.CPP v4 XML：每個 FindGraspPoint 展開成 8 個原子動作（與沙盒的 8 個階段一致），
@@ -20,7 +20,7 @@ from xml.sax.saxutils import quoteattr
 
 SAFE_Y, HOME = 0.7, (0.0, 1.2, 0.0)
 SPEED_FAST, SPEED_FINE, ANG_SPEED, GRIP_SPEED = 0.6, 0.25, 1.6, 0.35
-GRIP_OPEN = 0.2          # 半開口（單指到 TCP 的距離），全開口 = 2 × 0.2
+GRIP_OPEN = 0.25         # 半開口上限（單指到 TCP 的距離）；里程碑 14 起接近開口依物件計算（見 open_half）
 FORCE_LIMIT_N = 120.0     # 夾持力上限（與 MuJoCo 可行性模型一致；真機依夾爪規格）
 PHASES = ['approach', 'descend', 'grasp', 'lift', 'carry', 'place', 'release', 'retreat']
 PHASES_ZH = ['接近', '下降', '夾取', '抬升', '搬運', '放置', '釋放', '退回']
@@ -123,6 +123,53 @@ def export_xml(bt, name):
 '''
 
 
+# 里程碑 14（規則包 v2）：指令以「群組」命名，每個群組在規則包中有自己的盒子（tool_param_range）
+GROUP = {'approach': 'move_approach', 'descend': 'move_grasp', 'grasp': 'gripper_set', 'lift': 'move_transport',
+         'carry': 'move_transport', 'place': 'move_place', 'release': 'gripper_set', 'retreat': 'move_retreat'}
+GROUPS = ['move_approach', 'move_grasp', 'move_transport', 'move_place', 'move_retreat', 'gripper_set']
+# 退回（放置後升回安全高度）獨立成 move_retreat：它的姿態固定 rz = 0，與接近（rz = 物件姿態，例如 90°）是兩群分開的數值
+GRIP_CLEAR = 0.02          # 接近開口 = min(GRIP_OPEN_MAX, 物件沿夾爪閉合方向半寬 + 餘隙)；MuJoCo 安全餘隙 0～0.04 m，標稱取中間
+GRIP_OPEN_MAX = 0.25
+GRIP_CLOSE_BELOW_M = 0.05  # gripper_set：gripper_width_m 小於此值＝閉合（DO0 = 1），否則張開
+ATTITUDE_CONVENTION = ('rx_deg／ry_deg／rz_deg：夾爪姿態，gdo_bin Z-up 座標的固定軸 X→Y→Z 旋轉（R = Rz(rz)·Ry(ry)·Rx(rx)，'
+                       '即 roll／pitch／yaw），單位度；(0, 0, 0) ＝ 夾爪朝下（工具 z 軸指向 −Z）。rz 範圍 (−180, 180]。')
+_SIM = None
+
+
+def open_half(target, rot):
+    """接近／釋放開口（半開口）：與沙盒、MuJoCo 相同公式，物件幾何取自 gdo_mujoco 場景"""
+    global _SIM
+    import gdo_mujoco as gm
+    if _SIM is None: _SIM = gm.Sim()
+    hw, _, _ = _SIM.half_width(target, gm.R3(rot))
+    return round(min(GRIP_OPEN_MAX, hw + GRIP_CLEAR), 4)
+
+
+def quat_to_rpy_deg(q):
+    x, y, z, w = q
+    R = [[1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)],
+         [2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)],
+         [2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)]]
+    ry = math.asin(max(-1.0, min(1.0, -R[2][0])))
+    rx = math.atan2(R[2][1], R[2][2]); rz = math.atan2(R[1][0], R[0][0])
+    return [round(math.degrees(v), 3) + 0.0 for v in (rx, ry, rz)]
+
+
+def rpy_deg_to_quat(rx, ry, rz):
+    a, b, c = [math.radians(v) / 2 for v in (rx, ry, rz)]
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    return [sa * cb * cc - ca * sb * sc, ca * sb * cc + sa * cb * sc, ca * cb * sc - sa * sb * cc, ca * cb * cc + sa * sb * sc]
+
+
+def tool_name(c, split=()):
+    """MVP tool 名稱＝指令群組；SOP 拆分（覆蓋率不足時拆成多個 id）：
+    gripper_set 一律依模式拆成 gripper_set__close／gripper_set__open（閉合：寬度 0＋夾持力；張開：開口＋力 0，兩群數值不重疊）；
+    Sim-to-Rule 判定需依物件拆分的群組（split）再加 __<target>"""
+    if c['cmd'] == 'gripper_set':
+        return 'gripper_set__close' if c['gripper_width_m'] < GRIP_CLOSE_BELOW_M else 'gripper_set__open'
+    return f"{c['cmd']}__{c['target']}" if c['cmd'] in split else c['cmd']
+
+
 def export_commands(bt, name):
     """依時間排序的指令清單：每筆為一層 key-value，SVG 可逐 key 解析"""
     sha = hashlib.sha256(json.dumps(bt, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
@@ -131,7 +178,7 @@ def export_commands(bt, name):
     pos, q, grip = list(HOME), quat_xyz([0, 0, 0]), GRIP_OPEN
     prev_hash = '0' * 64
 
-    def push(task_i, target, phase_i, kind, new_pos=None, new_q=None, new_grip=None, speed=None, force=None):
+    def push(task_i, target, phase_i, new_pos=None, new_q=None, new_grip=None, speed=None, force=None):
         nonlocal t, pos, q, grip, prev_hash
         p1 = pos if new_pos is None else new_pos
         q1 = q if new_q is None else new_q
@@ -139,11 +186,13 @@ def export_commands(bt, name):
         dist = math.dist(pos, p1)
         dur = max(dist / speed if speed else 0, quat_angle(q, q1) / ANG_SPEED, abs(g1 - grip) / GRIP_SPEED, 0.15)
         rp, rq = to_robot(p1), q1
+        rx, ry, rz = quat_to_rpy_deg(rq)
         c = {
             'seq': len(cmds) + 1, 't_start_s': round(t, 3), 't_end_s': round(t + dur, 3),
             'task': task_i, 'target': target, 'phase': PHASES[phase_i], 'phase_zh': PHASES_ZH[phase_i],
-            'cmd': kind, 'frame_id': 'gdo_bin',
+            'cmd': GROUP[PHASES[phase_i]], 'frame_id': 'gdo_bin',
             'tcp_x_m': rp[0], 'tcp_y_m': rp[1], 'tcp_z_m': rp[2],
+            'rx_deg': rx, 'ry_deg': ry, 'rz_deg': rz,
             'tcp_qx': rq[0], 'tcp_qy': rq[1], 'tcp_qz': rq[2], 'tcp_qw': rq[3],
             'gripper_width_m': round(2 * g1, 4),
             'speed_limit_mps': speed if speed else 0.0,
@@ -161,21 +210,25 @@ def export_commands(bt, name):
         tg = n['Target']
         ox, oy, oz = n.get('offset_xyz', [0, 0, 0])
         dx, dy, dz = n.get('drop_xyz', [0, 0, 0])
-        qg, q0 = quat_xyz(n.get('rot_euler', [0, 0, 0])), quat_xyz([0, 0, 0])
-        # 開口：沙盒依物件寬度＋餘隙自動計算（需要場景幾何）；匯出時以全開 0.2 為上限，真機由 FindGraspPoint 實作決定
-        push(i, tg, 0, 'move_l', [ox, SAFE_Y, oz], qg, GRIP_OPEN, SPEED_FAST)
-        push(i, tg, 1, 'move_l', [ox, oy, oz], None, None, SPEED_FINE)
-        push(i, tg, 2, 'gripper_close', None, None, 0.0, None, FORCE_LIMIT_N)
-        push(i, tg, 3, 'move_l', [ox, SAFE_Y, oz], None, None, SPEED_FINE)
-        push(i, tg, 4, 'move_l', [dx, SAFE_Y, dz], q0, None, SPEED_FAST)
-        push(i, tg, 5, 'move_l', [dx, dy, dz], None, None, SPEED_FINE)
-        push(i, tg, 6, 'gripper_open', None, None, GRIP_OPEN, None)
-        push(i, tg, 7, 'move_l', [dx, SAFE_Y, dz], None, None, SPEED_FAST)
+        rot = n.get('rot_euler', [0, 0, 0])
+        qg, q0 = quat_xyz(rot), quat_xyz([0, 0, 0])
+        ow = open_half(tg, rot)   # 里程碑 14：標稱接近開口＝物件半寬＋2 cm 餘隙（與沙盒、MuJoCo 同一公式）
+        push(i, tg, 0, [ox, SAFE_Y, oz], qg, ow, SPEED_FAST)
+        push(i, tg, 1, [ox, oy, oz], None, None, SPEED_FINE)
+        push(i, tg, 2, None, None, 0.0, None, FORCE_LIMIT_N)
+        push(i, tg, 3, [ox, SAFE_Y, oz], None, None, SPEED_FINE)
+        push(i, tg, 4, [dx, SAFE_Y, dz], q0, None, SPEED_FAST)
+        push(i, tg, 5, [dx, dy, dz], None, None, SPEED_FINE)
+        push(i, tg, 6, None, None, ow, None)
+        push(i, tg, 7, [dx, SAFE_Y, dz], None, None, SPEED_FAST)
     return {
-        'format': 'gdo.commands/1', 'source': name, 'bt_sha256': sha,
+        'format': 'gdo.commands/2', 'source': name, 'bt_sha256': sha,
         'frame_id': 'gdo_bin', 'axes': 'Z-up；x_robot=x_gdo, y_robot=-z_gdo, z_robot=y_gdo；單位 m',
-        'quaternion_order': '[qx, qy, qz, qw]；rot_euler 依 three.js XYZ 解讀',
-        'note': '每筆指令為單層 key-value，hash = SHA-256(該筆內容含 prev_hash)；SVG 可逐筆驗證限制（速度、力、工作範圍）與雜湊鏈後放行。',
+        'groups': GROUPS, 'phase_to_group': GROUP,
+        'attitude_convention': ATTITUDE_CONVENTION,
+        'quaternion_order': '[qx, qy, qz, qw]；rot_euler 依 three.js XYZ 解讀。四元數僅供 ROS／BT.CPP 參考：送交裁決的指令不含四元數，URSim 轉譯由已裁決的 rx/ry/rz 計算',
+        'gripper_rule': f'gripper_set：gripper_width_m < {GRIP_CLOSE_BELOW_M} 為閉合，其餘為張開',
+        'note': '每筆指令為單層 key-value，hash = SHA-256(該筆內容含 prev_hash)；SVG 可逐筆驗證限制（速度、力、工作範圍、姿態）與雜湊鏈後放行。',
         'total_time_s': round(t, 3), 'count': len(cmds), 'commands': cmds,
     }
 

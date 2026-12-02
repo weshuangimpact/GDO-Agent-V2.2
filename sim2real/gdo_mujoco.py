@@ -20,7 +20,7 @@ BIN_FLOOR_TOP = 0.02
 SAFE_Y = 0.7
 HOME = (0, 1.2, 0)
 SPEED_FAST, SPEED_FINE, ANG_SPEED, GRIP_SPEED = 0.6, 0.25, 1.6, 0.35
-GRIP_OPEN, GRIP_MIN, GRIP_CLEAR = 0.2, 0.012, 0.035
+GRIP_OPEN, GRIP_MIN, GRIP_CLEAR = 0.25, 0.012, 0.02   # 里程碑 14：餘隙安全範圍 0～0.04 m（-0.005／0.045 失敗），標稱取中間 0.02；上限 0.25
 FINGER_T, FINGER_H, FINGER_D = 0.018, 0.115, 0.06
 FINGER_CY = (-0.025 + 0.09) / 2
 PALM_Y = 0.11
@@ -167,7 +167,7 @@ class Sim:
         # 去抖動：同一對接觸在 0.2 s 內斷續出現只算一次碰撞事件（接觸點在穿透邊界會閃爍）
         for other in now:
             if self.t - self.last_seen.get(other, -1e9) > 0.2:
-                self.events.append({'t': round(self.t, 3), 'task_target': self.cur_target, 'with': other})
+                self.events.append({'t': round(self.t, 3), 'task_target': self.cur_target, 'with': other, 'phase': getattr(self, 'phase', None)})
             self.last_seen[other] = self.t
         self.touching = now
 
@@ -211,7 +211,9 @@ class Sim:
         hw0, lo, hi = self.half_width(tg, R)
         open_w = min(GRIP_OPEN, hw0 + GRIP_CLEAR)
         res = {'index': i, 'target': tg}
+        self.phase = 'approach'   # 里程碑 14：碰撞事件記錄所在階段（Sim-to-Rule 用來歸因失敗指令）
         self.move_to([ox, SAFE_Y, oz], R, SPEED_FAST, open_w)
+        self.phase = 'descend'
         self.move_to([ox, oy, oz], R, SPEED_FINE)
         # 夾取前檢查：TCP 在物件包圍盒內（容許 3 cm，同沙盒）
         tcp = self.d.xpos[self.m.body('hand').id]
@@ -225,9 +227,11 @@ class Sim:
             res.update(grasp='MISS', placed=False, reason='TCP 不在目標包圍盒內')
         else:
             hw, _, _ = self.half_width(tg, R)
+            self.phase = 'grasp'
             self.move_to([ox, oy, oz], R, SPEED_FINE, grip_target(hw))   # 依夾爪模式決定目標開口，由力上限決定夾持力
             self.step_for(0.15)
             y0 = self.body_ref(tg)[2]
+            self.phase = 'lift'
             self.move_to([ox, SAFE_Y, oz], R, SPEED_FINE)
             lift = self.body_ref(tg)[2] - y0
             res['lift_m'] = round(float(lift), 4)
@@ -236,11 +240,15 @@ class Sim:
                 self.move_to([ox, SAFE_Y, oz], R, SPEED_FAST, open_w)
             else:
                 res['grasp'] = 'OK'
+                self.phase = 'carry'
                 self.move_to([dx, SAFE_Y, dz], R0, SPEED_FAST)
                 if cam and i == 1: self.snap('carry', cam)
                 slip = float(np.linalg.norm(self.body_ref(tg) - (self.pos + np.array([0, 0, 0]))))
+                self.phase = 'place'
                 self.move_to([dx, dy, dz], R0, SPEED_FINE)
+                self.phase = 'release'
                 self.move_to([dx, dy, dz], R0, SPEED_FINE, open_w)
+                self.phase = 'retreat'
                 self.move_to([dx, SAFE_Y, dz], R0, SPEED_FAST)
                 self.step_for(0.6)
                 rp = self.body_ref(tg)   # mujoco: x, y=-z3, z=y3

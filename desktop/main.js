@@ -257,12 +257,24 @@ ipcMain.handle('mvp:status', () => {
   const runs = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } })
     .filter((x) => x && x.format === 'gdo.mvp_adjudicated_run/1');
   if (!runs.length) return { available: false, reason: '尚無裁決結果' };
-  const order = ['bt_pass', 'bt_sequence', 'deny_z_low', 'deny_speed', 'deny_unknown'];
+  const order = ['bt_pass', 'bt_sequence', 'deny_z_low', 'deny_speed', 'deny_unknown', 'deny_attitude'];
   runs.sort((a, b) => (order.indexOf(a.scenario) + 99) % 99 - (order.indexOf(b.scenario) + 99) % 99);
   let tamper = null;
   const tp = path.join(dir, 'tamper_check.json');
   if (fs.existsSync(tp)) { try { tamper = JSON.parse(fs.readFileSync(tp, 'utf8')); } catch {} }
-  return { available: true, dir, tamper, runs: runs.map((r) => ({ scenario: r.scenario, decision: r.decision, proposed: r.tool_calls_proposed, allow: r.allow, deny: r.deny, executed: r.executed,
+  // 里程碑 14：規則包 v2 摘要（群組數、拆分、覆蓋率），讀 sim2real/rulepack_meta 的 provenance
+  let rpInfo = null;
+  const pp = path.join(cfg.simDir, 'rulepack_meta', 'rp-gdo-robot.provenance.json');
+  if (fs.existsSync(pp)) {
+    try {
+      const p = JSON.parse(fs.readFileSync(pp, 'utf8')), c = p.coverage || {}, g = p.groups || {};
+      rpInfo = { groups: (g.phase_to_group ? new Set(Object.values(g.phase_to_group)).size : null), split: g.split_groups || [], tools: Object.keys(p.bounds || {}).length,
+        rules: p.v1_vs_v2 && p.v1_vs_v2.v2 ? p.v1_vs_v2.v2.rules : null, falseAllow: `${c.false_allow}/${c.violation_commands}`,
+        simFailAllowed: `${(c.sim_failure_allowed_train || 0) + (c.sim_failure_allowed_validation || 0)}/${(c.sim_failure_commands_train || 0) + (c.sim_failure_commands_validation || 0)}`,
+        valFB: c.validation_false_block_rate, valFB_b: c.validation_b_false_block_rate, nominalFB: `${c.nominal_false_block}/${c.nominal_commands}`, trainRuns: c.train_runs, v1: p.v1_vs_v2 ? p.v1_vs_v2.v1 : null };
+    } catch {}
+  }
+  return { available: true, dir, tamper, rpInfo, runs: runs.map((r) => ({ scenario: r.scenario, decision: r.decision, proposed: r.tool_calls_proposed, allow: r.allow, deny: r.deny, executed: r.executed,
     ursim_programs_received: r.ursim_programs_received, verify: r.verify && r.verify.status, evidence_file: r.evidence_file, rulepack: r.rulepack, first_deny: (r.denied || [])[0] || null,
     pos_err_mm_max: r.run ? r.run.pos_err_mm_max : null })) };
 });
@@ -417,11 +429,14 @@ async function runHeadlessTest() {
     // Landing adjudication panel (demo: 中介層裁決MVP)
     await mainWin.webContents.executeJavaScript("refreshMvp().then(() => document.getElementById('mvpPanel').scrollIntoView({ block: 'center' }))");
     await sleep(800);
-    const mvp = await mainWin.webContents.executeJavaScript("document.getElementById('mvpBody').innerText.slice(0, 400)");
+    const mvp = await mainWin.webContents.executeJavaScript("document.getElementById('mvpBody').innerText.slice(0, 900)");
     log('落地裁決面板', JSON.stringify(mvp));
+    // 里程碑 14：面板須顯示規則包 v2、指令群組數與姿態越界序列（若裁決結果存在）
+    const okMvp = !fs.existsSync(path.join(simCfg().simDir, 'rulepack_meta', 'rp-gdo-robot.provenance.json')) || (mvp.includes('v2.0.0') && mvp.includes('指令群組') && mvp.includes('deny_attitude'));
+    log('規則包 v2 面板', okMvp);
     await shot(mainWin, '08_落地裁決面板');
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && okRename && okSim && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, step5_rename: rename, sim_backends: Object.fromEntries(Object.entries(sim.backends).map(([k, v]) => [k, v.available ? v.version : v.reason])), mujoco_recheck: simRes, mvp_panel: mvp, console_errors: errors };
+    const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && okRename && okSim && okMvp && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, step5_rename: rename, sim_backends: Object.fromEntries(Object.entries(sim.backends).map(([k, v]) => [k, v.available ? v.version : v.reason])), mujoco_recheck: simRes, mvp_panel: mvp, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);

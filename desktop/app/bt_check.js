@@ -27,7 +27,7 @@ const WALLS = {
 };
 const BIN = { lo: [-0.6, 0, -0.45], hi: [0.6, 0.3, 0.45] };
 // 夾爪幾何（相對 TCP，與 preview.js 相同）：掌半寬 0.08 × 0.02 × 0.04，中心在 TCP 上方 0.11 m；
-// 手指半寬 0.009 × 0.0575 × 0.03，接近時張開 = min(0.2, 目標沿夾爪 X 半寬 + 0.035)
+// 手指半寬 0.009 × 0.0575 × 0.03，接近時張開 = min(0.25, 目標沿夾爪 X 半寬 + 0.02)（里程碑 14）
 const PALM = { c: [0, 0.11, 0], h: [0.08, 0.02, 0.04] };
 const FINGER_H = [0.009, 0.0575, 0.03], FINGER_CY = 0.0325;
 const TCP_MARGIN = 0.03;   // 與沙盒判定 MISS 的包圍盒餘量相同
@@ -89,7 +89,7 @@ export function graspOffset(box, tcp, m) {
   const ax = col(0), az = col(2);
   const hx = Math.max(0.012, [0, 1, 2].reduce((s, a) => s + Math.abs(ax[a]) * half[a], 0));
   const hz = [0, 1, 2].reduce((s, a) => s + Math.abs(az[a]) * half[a], 0);
-  const open = Math.min(0.2, hx + 0.035);
+  const open = Math.min(0.25, hx + 0.02);
   return {
     s: Math.abs(d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]), sLim: Math.max(0, open - hx),
     p: Math.abs(d[0] * az[0] + d[1] * az[1] + d[2] * az[2]), pLim: hz / 2,
@@ -143,7 +143,7 @@ export function staticCheck(bt) {
     // 夾爪（掌 + 兩指，接近時的張開寬度）從安全高度下降到抓取姿態的掃掠範圍：不可碰到料箱牆或其他物件
     const m = rotMat(rot);
     const hx = [0, 1, 2].reduce((s2, a) => s2 + Math.abs(m[a][0]) * (box.hi[a] - box.lo[a]) / 2, 0);
-    const open = Math.min(0.2, Math.max(0.012, hx) + 0.035), fx = open + FINGER_H[0];
+    const open = Math.min(0.25, Math.max(0.012, hx) + 0.02), fx = open + FINGER_H[0];
 
     // 抓取點相對物件中心的偏移（里程碑 13）：與沙盒 graspOffset() 同一規則
     //  s＝沿夾爪閉合方向的偏移：超過「張開寬度 − 物件半寬」→ 兩指無法跨在物件兩側

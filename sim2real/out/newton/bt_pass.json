@@ -6,12 +6,12 @@
   {
    "index": 0,
    "target": "shaft_top",
-   "lift_m": 0.6455,
+   "lift_m": 0.6457,
    "grasp": "OK",
-   "placement_error_m": 0.002,
+   "placement_error_m": 0.0006,
    "placed": true,
    "carry_offset_m": 0.0245,
-   "cycle_time_s": 13.07,
+   "cycle_time_s": 13.19,
    "collisions": []
   },
   {
@@ -19,10 +19,10 @@
    "target": "gear_top_left",
    "lift_m": 0.6453,
    "grasp": "OK",
-   "placement_error_m": 0.0002,
+   "placement_error_m": 0.0001,
    "placed": true,
    "carry_offset_m": 0.0279,
-   "cycle_time_s": 12.13,
+   "cycle_time_s": 12.05,
    "collisions": []
   },
   {
@@ -30,10 +30,10 @@
    "target": "central_t_assembly",
    "lift_m": 0.5455,
    "grasp": "OK",
-   "placement_error_m": 0.0069,
+   "placement_error_m": 0.007,
    "placed": true,
    "carry_offset_m": 0.0311,
-   "cycle_time_s": 12.64,
+   "cycle_time_s": 12.56,
    "collisions": []
   }
  ],
@@ -41,8 +41,8 @@
   "total": 3,
   "success": 3,
   "collisions": 0,
-  "total_time_s": 37.84,
+  "total_time_s": 37.8,
   "verdict": "PASS"
  },
- "wall_s": 45.11
+ "wall_s": 32.21
 }
