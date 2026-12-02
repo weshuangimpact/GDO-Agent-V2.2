@@ -769,6 +769,8 @@ async function runAll() {
   report = null;
   setMode('run');
   logEvent(`開始執行排程：${tasks.length} 個任務`);
+  if (isDesktop) { try { window.gdo.notifyResult({ state: 'running', total: tasks.length }); } catch {} }
+  else { try { localStorage.setItem('gdo_sandbox_result', JSON.stringify({ state: 'running', total: tasks.length, ts: Date.now() })); } catch {} }
   try {
     for (let i = 0; i < tasks.length; i++) {
       curTask = i;

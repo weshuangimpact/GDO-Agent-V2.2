@@ -117,6 +117,9 @@
         #outGov { background: #0c1016; color: var(--muted); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line2); font-family: var(--mono); font-size: 12.5px; min-height: 52px; }
         #outGov.allow { color: var(--green); border-color: #2a6b47; background: #0f2219; }
         #outGov.reject { color: var(--red); border-color: #5a2630; background: #221015; }
+        #sysState[data-state="run"] { color: #9cc2ff; border-color: #2b4f8f; }
+        #sysState[data-state="ok"] { color: var(--green); border-color: #2a6b47; }
+        #sysState[data-state="bad"] { color: var(--red); border-color: #5a2630; }
         #outGov .gov-title { font-weight: 700; }
         #outGov .gov-sec { margin-top: 8px; font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
         #outGov .gov-sec ul { margin: 4px 0 0; padding-left: 20px; font-weight: 400; }
@@ -397,10 +400,12 @@
     let eStopTriggered = false;
 
     // ---------- 頁內提示（取代 alert） ----------
-    function toast(msg, type = '') {
+    function toast(msg, type = '', group = '') {
         const wrap = document.getElementById('toastWrap');
+        if (group) wrap.querySelectorAll(`.toast[data-group="${group}"]`).forEach(t => t.remove());   // 同組舊提示先清除（例：裁決 ALLOW／REJECT 不並存）
         const el = document.createElement('div');
         el.className = 'toast ' + type;
+        if (group) el.dataset.group = group;
         el.textContent = msg;
         wrap.appendChild(el);
         requestAnimationFrame(() => el.classList.add('show'));
@@ -419,7 +424,7 @@
         eStopTriggered = false;
         document.body.classList.remove('estopped');
         document.querySelectorAll('.btn-ai').forEach(b => { if (!b.classList.contains('loading')) b.disabled = false; });
-        document.getElementById('sysState').innerText = sysStateBase;
+        setSys(sysCur.text, sysCur.cls);
         toast('E-Stop 已解除，管線可繼續操作。', 'ok');
     }
 
@@ -486,7 +491,7 @@
     const stepState = { 1: 'active', 2: 'pending', 3: 'pending', 4: 'pending', 5: 'pending' };
     const stepExpanded = {};
     let govResult = null;   // 'ALLOW' | 'REJECT' | null
-    function setStep(n, st) { stepState[n] = st; delete stepExpanded[n]; renderStepper(); }
+    function setStep(n, st) { stepState[n] = st; delete stepExpanded[n]; renderStepper(); if (st === 'active') setSys(`Step ${n} 進行中`, 'run'); }
     function toggleStep(n) {
         const el = document.getElementById('step' + n);
         stepExpanded[n] = el.classList.contains('collapsed');
@@ -522,6 +527,15 @@
     const isDesktop = !!(window.gdo && window.gdo.isDesktop);
     let hasStoredKey = false;
     let sysStateBase = '系統狀態: 待機中';
+    // 系統狀態：待機中 → Step N 進行中 → ALLOW／REJECT → 沙盒執行中 → 沙盒 PASS／FAIL（以最新事件為準；E-Stop 時優先顯示 E-Stop）
+    let sysCur = { text: '待機中', cls: '' };
+    function setSys(text, cls = '') {
+        sysCur = { text, cls };
+        const el = document.getElementById('sysState');
+        el.dataset.state = cls;
+        if (!eStopTriggered) el.innerText = '系統狀態: ' + text + (sysVer && text === '待機中' ? ` · 本機模式 v${sysVer}` : '');
+    }
+    let sysVer = '';
 
     async function initDesktop() {
         if (!isDesktop) return;
@@ -531,8 +545,8 @@
         document.getElementById('geminiModel').value = s.model;
         refreshKeyNote(s.secureStorage);
         document.getElementById('geminiModel').addEventListener('change', e => window.gdo.setSettings({ model: e.target.value }));
-        sysStateBase = `系統狀態: 本機模式 v${s.version}`;
-        if (!eStopTriggered) document.getElementById('sysState').innerText = sysStateBase;
+        sysVer = s.version;
+        setSys(sysCur.text, sysCur.cls);
         window.gdo.onSandboxResult(showSandboxResult);
     }
     function refreshKeyNote(secure) {
@@ -582,6 +596,8 @@
     let lastSandbox = {};
     function showSandboxResult(r) {
         if (!r) return;
+        if (r.state === 'running') { setSys(`3D 沙盒執行中（${r.total} 個任務）`, 'run'); return; }
+        setSys(`沙盒 ${r.verdict} · ${r.success}/${r.total} · 碰撞 ${r.collisions}`, r.verdict === 'PASS' ? 'ok' : 'bad');
         // 存證後才會帶 entry_hash；同一次結果的後續通知保留先前的雜湊
         lastSandbox = (r.entry_hash || !lastSandbox.entry_hash || lastSandbox.total_time_s !== r.total_time_s) ? { ...r } : { ...lastSandbox, ...r, entry_hash: lastSandbox.entry_hash, file: lastSandbox.file };
         r = lastSandbox;
@@ -603,7 +619,7 @@
     // 瀏覽器版：沙盒分頁以 localStorage 回傳結果
     if (!isDesktop) {
         window.addEventListener('storage', e => { if (e.key === 'gdo_sandbox_result' && e.newValue) { try { showSandboxResult(JSON.parse(e.newValue)); } catch {} } });
-        try { const r = localStorage.getItem('gdo_sandbox_result'); if (r) showSandboxResult(JSON.parse(r)); } catch {}
+        try { const r = JSON.parse(localStorage.getItem('gdo_sandbox_result') || 'null'); if (r && r.state !== 'running') { showSandboxResult(r); setSys('待機中', ''); } } catch {}
     }
     initDesktop();
 
@@ -650,6 +666,7 @@
         const btn = document.querySelector(`#step${step} .btn-ai`);
         if (btn) { btn.classList.add('loading'); btn.disabled = true; }
         if (stepState[step] === 'pending') setStep(step, 'active');
+        setSys(`Step ${step} 進行中`, 'run');
         try {
             await sleep(250);
             if (step === 1) {
@@ -688,6 +705,7 @@
             if(targetStep === 4) getEditorJson('outPlan');
 
             if(targetStep === 5) {
+                document.querySelectorAll('#toastWrap .toast[data-group^="gov"]').forEach(t => t.remove());
                 const bt = getEditorJson('outCandidate');
                 if (!bt.Nodes) throw new Error("REJECT: 缺乏 Nodes 陣列");
                 // 接上 bt_check.js 靜態預檢：有任何「錯誤」→ REJECT（逐條列出）；只有「警告」→ ALLOW 並以黃字列出
@@ -704,7 +722,8 @@
                 govResult = 'ALLOW';
                 setStep(5, 'done');
                 stepExpanded[5] = true; renderStepper();
-                toast('治理裁決 ALLOW：可傳送至物理模擬或開啟 3D 沙盒驗證。', 'ok');
+                toast('治理裁決 ALLOW：可傳送至物理模擬或開啟 3D 沙盒驗證。' + (lastGovCheck && lastGovCheck.warnings ? `（預檢警告 ${lastGovCheck.warnings}）` : ''), lastGovCheck && lastGovCheck.warnings ? 'warn' : 'ok', 'gov');
+                setSys('ALLOW · 裁決通過', 'ok');
                 return;
             }
             for (let n = 1; n < targetStep; n++) stepState[n] = 'done';
@@ -722,7 +741,8 @@
                 govResult = 'REJECT';
                 if (stepState[5] === 'pending' || stepState[5] === 'done') stepState[5] = 'active';
                 renderStepper();
-                toast('治理裁決 REJECT：' + e.message, 'err');
+                toast('治理裁決 REJECT：' + e.message, 'err', 'gov');
+                setSys('REJECT · 已駁回', 'bad');
             } else {
                 toast(e.message, 'err');
             }
@@ -765,6 +785,7 @@
         for (let n = 1; n <= 5; n++) stepState[n] = n === 1 ? 'active' : 'pending';
         Object.keys(stepExpanded).forEach(k => delete stepExpanded[k]);
         govResult = null;
+        setSys('待機中', '');
         ['outVlm','outUnderstanding','outPlan','outCandidate'].forEach(id => document.getElementById(id).value = '');
         lastGovCheck = null;
         const gov = document.getElementById('outGov'); gov.innerText = '等待輸入...'; gov.className = '';
@@ -825,7 +846,7 @@
             toast(`📂 已載入展示檔：${d.title || name}（預期 ${d.expect || '?'}）`, 'ok');
             proceedToStep(5);
             // Step 4 的沙盒預覽不受 Step 5 影響：REJECT 的 BT 也開沙盒，觀察它為什麼會失敗
-            if (govResult !== 'ALLOW') toast('治理裁決 REJECT；仍開啟沙盒供觀察（不會傳送至物理模擬）。', 'warn');
+            if (govResult !== 'ALLOW') toast('治理裁決 REJECT；仍開啟沙盒供觀察（不會傳送至物理模擬）。', 'warn', 'gov-note');
             openPreviewPage({ autoplay: true });
         } catch (e) {
             toast('展示檔載入失敗：' + e.message, 'err');

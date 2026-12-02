@@ -17,12 +17,13 @@ export const SCENE = {
   central_t_assembly:   { lo: [-0.125, 0.02, -0.15], hi: [0.18, 0.22, 0.15] },
 };
 
-// 料箱四面牆（AABB）
+// 料箱四面牆與箱底（AABB）
 const WALLS = {
   bin_wall_n: { lo: [-0.6, 0, -0.46], hi: [0.6, 0.3, -0.44] },
   bin_wall_s: { lo: [-0.6, 0, 0.44], hi: [0.6, 0.3, 0.46] },
   bin_wall_w: { lo: [-0.61, 0, -0.45], hi: [-0.59, 0.3, 0.45] },
   bin_wall_e: { lo: [0.59, 0, -0.45], hi: [0.61, 0.3, 0.45] },
+  bin_floor: { lo: [-0.6, 0, -0.45], hi: [0.6, 0.02, 0.45] },
 };
 const BIN = { lo: [-0.6, 0, -0.45], hi: [0.6, 0.3, 0.45] };
 // 夾爪幾何（相對 TCP，與 preview.js 相同）：掌半寬 0.08 × 0.02 × 0.04，中心在 TCP 上方 0.11 m；
@@ -30,6 +31,7 @@ const BIN = { lo: [-0.6, 0, -0.45], hi: [0.6, 0.3, 0.45] };
 const PALM = { c: [0, 0.11, 0], h: [0.08, 0.02, 0.04] };
 const FINGER_H = [0.009, 0.0575, 0.03], FINGER_CY = 0.0325;
 const TCP_MARGIN = 0.03;   // 與沙盒判定 MISS 的包圍盒餘量相同
+const SAFE_Y = 0.7;        // 夾爪在安全高度水平移動，再垂直下降
 
 function num3(v) {
   if (!Array.isArray(v) || v.length < 3) return null;
@@ -77,8 +79,9 @@ const cm = (v) => (v * 100).toFixed(1) + ' cm';
 
 /**
  * 回傳 { items: [{ level: 'ok'|'warn'|'err', task: number|null, rule, text }], errors, warnings, tasks }
- * err  = 治理裁決 REJECT：Target 不存在、格式錯誤、抓取點不在物件內、夾爪在抓取姿態下碰到料箱牆、放置點超出範圍
- * warn = 仍 ALLOW，但列出提醒：重複 Target、缺少 drop_xyz（用預設值）、放置點在料箱內或互相太近
+ * 依任務順序推演場景（已完成任務的 Target 移到 drop_xyz），後續任務的檢查都用推演後的場景。
+ * err  = 治理裁決 REJECT：Target 不存在、格式錯誤、抓取點不在物件內、夾爪下降時碰到料箱牆或其他物件、放置點超出範圍
+ * warn = 仍 ALLOW，但列出提醒：重複 Target、缺少 drop_xyz（用預設值）、放置點在料箱內、互相太近或放置後重疊
  */
 export function staticCheck(bt) {
   const items = [];
@@ -92,41 +95,50 @@ export function staticCheck(bt) {
   if (!nodes.length) add('err', null, '結構', '找不到任何 FindGraspPoint 節點');
   else add('ok', null, '結構', `找到 ${nodes.length} 個 FindGraspPoint 節點`);
 
+  // 依任務順序推演場景：每完成一個任務，該 Target 從原位置移除，改以 drop_xyz 位置加入；後續任務都用推演後的場景
+  const scene = Object.fromEntries(Object.entries(SCENE).map(([k, b]) => [k, { lo: b.lo.slice(), hi: b.hi.slice(), moved: 0 }]));
   const seen = new Map();
   const drops = [];
   nodes.forEach((n, i) => {
     const k = i + 1;
     const id = String(n.Target ?? '');
-    const box = SCENE[id];
+    const box = scene[id];
     const tcp = num3(n.offset_xyz), rot = num3(n.rot_euler) || [0, 0, 0], drop = num3(n.drop_xyz);
     if (!box) { add('err', k, 'Target', `任務 #${k}：場景中沒有 Target「${id || '(空白)'}」→ 沙盒會略過`); return; }
-    if (seen.has(id)) add('warn', k, 'Target', `任務 #${k}：「${id}」與任務 #${seen.get(id)} 重複，第二次抓取時物件已被移走`);
+    if (seen.has(id)) add('warn', k, 'Target', `任務 #${k}：「${id}」與任務 #${seen.get(id)} 重複，第二次抓取時物件已被移到放置點`);
     else seen.set(id, k);
     if (!tcp) { add('err', k, '參數', `任務 #${k}：offset_xyz 需為 3 個數值`); return; }
     if (n.rot_euler !== undefined && !num3(n.rot_euler)) add('err', k, '參數', `任務 #${k}：rot_euler 格式錯誤（需為 3 個數值）`);
     if (n.drop_xyz !== undefined && !drop) add('err', k, '參數', `任務 #${k}：drop_xyz 格式錯誤（需為 3 個數值）`);
     else if (!drop) add('warn', k, '參數', `任務 #${k}：缺少 drop_xyz，將以預設 [0.9, 0.15, 0] 代替`);
+    const where = box.moved ? `（已於任務 #${box.moved} 移到放置點）` : '';
 
-    // 抓取點是否落在物件包圍盒內（與沙盒 MISS 判定同一規則；以初始場景估算）
+    // 抓取點是否落在物件包圍盒內（與沙盒 MISS 判定同一規則；用推演後的場景）
     const out = [0, 1, 2].map((a) => Math.max(box.lo[a] - TCP_MARGIN - tcp[a], 0, tcp[a] - box.hi[a] - TCP_MARGIN));
-    if (out.some((d) => d > 0)) {
-      const why = out[1] > 0 && tcp[1] > box.hi[1] ? `抓取高度 y=${tcp[1]} 高於物件頂端 ${box.hi[1]} m（差 ${cm(tcp[1] - box.hi[1])}）` : `抓取點偏離物件包圍盒 ${cm(Math.hypot(...out))}`;
-      add('err', k, '抓取點', `任務 #${k} ${id}：${why} → 抓取點不在物件內，會抓空 (MISS)`);
-    } else add('ok', k, '抓取點', `任務 #${k} ${id}：抓取點在物件範圍內`);
+    const graspOK = !out.some((d) => d > 0);
+    if (!graspOK) {
+      const why = out[1] > 0 && tcp[1] > box.hi[1] ? `抓取高度 y=${tcp[1]} 高於物件頂端 ${+box.hi[1].toFixed(3)} m（差 ${cm(tcp[1] - box.hi[1])}）` : `抓取點偏離物件包圍盒 ${cm(Math.hypot(...out))}`;
+      add('err', k, '抓取點', `任務 #${k} ${id}${where}：${why} → 抓取點不在物件內，會抓空 (MISS)`);
+    } else add('ok', k, '抓取點', `任務 #${k} ${id}${where}：抓取點在物件範圍內`);
 
-    // 夾爪（掌 + 兩指，接近時的張開寬度）在抓取姿態下是否與料箱牆重疊
+    // 夾爪（掌 + 兩指，接近時的張開寬度）從安全高度下降到抓取姿態的掃掠範圍：不可碰到料箱牆或其他物件
     const m = rotMat(rot);
-    const hx = [0, 1, 2].reduce((s, a) => s + Math.abs(m[a][0]) * (box.hi[a] - box.lo[a]) / 2, 0);
+    const hx = [0, 1, 2].reduce((s2, a) => s2 + Math.abs(m[a][0]) * (box.hi[a] - box.lo[a]) / 2, 0);
     const open = Math.min(0.2, Math.max(0.012, hx) + 0.035), fx = open + FINGER_H[0];
     const parts = [['夾爪掌', PALM], ['手指', { c: [-fx, FINGER_CY, 0], h: FINGER_H }], ['手指', { c: [fx, FINGER_CY, 0], h: FINGER_H }]];
-    const hits = [];
+    const wallHits = [], objHits = [];
     for (const [pname, part] of parts) {
       const bb = boxAABB(tcp, m, part);
-      for (const [wname, w] of Object.entries(WALLS)) if (overlap(bb, w)) hits.push(`${pname}↔${wname}`);
+      bb.hi[1] = Math.max(bb.hi[1], SAFE_Y);   // 下降路徑（垂直掃掠）
+      for (const [wname, w] of Object.entries(WALLS)) if (overlap(bb, w)) wallHits.push(`${pname}↔${wname}`);
+      for (const [oid, ob] of Object.entries(scene)) if (oid !== id && overlap(bb, ob)) objHits.push(`${pname}↔${oid}${ob.moved ? `（任務 #${ob.moved} 放置後）` : ''}`);
     }
-    if (hits.length) add('err', k, '碰撞', `任務 #${k} ${id}：抓取姿態下 ${[...new Set(hits)].join('、')} 會重疊 → 建議調整 rot_euler 或抓取點`);
+    if (wallHits.length) add('err', k, '碰撞', `任務 #${k} ${id}：抓取姿態下 ${[...new Set(wallHits)].join('、')} 會重疊 → 建議調整 rot_euler 或抓取點`);
     else add('ok', k, '碰撞', `任務 #${k} ${id}：抓取姿態下夾爪不碰牆`);
+    if (objHits.length) add('err', k, '干涉', `任務 #${k} ${id}：夾爪下降時 ${[...new Set(objHits)].join('、')} 會干涉 → 先移走該物件或調整抓取姿態`);
+    else add('ok', k, '干涉', `任務 #${k} ${id}：夾爪下降路徑不碰其他物件（依目前推演場景）`);
 
+    const dp = drop || [0.9, 0.15, 0];
     if (drop) {
       const inBin = drop[0] > BIN.lo[0] && drop[0] < BIN.hi[0] && drop[2] > BIN.lo[2] && drop[2] < BIN.hi[2];
       if (Math.abs(drop[0]) > 2 || Math.abs(drop[2]) > 2) add('err', k, '放置點', `任務 #${k}：drop_xyz 超出工作範圍 |x|,|z| ≤ 2`);
@@ -136,6 +148,25 @@ export function staticCheck(bt) {
         if (dist < 0.12) add('warn', k, '放置點', `任務 #${k}：放置點與任務 #${d.k} 只相距 ${cm(dist)}，可能堆疊`);
       }
       drops.push({ k, p: drop });
+    }
+
+    // 推演：抓得到的話，物件隨夾爪搬到放置點（夾爪由抓取姿態轉回 [0,0,0]，物件相對 TCP 的包圍盒一起旋轉），落到地面／箱底
+    if (graspOK) {
+      const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+      for (const cx of [box.lo[0], box.hi[0]]) for (const cy of [box.lo[1], box.hi[1]]) for (const cz of [box.lo[2], box.hi[2]]) {
+        const r = [cx - tcp[0], cy - tcp[1], cz - tcp[2]];
+        for (let a = 0; a < 3; a++) {
+          const v = dp[a] + m[0][a] * r[0] + m[1][a] * r[1] + m[2][a] * r[2];   // R^T · r
+          lo[a] = Math.min(lo[a], v); hi[a] = Math.max(hi[a], v);
+        }
+      }
+      const cxz = [(lo[0] + hi[0]) / 2, (lo[2] + hi[2]) / 2];
+      const floor = cxz[0] > BIN.lo[0] && cxz[0] < BIN.hi[0] && cxz[1] > BIN.lo[2] && cxz[1] < BIN.hi[2] ? 0.02 : 0;
+      const dy = floor - lo[1];
+      lo[1] += dy; hi[1] += dy;
+      const nb = { lo, hi, moved: k };
+      for (const [oid, ob] of Object.entries(scene)) if (oid !== id && overlap(nb, ob)) add('warn', k, '放置點', `任務 #${k}：${id} 放置後可能與 ${oid} 重疊`);
+      scene[id] = nb;
     }
   });
   return finish(items, nodes.length);
