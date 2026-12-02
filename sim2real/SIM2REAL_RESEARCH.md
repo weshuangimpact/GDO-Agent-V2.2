@@ -1,4 +1,4 @@
-# GDO Sim-to-Real 調查與可行性驗證（里程碑 12）
+# GDO Sim-to-Real 調查與可行性驗證（里程碑 12；里程碑 13 實作結果見第 11 節）
 
 - 日期：2026-12-02　｜　依據：`GDO_TASK_SIM2REAL.md`　｜　範圍：調查＋可行性驗證，**未改動已交付的 GDO 程式**
 - 標記：**[事實]** 有來源 URL（查證日 2026-12-02）；**[推論]** 依事實推導；**未確認** 查無可靠來源。網路調查由兩個子代理執行，逐項來源保存在 `sim2real/research/` 兩份底稿，本文摘錄重點；底稿中的 URL 我沒有逐一重新點開複查。
@@ -7,6 +7,8 @@
 ---
 
 ## 1. 摘要與建議路徑
+
+> **里程碑 13 更新（2026-12-02）**：架構依 `GDO_TASK_NEXT_AMEND.md` 修正為五層：① GDO 語意目標→BT、② Sim-to-Real、③ Sim-to-Rule、④ SVG 裁決、⑤ 具身智能。Step 5 改名「模擬前預檢」（預檢，不是裁決）。第 ④ 層的**展示以中介層裁決 MVP（P3 軟體實施例）代替；正式落地為 SVG 硬體**。本節以下的「治理閘」「SVG 矽裁決閘的標準輸入」等用語保留里程碑 12 的原文；新架構、URSim、Newton、Sim-to-Rule 與 MVP 裁決結果見第 11 節。第 10 節第 2、5、6、7 項已由 Wes 裁定並在第 11 節完成。
 
 **一句話建議**：先在 Windows 筆電上用 **MuJoCo（CPU、headless）做 GDO 治理閘之後的第二道物理複驗**，同時以 `gdo_bt_export.py` 產出的「單層 key-value 指令 JSON」作為 **SVG 矽裁決閘的標準輸入**，第一個實機對接選 **達明 TM（TMflow Simulator ＋ Listen Node）**，UR URSim（Docker）當免費、可重現的第二目標；Isaac Sim 留到有 RTX GPU（或 Taipei-1／TWCC）時再做。
 
@@ -222,3 +224,176 @@
 | `sim2real/research/` | 兩份調查底稿（含全部來源 URL） |
 | `sim2real/hw_check.json` | 第 2 節硬體檢查原始輸出 |
 | `sim2real/requirements.txt` | venv 套件 |
+
+---
+
+## 11. 里程碑 13：依 Wes 裁定與架構修正（GDO_TASK_NEXT＋AMEND）的實作結果
+
+- 日期：2026-12-02　｜　依據：`GDO_TASK_NEXT.md`（第 5 項作廢）＋`GDO_TASK_NEXT_AMEND.md`（優先）
+- 本節所有數字取自本機實際執行的輸出檔（路徑附在各小節）。
+
+### 11.1 系統架構（AMEND §3）
+
+![GDO 系統架構](../desktop/docs/architecture_zh.png)
+
+*圖 11-1：五層架構（`desktop/docs/architecture_zh.png`／`_en.png`，SVG 同名）。第 ④ 層以虛線框表示可抽換：**展示以中介層裁決 MVP（P3 軟體實施例）代替；正式落地為 SVG 硬體**。*
+
+| 層 | 內容 | 本次實作 |
+|---|---|---|
+| ① 語意目標 → BT | GDO Step 1～4 | 沿用（里程碑 11.5） |
+| （預檢） | Step 5 改名「模擬前預檢」，只決定 BT 值不值得送進模擬；**預檢，不是裁決** | 改名＋新增「偏移」規則 |
+| ② Sim-to-Real | 3D 沙盒 → MuJoCo／Newton → URSim／TMflow | MuJoCo 接進 GDO、Newton CPU、URSim 實跑 |
+| ③ Sim-to-Rule | 模擬通過紀錄＋擾動掃描 → 規則包 | `sim2real/sim_to_rule.py` |
+| ④ SVG 裁決 | 逐筆裁決動作指令 | 展示：中介層裁決 MVP（只讀只執行） |
+| ⑤ 具身智能 | adapter 唯一出口 → URSim | `sim2real/gdo_adapter.py` |
+
+證據鏈三段：GDO 本機雜湊鏈（沙盒報告＋MuJoCo 複驗＋3 張截圖，prev_hash 串接）→ MVP 證據單元（事件雜湊鏈＋Ed25519 簽章，綁定規則包雜湊）→ 第三方以 `verify.py` 重放。快迴圈只把 ALLOW 紀錄給前端參考；**BLOCK 紀錄只進慢迴圈（工程師校準規則包），不回饋給產生端**。
+
+### 11.2 TM 詢問信（NEXT 第 1 項）
+
+`sim2real/TM_inquiry.md`：第一部分是 21 項公開資訊整理（附 URL），第二部分是 8 個問題的詢問信草稿（聯絡資訊留空）。**未註冊任何帳號**。
+- [事實] TMflow 2.16 以後內建 Simulator，可測 Listen Node；tm2_ros2 支援 TMflow ≥ 2.14。
+- **未確認**：Simulator 是否需授權、可否離線、可否在一般 Windows 筆電執行、下載是否限會員。這些是信裡要問的問題。
+
+### 11.3 URSim 實測（NEXT 第 2 項）
+
+- 環境：Docker Desktop（背景啟動）＋`universalrobots/ursim_e-series`（PolyScope 5.26.3，`ROBOT_MODEL=UR10` → UR10e），只開 `127.0.0.1:30001-30004`。
+- 做法：每筆 GDO 指令轉成一小段 URScript 經 30002 送出；用 RTDE（`ur_rtde`，500 Hz）讀回 TCP，並以 `output_int_register_12` 判斷每段開始與結束。URSim 端以 `/ursim/URControl.log` 的「Starting program」行數作為收到幾筆程式的證據。
+- 座標：`p_ur = p_gdo + (0, 0.35, 0)`，姿態 `R(rot_euler)·Rx(π)`（夾爪朝下）。
+- 結果（經中介層裁決 MVP 全部 ALLOW 後執行，`sim2real/out/mvp/ursim_error_table.md`）：
+
+| 序列 | 移動 | 夾爪 DO0 | 位置誤差 平均／最大 | 姿態誤差最大 | 實耗 |
+|---|---|---|---|---|---|
+| bt_pass | 18 筆 | 6/6 符合 | 0.0001／0.0011 mm | 0.0003° | 44.7 s（規劃 37.8 s） |
+| bt_sequence | 12 筆 | 4/4 符合 | 0.0／0.0 mm | 0.0003° | 29.3 s |
+
+- **解讀**：URSim 是運動學模擬（沒有物件與夾持力），誤差接近 0 只代表「指令格式、座標與單位轉換、姿態慣例」正確，不代表真機精度。實耗比規劃多出的時間主要是每段程式的啟動開銷（每筆 URScript 都是獨立程式）；真機應改成單一程式＋RTDE 串流。
+- 結束後已刪除容器與這次下載的映像檔、停止 Docker Desktop；WSL 兩個發行版都是 Stopped。Docker 設定檔沒有被修改。
+- 意外狀況：`docker desktop start -d` 仍跳出 Dashboard 視窗，我立刻把它縮到最小（未取得焦點）。啟動 Docker 也連帶自動啟動另一個專案的 `ohacss-*` 容器；這些容器我沒有個別操作，停止 Docker Desktop 時一併停止。
+
+### 11.4 ROS 2／MoveIt（NEXT 第 3 項：本次不做）
+
+理由：
+1. 需在 WSL Ubuntu 內用 `sudo apt` 安裝 ROS 2 Humble＋MoveIt 2，屬系統層變更。
+2. 目前的 MuJoCo／Newton 場景只有浮動夾爪、沒有手臂模型，MoveIt 的價值（可達性、碰撞規劃）要等換上 UR5e／TM 手臂模型才顯現。
+3. 本次的指令層驗證已由 URSim（UR 原廠控制器軟體）直接完成，MoveIt 不是落地裁決展示的必要環節。
+
+建議等第一個實機廠商確定後，再以 MoveIt Task Constructor 對接。
+
+### 11.5 Isaac Sim（NEXT 第 4 項：保留為選項）
+
+本筆電沒有 NVIDIA GPU（Intel Iris Xe），Isaac Sim 無法執行。保留第 10 節的兩條路：大A+ Taipei-1 OVX 徵案，或 RTX 4080 16 GB 以上工作站。
+
+### 11.6 bt_sequence 偏心抓取修正（NEXT 第 6 項）
+
+- **預檢新增「偏移」規則**（`bt_check.js` 的 `graspOffset`）：
+  - 沿夾爪張合方向的偏移 s 不可超過「開口 − 物件半寬」（超過即兩指無法跨在物件兩側）；
+  - 沿手指厚度方向的偏移 p 不可超過物件半深（超過即只夾到邊緣）；
+  - 容許 2 mm。
+- **沙盒夾取**：同一判斷寫進沙盒，兩指沒有跨住物件就判 MISS。
+- **放置門檻**：沙盒與 MuJoCo 都收緊為 3 cm（原沙盒為 12 cm）。
+- **bt_sequence**：gear_top_left 抓取點改為 `[-0.3827, 0.05, -0.29]`，`rot_euler [0, 0.5236, 0]`（繞 y 轉 30°，兩指避開 shaft 原位置並跨住齒輪）。
+- 一致性（`sim2real/out/consistency.md`，截圖 `G_Sim2Real_06`）：5 個 BT（4 個展示 BT＋原 bt_sequence）共 18 列逐任務判定，**預檢／沙盒與 MuJoCo 全部一致**。
+  - bt_sequence：兩引擎都 PASS 2/2。
+  - 原 bt_sequence：預檢「偏移」退回，沙盒與 MuJoCo 都在任務 2 MISS。
+  - 劇本 B：目標仍 3/3 達成（`tools/test_goal_m13.log`）。
+
+### 11.7 MuJoCo 複驗接進 GDO（NEXT 第 7 項）
+
+- **模擬器介面層**：區塊 3 的 Isaac Mock 改成後端選單 `isaac-mock`（原行為）／`mujoco`／`newton`。Electron 以子行程（`windowsHide`）呼叫 `gdo_mujoco.py`／`gdo_newton.py`。
+- **python.exe 路徑**：可在區塊 1「模擬器後端設定」修改。預設偵測 `C:\agent\gdo\sim2real\.venv`（Newton 用 `.venv-newton`）；偵測不到時，該後端停用並顯示「未安裝 MuJoCo 環境」。
+- **對照畫面**：區塊 3 新增「沙盒 vs MuJoCo 對照」，逐任務比較並附 3 張 offscreen 截圖。
+- **證據鏈**：結果與 3 張圖的 SHA-256 以 `kind: mujoco_recheck` 寫入本機證據鏈，`prev_hash` 指向沙盒報告；開發版 headless 測試會驗證這個串接。
+- **安裝檔**：不含 Python；建立環境的步驟寫在手冊「模擬器後端設定」。
+
+### 11.8 Newton 物理引擎（CPU 模式，NEXT 第 8 項）
+
+- 環境：Newton 1.8.0 指定 `mujoco ~= 3.17`，與 GDO 的 MuJoCo 4.1 衝突，所以另建 `sim2real/.venv-newton`（newton 1.8.0、warp-lang 1.20.0、mujoco 3.17.0，見 `requirements-newton.txt`）。
+- 做法（`gdo_newton.py`）：用 `ModelBuilder.add_mjcf` 載入與 `gdo_mujoco.py` **同一份 MJCF 場景**，以 `SolverMuJoCo(use_mujoco_cpu=True)` 步進；任務流程、判定與報告欄位沿用 `gdo_mujoco.Sim`。調整項目：
+  - 夾爪位姿改用 `joint_X_p`＋`notify_model_changed` 驅動；
+  - `shape_gap` 歸零（預設 0.1 會造成 29 次假碰撞）；
+  - 開啟 multiccd。
+- 三方對照（`sim2real/out/threeway.md`，截圖 `G_Sim2Real_07`）：
+
+| BT | 3D 沙盒 | MuJoCo 4.1 | Newton 1.8（CPU） | 三方一致 |
+|---|---|---|---|---|
+| bt_pass | PASS 3/3 | PASS 3/3（實耗 3.05 s） | PASS 3/3（實耗 45.1 s） | ✔ |
+| bt_sequence | PASS 2/2 | PASS 2/2（2.19 s） | PASS 2/2（29.3 s） | ✔ |
+| bt_grasp_miss | FAIL 2/3 | FAIL 2/3 | FAIL 2/3 | ✔ |
+| bt_collision | FAIL（碰撞 2） | FAIL 1/3（碰撞 4） | FAIL 1/3（碰撞 4） | ✔ |
+| 原 bt_sequence | FAIL 1/2 | FAIL 1/2 | FAIL 1/2 | ✔ |
+
+- **實耗**：MuJoCo 不含算圖。Newton 含 Warp JIT 首次編譯與 4～6 張算圖，且與 Sim-to-Rule 掃描同時佔用 CPU；暖機後約為實際時間的 1.3～2.7 倍。
+- **mujoco_warp 的 CPU 路徑不採用**：約只有實際速度的 0.01 倍，而且 nefc 溢位。
+- **引擎版本效應**：純 MuJoCo 3.17 的 shaft 放置誤差是 2.71 cm，MuJoCo 4.1 只有 0.23 cm。差異來自 MuJoCo 版本，不是 Newton。
+- **GDO 後端**：已加入 `newton` 選項（需 `.venv-newton`）。
+- **關於「與 Isaac Lab 同一物理後端」**：[事實] Isaac Lab 官方文件說明 Isaac Lab 3.0 Beta（develop 分支、實驗性）以 Newton 為物理引擎，整合目前主要使用 **MuJoCo-Warp 求解器（GPU）**（[Isaac Lab：Newton Physics Integration](https://isaac-sim.github.io/IsaacLab/main/source/experimental-features/newton-physics-integration/index.html)；[NVIDIA Newton](https://developer.nvidia.com/newton-physics)，查證日 2026-12-02）。本次用的是 Newton 的 `SolverMuJoCo` **CPU 路徑**，不是 MuJoCo-Warp GPU 求解器。所以只能寫「與 Isaac Lab 3.0 Beta 使用同一個 Newton 引擎框架與同一份 MJCF 場景」，**不寫「與 Isaac Lab 同一物理後端」**；要寫這句，需在有 NVIDIA GPU 的機器改用 MuJoCo-Warp 求解器重跑。
+
+### 11.9 Sim-to-Rule 規則包（AMEND §2.2）
+
+- **程式與產出**：
+  - 程式 `sim2real/sim_to_rule.py`；
+  - 規則包 `sim2real/rulepacks/rp-gdo-robot.v1.0.0.json`（`wesmartai.rulepack.v2`）；
+  - 附檔 `sim2real/rulepack_meta/rp-gdo-robot.provenance.json`（BT 雜湊、每次執行參數與結果、引擎版本、安全餘裕、覆蓋率、規則包 SHA-256）。附檔放在規則包資料夾外，因為 MVP 會載入 `RULEPACK_DIR` 下所有 JSON。
+- **欄位分類**：
+  - 識別欄位：指令名稱 `{指令}_{階段}__{物件}` 走白名單；`robot_id` 走 EQ（1001，以 min = max 表示，因為 v2 schema 沒有字串 EQ）。
+  - 管制參數：TCP x/y/z、速度、角速度、夾爪開口、力量，設上下限。
+  - 不管制：時間、序號、雜湊、frame_id、姿態四元數。
+- **非對稱保守**：
+  - 上下限取模擬通過範圍再往內縮安全餘裕（水平 3 mm、高度 2 mm、速度 0.01 m/s、角速度 0.05 rad/s、開口 3 mm、力 3 N；每側取 min(餘裕, 範圍/4)）。
+  - 例外：若某側邊界就是模擬直接驗證過的標稱值，那一側不內縮（12 個參數屬於這種情況，主要是夾爪半開口 0.20 m，因為 0.195 m 已確認會失敗）。
+  - 缺參數一律 DENY（fail closed）。
+- 掃描：MuJoCo 4.1 擾動
+  - 抓取點水平 ±6 mm、垂直 −4～+5 mm；放置點水平 ±3 cm、垂直 ±2 cm；
+  - 速度 ×0.85～1.1；半開口 0.20～0.21 m；力 100～140 N。
+- 覆蓋率（`sim2real/out/mvp/rulepack_summary.md`，截圖 `G_Sim2Real_08`）：
+
+| 項目 | 結果 |
+|---|---|
+| 執行次數 | 訓練 122 次（PASS 90）＋驗證 42 次（PASS 34，不參與定規則）；排除 FAIL 40 次（失敗任務中 35 個是下探時碰到箱底、8 個碰到西牆） |
+| 規則數 | 193 條（24 個工具） |
+| 標稱指令誤擋 | **0／40** |
+| 越界指令誤放 | **0／340**（每個參數推出安全範圍外、未知指令、錯誤 robot_id、缺參數） |
+| 訓練集安全指令誤擋 | 1078／1800（59.9%） |
+| 驗證集安全指令誤擋率 | 434／688（**63.1%**） |
+
+- **解讀**：誤擋率高是安全餘裕造成的。擾動範圍本身只有約 ±6 mm，每側再內縮 2～3 mm 後只剩中間一半。這是「寧可誤擋、不可誤放」的設計結果，代價是擾動過的安全指令大多會被擋。要降低誤擋，可以擴大掃描範圍或縮小餘裕，但都會改變安全邊界，所以列為待決事項。
+
+### 11.10 中介層裁決 MVP 代替 SVG 展示（AMEND §2.3）
+
+> 展示以中介層裁決 MVP（P3 軟體實施例）代替；正式落地為 SVG 硬體。MVP 資料夾只讀、只執行，沒有修改任何檔案（以環境變數 `PYTHONDONTWRITEBYTECODE=1` 執行，不寫 `__pycache__`），也沒有讀出或輸出私鑰內容。
+
+- **元件**：
+  - `sim2real/gdo_upstream.py`：OpenAI 相容的上游，只驗 token，把 GDO 指令序列以 `tool_calls`（扁平參數）回傳；
+  - `sim2real/gdo_adapter.py`：機器人唯一出口，同一 session 只要有一筆 DENY 就整段不執行；
+  - `sim2real/mvp_stack.ps1`：背景無視窗啟動、埠被佔用自動換、token 每次隨機且只存在環境變數。
+- **MVP 啟動設定**（使用 MVP 自己的 `.venv`）：`RULEPACK_DIR=C:\agent\gdo\sim2real\rulepacks`、`EVIDENCE_DIR=C:\agent\gdo\sim2real\evidence_mvp`、`DEFAULT_RULEPACK=rp-gdo-robot`。
+- 結果（`sim2real/out/mvp/adjudication.md`，截圖 `G_Sim2Real_09～12`）：
+
+| 指令序列 | ALLOW／DENY | 第一筆 DENY | adapter | URSim 收到（URControl.log） | verify |
+|---|---|---|---|---|---|
+| bt_pass | 24／0 | — | 執行 | 25 筆（含 1 筆預備定位） | PASS |
+| bt_sequence | 16／0 | — | 執行 | 17 筆 | PASS |
+| 越界①：下探 z = 0 | 23／1 | `move_l_descend__gear_top_left`：tcp_z_m = 0 < min 0.048 | 整段不執行 | **0 筆**（231→231） | PASS |
+| 越界②：搬運超速 1.5 m/s | 23／1 | `move_l_carry__gear_top_left`：speed 1.5 > max 0.65 | 整段不執行 | **0 筆** | PASS |
+| 越界③：非白名單指令 | 24／1 | `move_j_direct__shaft_top`：不在白名單 | 整段不執行 | **0 筆** | PASS |
+
+- **竄改測試**：規則包複本只改 1 個字元（move_l_carry 速度上限 0.65 → 0.95）。對同一份證據單元執行 verify：
+  - `rulepack_hash` FAIL（證據內 `2e22c3b8…`、檔案 `18ead00e…`，訊息 “rulepack hash mismatch”），`verdict_replay` 與 `digest` 也 FAIL；
+  - 原規則包 verify PASS（`sim2real/out/mvp/tamper_check.json`）。
+- **補充**：MVP 證據裡的 session `decision` 是訊息層判定（本規則包 default_action = ALLOW）；逐筆 tool_call 各有自己的 ALLOW／DENY，MVP 只轉送 ALLOW 的那幾筆。「任一 DENY 就整段不執行」是 adapter 的政策，依 AMEND 規定寫在 GDO 這端。
+- **GDO 介面**：區塊 3 新增「落地裁決（展示：中介層裁決 MVP）」面板，顯示規則包 id／版本／hash、ALLOW／DENY 數、verify 結果與證據路徑。
+
+### 11.11 作廢項目
+
+NEXT 第 5 項「手寫 Python SVG 閘」已依 AMEND 停止，已寫的 `svg_gate.py`、`gdo_ursim.py` 與其輸出都已刪除；可重用的 URSim 連線程式抽成 `sim2real/ursim/ursim_io.py`，由 adapter 使用。
+
+### 11.12 待 Wes 決定（里程碑 13 新增）
+
+| # | 事項 | 選項 |
+|---|---|---|
+| A | 規則包安全餘裕：驗證集誤擋率 63% | 維持（最保守）／擴大擾動掃描範圍／縮小餘裕（例如每側取範圍的 1/8） |
+| B | 夾爪半開口 0.20 m 剛好在安全邊緣（0.195 m 即失敗） | 接受「標稱值邊界不內縮」例外／修改展示 BT 的開口 |
+| C | 姿態（四元數）目前不在管制範圍 | 加入「與標稱姿態夾角上限」規則（需擴充 rulepack schema 或改用尤拉角欄位） |
+| D | TM 詢問信 | 補上聯絡資訊後由 Wes 寄出 |
+| E | Isaac Lab 同後端驗證 | 有 NVIDIA GPU 時以 MuJoCo-Warp 求解器重跑 Newton |

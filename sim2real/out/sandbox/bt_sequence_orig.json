@@ -1,0 +1,105 @@
+{
+ "gdo_sandbox": "5.0",
+ "generated_at": "2026-12-02T12:51:09.156Z",
+ "bt": {
+  "_demo": {
+   "title": "展示 4：依序推演—先移開障礙再夾取",
+   "expect": "ALLOW/PASS",
+   "note": "任務 #2 夾 gear_top_left 的抓取點靠近 shaft_top，右手指下降路徑會經過 shaft_top 原本的位置。預檢依任務順序推演：任務 #1 已把 shaft_top 移到放置點，所以不誤擋；若沒有任務 #1，則會被判定干涉（見 tools/bt_sequence_blocked.json）。"
+  },
+  "Action": "Sequence",
+  "Nodes": [
+   {
+    "Node": "Sequence",
+    "Nodes": [
+     {
+      "Node": "FindGraspPoint",
+      "Target": "shaft_top",
+      "offset_xyz": [
+       0,
+       0.05,
+       -0.38
+      ],
+      "rot_euler": [
+       0,
+       0,
+       0
+      ],
+      "drop_xyz": [
+       -0.9,
+       0.15,
+       -0.3
+      ]
+     }
+    ]
+   },
+   {
+    "Node": "Sequence",
+    "Nodes": [
+     {
+      "Node": "FindGraspPoint",
+      "Target": "gear_top_left",
+      "offset_xyz": [
+       -0.35,
+       0.05,
+       -0.365
+      ],
+      "rot_euler": [
+       0,
+       0,
+       0
+      ],
+      "drop_xyz": [
+       -0.9,
+       0.15,
+       0.1
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "bt_sha256": "a3ca0568978d05662b61aa7546686dcd98b8fa9719526e9e3f367db7b2986fba",
+ "tasks": [
+  {
+   "index": 0,
+   "target": "shaft_top",
+   "grasp": "OK",
+   "placed": true,
+   "placement_error_m": 0.0007,
+   "cycle_time_s": 11.958,
+   "collisions": []
+  },
+  {
+   "index": 1,
+   "target": "gear_top_left",
+   "grasp": "MISS",
+   "placed": false,
+   "placement_error_m": null,
+   "cycle_time_s": 6.975,
+   "collisions": []
+  }
+ ],
+ "summary": {
+  "total": 2,
+  "success": 1,
+  "collisions": 0,
+  "total_time_s": 20.12,
+  "verdict": "FAIL"
+ },
+ "goal": null,
+ "goal_clauses": null,
+ "goal_result": null,
+ "static_check": {
+  "errors": 1,
+  "warnings": 0,
+  "findings": [
+   {
+    "level": "err",
+    "task": 2,
+    "rule": "偏移",
+    "text": "任務 #2 gear_top_left：抓取點沿夾爪閉合方向偏離物件中心 5.0 cm（上限 3.5 cm）→ 兩指無法跨在物件兩側，會抓空 (MISS)"
+   }
+  ]
+ }
+}

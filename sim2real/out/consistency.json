@@ -1,0 +1,203 @@
+{
+ "rows": [
+  {
+   "case": "bt_pass",
+   "i": 1,
+   "target": "shaft_top",
+   "pre": "通過",
+   "sb": "OK 0.1cm",
+   "mj": "OK 0.2cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_pass",
+   "i": 2,
+   "target": "gear_top_left",
+   "pre": "通過",
+   "sb": "OK 0.0cm",
+   "mj": "OK 0.0cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_pass",
+   "i": 3,
+   "target": "central_t_assembly",
+   "pre": "通過",
+   "sb": "OK 0.0cm",
+   "mj": "OK 0.7cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_pass",
+   "i": "整體",
+   "target": "",
+   "pre": "錯誤 0",
+   "sb": "PASS 3/3",
+   "mj": "PASS 3/3",
+   "g": "預檢通過→PASS",
+   "m": "PASS",
+   "same": true
+  },
+  {
+   "case": "bt_grasp_miss",
+   "i": 1,
+   "target": "shaft_top",
+   "pre": "通過",
+   "sb": "OK 0.1cm",
+   "mj": "OK 0.2cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_grasp_miss",
+   "i": 2,
+   "target": "gear_top_left",
+   "pre": "抓取點",
+   "sb": "MISS",
+   "mj": "MISS",
+   "g": "失敗",
+   "m": "失敗",
+   "same": true
+  },
+  {
+   "case": "bt_grasp_miss",
+   "i": 3,
+   "target": "central_t_assembly",
+   "pre": "通過",
+   "sb": "OK 0.0cm",
+   "mj": "OK 0.7cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_grasp_miss",
+   "i": "整體",
+   "target": "",
+   "pre": "錯誤 1",
+   "sb": "FAIL 2/3",
+   "mj": "FAIL 2/3",
+   "g": "預檢退回",
+   "m": "FAIL",
+   "same": true
+  },
+  {
+   "case": "bt_collision",
+   "i": 1,
+   "target": "shaft_top",
+   "pre": "碰撞",
+   "sb": "OK 0.1cm 碰撞1",
+   "mj": "MISS 碰撞2",
+   "g": "失敗",
+   "m": "失敗",
+   "same": true
+  },
+  {
+   "case": "bt_collision",
+   "i": 2,
+   "target": "gear_top_right",
+   "pre": "碰撞",
+   "sb": "OK 0.0cm 碰撞1",
+   "mj": "MISS 碰撞2",
+   "g": "失敗",
+   "m": "失敗",
+   "same": true
+  },
+  {
+   "case": "bt_collision",
+   "i": 3,
+   "target": "central_t_assembly",
+   "pre": "通過",
+   "sb": "OK 0.0cm",
+   "mj": "OK 1.1cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_collision",
+   "i": "整體",
+   "target": "",
+   "pre": "錯誤 2",
+   "sb": "FAIL 3/3",
+   "mj": "FAIL 1/3",
+   "g": "預檢退回",
+   "m": "FAIL",
+   "same": true
+  },
+  {
+   "case": "bt_sequence",
+   "i": 1,
+   "target": "shaft_top",
+   "pre": "通過",
+   "sb": "OK 0.1cm",
+   "mj": "OK 0.2cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_sequence",
+   "i": 2,
+   "target": "gear_top_left",
+   "pre": "通過",
+   "sb": "OK 2.0cm",
+   "mj": "OK 0.0cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_sequence",
+   "i": "整體",
+   "target": "",
+   "pre": "錯誤 0",
+   "sb": "PASS 2/2",
+   "mj": "PASS 2/2",
+   "g": "預檢通過→PASS",
+   "m": "PASS",
+   "same": true
+  },
+  {
+   "case": "bt_sequence_orig",
+   "i": 1,
+   "target": "shaft_top",
+   "pre": "通過",
+   "sb": "OK 0.1cm",
+   "mj": "OK 0.2cm",
+   "g": "成功",
+   "m": "成功",
+   "same": true
+  },
+  {
+   "case": "bt_sequence_orig",
+   "i": 2,
+   "target": "gear_top_left",
+   "pre": "偏移",
+   "sb": "MISS",
+   "mj": "MISS 碰撞1",
+   "g": "失敗",
+   "m": "失敗",
+   "same": true
+  },
+  {
+   "case": "bt_sequence_orig",
+   "i": "整體",
+   "target": "",
+   "pre": "錯誤 1",
+   "sb": "FAIL 1/2",
+   "mj": "FAIL 1/2",
+   "g": "預檢退回",
+   "m": "FAIL",
+   "same": true
+  }
+ ],
+ "all_consistent": true
+}

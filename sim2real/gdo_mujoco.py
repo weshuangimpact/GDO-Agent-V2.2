@@ -97,10 +97,19 @@ def build_xml():
   <equality><weld body1="target" body2="hand" solref="0.01 1"/></equality>
   <contact><exclude body1="hand" body2="finger_l"/><exclude body1="hand" body2="finger_r"/></contact>
   <actuator>
-    <position name="act_l" joint="fl" kp="3000" forcerange="-120 120" ctrlrange="-0.25 0"/>
-    <position name="act_r" joint="fr" kp="3000" forcerange="-120 120" ctrlrange="0 0.25"/>
+    <position name="act_l" joint="fl" kp="3000" forcerange="-{FORCE_LIMIT_N:g} {FORCE_LIMIT_N:g}" ctrlrange="-0.25 0"/>
+    <position name="act_r" joint="fr" kp="3000" forcerange="-{FORCE_LIMIT_N:g} {FORCE_LIMIT_N:g}" ctrlrange="0 0.25"/>
   </actuator>
 </mujoco>"""
+
+
+FORCE_LIMIT_N = 120.0   # 夾持力上限（N）；sim_to_rule.py 擾動掃描時改寫
+PLACE_TOL = 0.03   # 里程碑 13：與沙盒一致，由 12 cm 收緊為 3 cm
+GRIP_MODE = os.environ.get('GDO_GRIP_MODE', 'close')
+def grip_target(hw):
+    """close：一路合到 0、碰到物件後由力上限（120 N）停住（真實平行夾爪的行為，預設）
+    squeeze：合到「物件包圍盒沿夾爪軸半寬 − 2 cm」（里程碑 12 第一版的簡化模型）"""
+    return 0.0 if GRIP_MODE == 'close' else max(0.0, hw - 0.02)
 
 
 class Sim:
@@ -209,14 +218,14 @@ class Sim:
         inside = bool(np.all(tcp >= lo - 0.03) and np.all(tcp <= hi + 0.03))
         if cam:   # 近拍夾取瞬間（鏡頭對準 TCP）
             hw_, _, _ = self.half_width(tg, R)
-            self.move_to([ox, oy, oz], R, SPEED_FINE, max(0.0, hw_ - 0.02)); self.step_for(0.15)
+            self.move_to([ox, oy, oz], R, SPEED_FINE, grip_target(hw_)); self.step_for(0.15)
             c2 = mujoco.MjvCamera(); c2.lookat[:] = tcp; c2.distance = 0.85; c2.azimuth = float(os.environ.get('GDO_CLOSE_AZ', cam.azimuth)); c2.elevation = float(os.environ.get('GDO_CLOSE_EL', -28))
             self.snap(f'grasp{i + 1}', c2)
         if not inside:
             res.update(grasp='MISS', placed=False, reason='TCP 不在目標包圍盒內')
         else:
             hw, _, _ = self.half_width(tg, R)
-            self.move_to([ox, oy, oz], R, SPEED_FINE, max(0.0, hw - 0.02))   # 擠壓 2 cm，由力上限決定夾持力
+            self.move_to([ox, oy, oz], R, SPEED_FINE, grip_target(hw))   # 依夾爪模式決定目標開口，由力上限決定夾持力
             self.step_for(0.15)
             y0 = self.body_ref(tg)[2]
             self.move_to([ox, SAFE_Y, oz], R, SPEED_FINE)
@@ -236,7 +245,7 @@ class Sim:
                 self.step_for(0.6)
                 rp = self.body_ref(tg)   # mujoco: x, y=-z3, z=y3
                 err = math.hypot(rp[0] - dx, -rp[1] - dz)
-                res.update(placement_error_m=round(err, 4), placed=err < 0.12, carry_offset_m=round(slip, 4))
+                res.update(placement_error_m=round(err, 4), placed=err < PLACE_TOL, carry_offset_m=round(slip, 4))
         res['cycle_time_s'] = round(self.t - t0, 2)
         res['collisions'] = self.events[ev0:]
         return res

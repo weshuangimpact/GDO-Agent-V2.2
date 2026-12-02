@@ -5,7 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as CANNON from 'cannon-es';
-import { staticCheck } from './bt_check.js';
+import { staticCheck, graspOffset } from './bt_check.js';
 import { evalGoal } from './goal_check.js';
 
 // ======================================================================
@@ -661,6 +661,7 @@ function physicsStep() {
 // ======================================================================
 // 任務流程
 // ======================================================================
+const PLACE_TOL = 0.03;
 function eulerQuat(r) { return new THREE.Quaternion().setFromEuler(new THREE.Euler(r[0], r[1], r[2], 'XYZ')); }
 
 function halfWidthAlongGripX(body, quat = grip.quat) {
@@ -712,6 +713,21 @@ async function runTask(t) {
     await setGrip(GRIP_MIN); checkToken(tok);
     return missTask(t, t0, tok, 'TCP 不在目標包圍盒內', [ox, SAFE_Y, oz], qGrasp, openW);
   }
+  // 里程碑 13：兩指需跨在物件兩側才能夾住（不再無條件黏住）；規則與預檢 graspOffset() 相同
+  {
+    body.updateAABB();
+    const lb = body.aabb.lowerBound, ub = body.aabb.upperBound;
+    const e = new THREE.Matrix4().makeRotationFromQuaternion(grip.quat).elements;   // 欄優先
+    const m = [[e[0], e[4], e[8]], [e[1], e[5], e[9]], [e[2], e[6], e[10]]];
+    const g = graspOffset({ lo: [lb.x, lb.y, lb.z], hi: [ub.x, ub.y, ub.z] }, [grip.pos.x, grip.pos.y, grip.pos.z], m);
+    if (g.s > g.sLim + 0.002 || g.p > g.pLim + 0.002) {
+      await setGrip(GRIP_MIN); checkToken(tok);
+      const why = g.s > g.sLim + 0.002
+        ? `兩指無法跨在物件兩側（閉合方向偏移 ${(g.s * 100).toFixed(1)} cm ＞ ${(g.sLim * 100).toFixed(1)} cm）`
+        : `兩指夾在物件邊緣（中心線偏移 ${(g.p * 100).toFixed(1)} cm ＞ ${(g.pLim * 100).toFixed(1)} cm）`;
+      return missTask(t, t0, tok, why, [ox, SAFE_Y, oz], qGrasp, openW);
+    }
+  }
   const hw = halfWidthAlongGripX(body);
   await setGrip(hw); checkToken(tok);
   graspConstraint = new CANNON.LockConstraint(gripperBody, body);
@@ -742,7 +758,7 @@ async function runTask(t) {
   const rp = refPos(o);
   const err = Math.hypot(rp.x - dx, rp.z - dz);
   t.error = err;
-  t.placed = err < 0.12;
+  t.placed = err < PLACE_TOL;   // 里程碑 13：由 12 cm 收緊為 3 cm
   t.status = t.placed ? 'ok' : 'offset';
   t.cycle = simTime - t0;
   t.progress = 1;
@@ -1379,8 +1395,8 @@ checkBox.className = 'check-box';
 $('btMsg').after(checkBox);
 function renderCheck() {
   if (!check) { checkBox.innerHTML = ''; return; }
-  const head = check.errors ? `<b class="bad">✖ 靜態預檢：錯誤 ${check.errors}、警告 ${check.warnings}（主程式 Step 5 會 REJECT；沙盒仍可執行觀察）</b>`
-    : check.warnings ? `<b class="warn">⚠ 靜態預檢：警告 ${check.warnings}（不影響裁決，仍以物理驗證為準）</b>`
+  const head = check.errors ? `<b class="bad">✖ 靜態預檢：錯誤 ${check.errors}、警告 ${check.warnings}（主程式 Step 5 模擬前預檢會退回；沙盒仍可執行觀察）</b>`
+    : check.warnings ? `<b class="warn">⚠ 靜態預檢：警告 ${check.warnings}（不影響預檢結果，仍以物理驗證為準）</b>`
     : `<b class="ok">✔ 靜態預檢通過（${check.tasks} 個任務）</b>`;
   const ICON = { ok: '✔', warn: '⚠', err: '✖' };
   checkBox.innerHTML = head + `<ul>${check.items.map((x) => `<li class="${x.level}"><i>${ICON[x.level]}</i><span class="rule">${escapeHtml(x.rule)}</span>${escapeHtml(x.text)}</li>`).join('')}</ul>`;

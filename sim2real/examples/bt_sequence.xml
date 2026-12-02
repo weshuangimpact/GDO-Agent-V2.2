@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 由 gdo_bt_export.py 從 GDO BT JSON 產生；來源：bt_sequence.json；bt_sha256=15ae3adf12e0cc93ca48049e9720eea02b3e870e7d2578a96eb55b9f92a5b236 -->
+<!-- 由 gdo_bt_export.py 從 GDO BT JSON 產生；來源：bt_sequence.json；bt_sha256=5b2b96391d655f5c40961def1bb346456097ffd062a406866616cda6622f1135 -->
 <!-- 每個 FindGraspPoint 展開為 8 個階段（approach／descend／grasp／lift／carry／place／release／retreat），對應 GDO 沙盒與指令 JSON 的 phase -->
 <root BTCPP_format="4" main_tree_to_execute="GDO_Main">
   <BehaviorTree ID="GDO_Main">
@@ -18,7 +18,7 @@
         <MoveLinear name="retreat" pose="{pre_place_1}" max_speed="0.6"/>
       </Sequence>
       <Sequence name="task_2_gear_top_left">
-        <FindGraspPoint target="gear_top_left" offset_xyz="-0.35;0.05;-0.365" rot_euler="0;0;0" drop_xyz="-0.9;0.15;0.1" frame_id="gdo_bin"
+        <FindGraspPoint target="gear_top_left" offset_xyz="-0.3827;0.05;-0.29" rot_euler="0;0.5236;0" drop_xyz="-0.9;0.15;0.1" frame_id="gdo_bin"
                         grasp_pose="{grasp_pose_2}" pre_grasp_pose="{pre_grasp_2}" place_pose="{place_pose_2}" pre_place_pose="{pre_place_2}" open_width="{open_w_2}" grasp_width="{grasp_w_2}"/>
         <MoveLinear name="approach" pose="{pre_grasp_2}" max_speed="0.6" gripper_width="{open_w_2}"/>
         <MoveLinear name="descend" pose="{grasp_pose_2}" max_speed="0.25"/>

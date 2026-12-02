@@ -1,0 +1,3704 @@
+{
+ "schema": "wesmartai.rulepack.v2",
+ "rulepack_id": "rp-gdo-robot",
+ "version": "1.0.0",
+ "policy_level": 3,
+ "policy_description": "GDO robot motion commands: rules distilled by Sim-to-Rule from MuJoCo-verified runs (allowlist + EQ + param range; missing param -> fail closed)",
+ "default_action": "ALLOW",
+ "tool_default_action": "ALLOW",
+ "templates": {
+  "deny_default_v1": "[DENY] 動作指令未通過裁決規則包。",
+  "escalate_notice_v1": "已轉人工審核"
+ },
+ "rules": [
+  {
+   "rule_id": "r000.command_allowlist",
+   "enabled": true,
+   "priority": 1000,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_allowlist",
+     "allowed": [
+      "gripper_close_grasp__central_t_assembly",
+      "gripper_close_grasp__gear_top_left",
+      "gripper_close_grasp__shaft_top",
+      "gripper_open_release__central_t_assembly",
+      "gripper_open_release__gear_top_left",
+      "gripper_open_release__shaft_top",
+      "move_l_approach__central_t_assembly",
+      "move_l_approach__gear_top_left",
+      "move_l_approach__shaft_top",
+      "move_l_carry__central_t_assembly",
+      "move_l_carry__gear_top_left",
+      "move_l_carry__shaft_top",
+      "move_l_descend__central_t_assembly",
+      "move_l_descend__gear_top_left",
+      "move_l_descend__shaft_top",
+      "move_l_lift__central_t_assembly",
+      "move_l_lift__gear_top_left",
+      "move_l_lift__shaft_top",
+      "move_l_place__central_t_assembly",
+      "move_l_place__gear_top_left",
+      "move_l_place__shaft_top",
+      "move_l_retreat__central_t_assembly",
+      "move_l_retreat__gear_top_left",
+      "move_l_retreat__shaft_top"
+     ]
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "command (tool) not in Sim-to-Rule allowlist"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_close_grasp__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 900,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 899,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": -0.00275,
+     "max": 0.00275
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.tcp_x_m outside simulation-verified range [-0.00275, 0.00275]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 898,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.00255,
+     "max": 0.00315
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.tcp_y_m outside simulation-verified range [-0.00255, 0.00315]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 897,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.1484,
+     "max": 0.1527
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.tcp_z_m outside simulation-verified range [0.1484, 0.1527]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 896,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 895,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 894,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 893,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 104.0,
+     "max": 135.9
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__central_t_assembly.gripper_force_limit_n outside simulation-verified range [104.0, 135.9]"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_close_grasp__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 893,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 892,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.4028,
+     "max": -0.38
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.tcp_x_m outside simulation-verified range [-0.4028, -0.38]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 891,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "tcp_y_m",
+     "min": 0.2776,
+     "max": 0.2924
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.tcp_y_m outside simulation-verified range [0.2776, 0.2924]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 890,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.048,
+     "max": 0.0529
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.tcp_z_m outside simulation-verified range [0.048, 0.0529]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 889,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 888,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 887,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 886,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 104.0,
+     "max": 136.3
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__gear_top_left.gripper_force_limit_n outside simulation-verified range [104.0, 136.3]"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_close_grasp__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 886,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 885,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.003,
+     "max": 0.003
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.tcp_x_m outside simulation-verified range [-0.003, 0.003]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 884,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.377275,
+     "max": 0.383025
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.tcp_y_m outside simulation-verified range [0.377275, 0.383025]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 883,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.0482,
+     "max": 0.0529
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.tcp_z_m outside simulation-verified range [0.0482, 0.0529]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 882,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 881,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 880,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_close_grasp__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 879,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_close_grasp__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 104.0,
+     "max": 136.3
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_close_grasp__shaft_top.gripper_force_limit_n outside simulation-verified range [104.0, 136.3]"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_open_release__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 879,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 878,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": 0.8748,
+     "max": 0.9255
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.tcp_x_m outside simulation-verified range [0.8748, 0.9255]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 877,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.0267,
+     "max": 0.0256
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.tcp_y_m outside simulation-verified range [-0.0267, 0.0256]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 876,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.1326,
+     "max": 0.1666
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.tcp_z_m outside simulation-verified range [0.1326, 0.1666]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 875,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 874,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 873,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 872,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_open_release__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 872,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 871,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.9269,
+     "max": -0.8736
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.tcp_x_m outside simulation-verified range [-0.9269, -0.8736]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 870,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "tcp_y_m",
+     "min": -0.1265,
+     "max": -0.0732
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.tcp_y_m outside simulation-verified range [-0.1265, -0.0732]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 869,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.1325,
+     "max": 0.1677
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.tcp_z_m outside simulation-verified range [0.1325, 0.1677]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 868,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 867,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 866,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 865,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.gripper_open_release__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 865,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 864,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.9258,
+     "max": -0.8733
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.tcp_x_m outside simulation-verified range [-0.9258, -0.8733]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 863,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.2733,
+     "max": 0.3269
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.tcp_y_m outside simulation-verified range [0.2733, 0.3269]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 862,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.1331,
+     "max": 0.1668
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.tcp_z_m outside simulation-verified range [0.1331, 0.1668]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 861,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.speed_limit_mps outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 860,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 859,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.gripper_open_release__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 858,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "gripper_open_release__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "gripper_open_release__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_approach__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 858,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 857,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": -0.00275,
+     "max": 0.00275
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.tcp_x_m outside simulation-verified range [-0.00275, 0.00275]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 856,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.00255,
+     "max": 0.00315
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.tcp_y_m outside simulation-verified range [-0.00255, 0.00315]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 855,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 854,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.95
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 853,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 852,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 851,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_approach__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 851,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 850,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.4028,
+     "max": -0.38
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.tcp_x_m outside simulation-verified range [-0.4028, -0.38]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 849,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "tcp_y_m",
+     "min": 0.2776,
+     "max": 0.2924
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.tcp_y_m outside simulation-verified range [0.2776, 0.2924]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 848,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 847,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 846,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 845,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 844,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_approach__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 844,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 843,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.003,
+     "max": 0.003
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.tcp_x_m outside simulation-verified range [-0.003, 0.003]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 842,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.377275,
+     "max": 0.383025
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.tcp_y_m outside simulation-verified range [0.377275, 0.383025]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 841,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 840,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 839,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 838,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_approach__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 837,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_approach__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_approach__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_carry__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 837,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 836,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": 0.8748,
+     "max": 0.9255
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.tcp_x_m outside simulation-verified range [0.8748, 0.9255]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 835,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.0267,
+     "max": 0.0256
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.tcp_y_m outside simulation-verified range [-0.0267, 0.0256]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 834,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 833,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 832,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 831,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 830,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_carry__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 830,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 829,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.9269,
+     "max": -0.8736
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.tcp_x_m outside simulation-verified range [-0.9269, -0.8736]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 828,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "tcp_y_m",
+     "min": -0.1265,
+     "max": -0.0732
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.tcp_y_m outside simulation-verified range [-0.1265, -0.0732]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 827,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 826,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 825,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 824,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 823,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_carry__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 823,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 822,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.9258,
+     "max": -0.8733
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.tcp_x_m outside simulation-verified range [-0.9258, -0.8733]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 821,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.2733,
+     "max": 0.3269
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.tcp_y_m outside simulation-verified range [0.2733, 0.3269]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 820,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 819,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 818,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 817,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_carry__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 816,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_carry__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_carry__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_descend__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 816,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 815,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": -0.00275,
+     "max": 0.00275
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.tcp_x_m outside simulation-verified range [-0.00275, 0.00275]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 814,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.00255,
+     "max": 0.00315
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.tcp_y_m outside simulation-verified range [-0.00255, 0.00315]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 813,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.1484,
+     "max": 0.1527
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.tcp_z_m outside simulation-verified range [0.1484, 0.1527]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 812,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 811,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 810,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 809,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_descend__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 809,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 808,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.4028,
+     "max": -0.38
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.tcp_x_m outside simulation-verified range [-0.4028, -0.38]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 807,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "tcp_y_m",
+     "min": 0.2776,
+     "max": 0.2924
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.tcp_y_m outside simulation-verified range [0.2776, 0.2924]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 806,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.048,
+     "max": 0.0529
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.tcp_z_m outside simulation-verified range [0.048, 0.0529]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 805,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 804,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 803,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 802,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_descend__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 802,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 801,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.003,
+     "max": 0.003
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.tcp_x_m outside simulation-verified range [-0.003, 0.003]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 800,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.377275,
+     "max": 0.383025
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.tcp_y_m outside simulation-verified range [0.377275, 0.383025]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 799,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.0482,
+     "max": 0.0529
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.tcp_z_m outside simulation-verified range [0.0482, 0.0529]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 798,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 797,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 796,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_descend__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 795,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_descend__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_descend__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_lift__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 795,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 794,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": -0.00275,
+     "max": 0.00275
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.tcp_x_m outside simulation-verified range [-0.00275, 0.00275]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 793,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.00255,
+     "max": 0.00315
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.tcp_y_m outside simulation-verified range [-0.00255, 0.00315]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 792,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 791,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 790,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 789,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 788,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_lift__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 788,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 787,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.4028,
+     "max": -0.38
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.tcp_x_m outside simulation-verified range [-0.4028, -0.38]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 786,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "tcp_y_m",
+     "min": 0.2776,
+     "max": 0.2924
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.tcp_y_m outside simulation-verified range [0.2776, 0.2924]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 785,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 784,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 783,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 782,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 781,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_lift__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 781,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 780,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.003,
+     "max": 0.003
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.tcp_x_m outside simulation-verified range [-0.003, 0.003]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 779,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.377275,
+     "max": 0.383025
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.tcp_y_m outside simulation-verified range [0.377275, 0.383025]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 778,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 777,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 776,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 775,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_lift__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 774,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_lift__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_lift__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_place__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 774,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 773,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": 0.8748,
+     "max": 0.9255
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.tcp_x_m outside simulation-verified range [0.8748, 0.9255]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 772,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.0267,
+     "max": 0.0256
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.tcp_y_m outside simulation-verified range [-0.0267, 0.0256]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 771,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.1326,
+     "max": 0.1666
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.tcp_z_m outside simulation-verified range [0.1326, 0.1666]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 770,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 769,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 768,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 767,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_place__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 767,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 766,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.9269,
+     "max": -0.8736
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.tcp_x_m outside simulation-verified range [-0.9269, -0.8736]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 765,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "tcp_y_m",
+     "min": -0.1265,
+     "max": -0.0732
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.tcp_y_m outside simulation-verified range [-0.1265, -0.0732]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 764,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.1325,
+     "max": 0.1677
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.tcp_z_m outside simulation-verified range [0.1325, 0.1677]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 763,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 762,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 761,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 760,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_place__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 760,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 759,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.9258,
+     "max": -0.8733
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.tcp_x_m outside simulation-verified range [-0.9258, -0.8733]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 758,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.2733,
+     "max": 0.3269
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.tcp_y_m outside simulation-verified range [0.2733, 0.3269]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 757,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.1331,
+     "max": 0.1668
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.tcp_z_m outside simulation-verified range [0.1331, 0.1668]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 756,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.226,
+     "max": 0.265
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.speed_limit_mps outside simulation-verified range [0.226, 0.265]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 755,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 754,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.gripper_width_m outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_place__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 753,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_place__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_place__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_retreat__central_t_assembly.robot_id_eq",
+   "enabled": true,
+   "priority": 753,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.tcp_x_m",
+   "enabled": true,
+   "priority": 752,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "tcp_x_m",
+     "min": 0.8748,
+     "max": 0.9255
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.tcp_x_m outside simulation-verified range [0.8748, 0.9255]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.tcp_y_m",
+   "enabled": true,
+   "priority": 751,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "tcp_y_m",
+     "min": -0.0267,
+     "max": 0.0256
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.tcp_y_m outside simulation-verified range [-0.0267, 0.0256]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.tcp_z_m",
+   "enabled": true,
+   "priority": 750,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.speed_limit_mps",
+   "enabled": true,
+   "priority": 749,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 748,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.gripper_width_m",
+   "enabled": true,
+   "priority": 747,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__central_t_assembly.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 746,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__central_t_assembly",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__central_t_assembly.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_retreat__gear_top_left.robot_id_eq",
+   "enabled": true,
+   "priority": 746,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.tcp_x_m",
+   "enabled": true,
+   "priority": 745,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "tcp_x_m",
+     "min": -0.9269,
+     "max": -0.8736
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.tcp_x_m outside simulation-verified range [-0.9269, -0.8736]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.tcp_y_m",
+   "enabled": true,
+   "priority": 744,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "tcp_y_m",
+     "min": -0.1265,
+     "max": -0.0732
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.tcp_y_m outside simulation-verified range [-0.1265, -0.0732]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.tcp_z_m",
+   "enabled": true,
+   "priority": 743,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.speed_limit_mps",
+   "enabled": true,
+   "priority": 742,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 741,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.gripper_width_m",
+   "enabled": true,
+   "priority": 740,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__gear_top_left.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 739,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__gear_top_left",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__gear_top_left.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  },
+  {
+   "rule_id": "r100.move_l_retreat__shaft_top.robot_id_eq",
+   "enabled": true,
+   "priority": 739,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "robot_id",
+     "min": 1001,
+     "max": 1001
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top: robot_id must equal 1001 (gdo-ur10e-sim-01)"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.tcp_x_m",
+   "enabled": true,
+   "priority": 738,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "tcp_x_m",
+     "min": -0.9258,
+     "max": -0.8733
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.tcp_x_m outside simulation-verified range [-0.9258, -0.8733]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.tcp_y_m",
+   "enabled": true,
+   "priority": 737,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "tcp_y_m",
+     "min": 0.2733,
+     "max": 0.3269
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.tcp_y_m outside simulation-verified range [0.2733, 0.3269]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.tcp_z_m",
+   "enabled": true,
+   "priority": 736,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "tcp_z_m",
+     "min": 0.7,
+     "max": 0.7
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.tcp_z_m outside simulation-verified range [0.7, 0.7]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.speed_limit_mps",
+   "enabled": true,
+   "priority": 735,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "speed_limit_mps",
+     "min": 0.52,
+     "max": 0.65
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.speed_limit_mps outside simulation-verified range [0.52, 0.65]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.ang_speed_limit_radps",
+   "enabled": true,
+   "priority": 734,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "ang_speed_limit_radps",
+     "min": 1.6,
+     "max": 1.6
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.ang_speed_limit_radps outside simulation-verified range [1.6, 1.6]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.gripper_width_m",
+   "enabled": true,
+   "priority": 733,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "gripper_width_m",
+     "min": 0.4,
+     "max": 0.417
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.gripper_width_m outside simulation-verified range [0.4, 0.417]"
+   }
+  },
+  {
+   "rule_id": "r200.move_l_retreat__shaft_top.gripper_force_limit_n",
+   "enabled": true,
+   "priority": 732,
+   "when": {
+    "event_type": "tool_call",
+    "detect": {
+     "method": "tool_param_range",
+     "tool": "move_l_retreat__shaft_top",
+     "param": "gripper_force_limit_n",
+     "min": 0.0,
+     "max": 0.0
+    }
+   },
+   "then": {
+    "tool_action": "DENY",
+    "reason": "move_l_retreat__shaft_top.gripper_force_limit_n outside simulation-verified range [0.0, 0.0]"
+   }
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+ "engine": "Newton 1.8.0 (SolverMuJoCo, use_mujoco_cpu=True; MuJoCo 3.17.0; Warp 1.20.0, CPU)",
+ "timestep_s": 0.002,
+ "grasp_model": "two-finger position control + force limit 120 N, friction grip (no attachment); same MJCF as gdo_mujoco.py",
+ "tasks": [
+  {
+   "index": 0,
+   "target": "shaft_top",
+   "lift_m": 0.6455,
+   "grasp": "OK",
+   "placement_error_m": 0.002,
+   "placed": true,
+   "carry_offset_m": 0.0245,
+   "cycle_time_s": 13.07,
+   "collisions": []
+  },
+  {
+   "index": 1,
+   "target": "gear_top_left",
+   "lift_m": 0.6453,
+   "grasp": "OK",
+   "placement_error_m": 0.0002,
+   "placed": true,
+   "carry_offset_m": 0.0279,
+   "cycle_time_s": 12.13,
+   "collisions": []
+  },
+  {
+   "index": 2,
+   "target": "central_t_assembly",
+   "lift_m": 0.5455,
+   "grasp": "OK",
+   "placement_error_m": 0.0069,
+   "placed": true,
+   "carry_offset_m": 0.0311,
+   "cycle_time_s": 12.64,
+   "collisions": []
+  }
+ ],
+ "summary": {
+  "total": 3,
+  "success": 3,
+  "collisions": 0,
+  "total_time_s": 37.84,
+  "verdict": "PASS"
+ },
+ "wall_s": 45.11
+}

@@ -16,5 +16,9 @@ contextBridge.exposeInMainWorld('gdo', {
   onSandboxResult: (cb) => ipcRenderer.on('sandbox:result', (_e, r) => cb(r)),
   saveProject: (p) => ipcRenderer.invoke('project:save', p),
   loadProject: () => ipcRenderer.invoke('project:load'),
-  openDataDir: () => ipcRenderer.invoke('data:open')
+  openDataDir: () => ipcRenderer.invoke('data:open'),
+  simDetect: () => ipcRenderer.invoke('sim:detect'),
+  simConfig: (patch) => ipcRenderer.invoke('sim:config', patch),
+  simRun: (args) => ipcRenderer.invoke('sim:run', args),
+  mvpStatus: () => ipcRenderer.invoke('mvp:status')
 });

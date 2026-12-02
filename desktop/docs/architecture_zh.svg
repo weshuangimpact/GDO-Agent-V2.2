@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1010" viewBox="0 0 1900 1010">
+<defs><marker id="ah46607f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#46607f"/></marker><marker id="ah2e9f5a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#2e9f5a"/></marker><marker id="ahd9822b" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#d9822b"/></marker><marker id="ah7a4fd6" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#7a4fd6"/></marker><marker id="ahc2414f" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#c2414f"/></marker><marker id="ah8a96a8" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#8a96a8"/></marker><style>text{font-family:'Microsoft JhengHei','Noto Sans TC',sans-serif;text-anchor:middle;} .bt{font-size:21px;font-weight:700;fill:#14202e} .bl{fill:#3d4a5c} .al{font-size:16px;font-weight:600} .h1{font-size:30px;font-weight:700;fill:#0f1928} .h2{font-size:18px;fill:#566374}</style></defs>
+<rect width="1900" height="1010" fill="#f8fafd"/>
+<text x="950.0" y="48" class="h1">GDO 系統架構：語意目標 → Sim-to-Real → Sim-to-Rule → SVG 裁決 → 具身智能</text>
+<text x="950.0" y="84" class="h2">裁決發生在第 ④ 層（模擬之後、具身執行之前），規則來自模擬結果，不是手寫</text>
+<rect x="40" y="140" width="330" height="170" rx="14" fill="#e8f0ff" stroke="#3b82ff" stroke-width="3"/>
+<text x="205.0" y="172" class="bt">① 語意目標 → GDO 產生 BT</text>
+<text x="205.0" y="202" class="bl" style="font-size:17px">使用者口語 Goal</text>
+<text x="205.0" y="227" class="bl" style="font-size:17px">Step 1～4：拆解 goal_clauses、</text>
+<text x="205.0" y="252" class="bl" style="font-size:17px">產生候選行為樹（BT）</text>
+<rect x="470" y="150" width="300" height="150" rx="14" fill="#eef1f5" stroke="#8a96a8" stroke-width="3"/>
+<text x="620.0" y="182" class="bt">模擬前預檢（Step 5）</text>
+<text x="620.0" y="212" class="bl" style="font-size:16px">bt_check.js 靜態檢查</text>
+<text x="620.0" y="237" class="bl" style="font-size:16px">抓取點／偏移／碰撞／干涉</text>
+<text x="620.0" y="262" class="bl" style="font-size:16px">預檢，不是裁決</text>
+<rect x="870" y="140" width="360" height="170" rx="14" fill="#e6f7ec" stroke="#2e9f5a" stroke-width="3"/>
+<text x="1050.0" y="172" class="bt">② Sim-to-Real 模擬驗證</text>
+<text x="1050.0" y="202" class="bl" style="font-size:17px">GDO 3D 沙盒（cannon-es）</text>
+<text x="1050.0" y="227" class="bl" style="font-size:17px">MuJoCo／Newton（CPU）複驗</text>
+<text x="1050.0" y="252" class="bl" style="font-size:17px">廠商模擬器 URSim・TMflow</text>
+<rect x="1330" y="140" width="360" height="170" rx="14" fill="#fff2e2" stroke="#d9822b" stroke-width="3"/>
+<text x="1510.0" y="172" class="bt">③ Sim-to-Rule 蒸餾規則包</text>
+<text x="1510.0" y="202" class="bl" style="font-size:17px">PASS 執行紀錄＋參數擾動掃描</text>
+<text x="1510.0" y="227" class="bl" style="font-size:17px">識別欄位→白名單／EQ</text>
+<text x="1510.0" y="252" class="bl" style="font-size:17px">管制參數→上下限＋安全餘裕</text>
+<line x1="370" y1="225.0" x2="470" y2="225.0" stroke="#46607f" stroke-width="3.5" marker-end="url(#ah46607f)"/><text x="420.0" y="207.0" class="al" fill="#46607f">BT</text>
+<line x1="770" y1="225.0" x2="870" y2="225.0" stroke="#46607f" stroke-width="3.5" marker-end="url(#ah46607f)"/><text x="820.0" y="207.0" class="al" fill="#46607f">通過</text>
+<line x1="1230" y1="225.0" x2="1330" y2="225.0" stroke="#d9822b" stroke-width="3.5" marker-end="url(#ahd9822b)"/><text x="1280.0" y="207.0" class="al" fill="#d9822b">PASS 紀錄</text>
+<rect x="1150" y="406" width="420" height="320" rx="18" fill="none" stroke="#7a4fd6" stroke-width="2.5" stroke-dasharray="10 7"/>
+<rect x="1170" y="430" width="380" height="190" rx="14" fill="#f1ebff" stroke="#7a4fd6" stroke-width="3"/>
+<text x="1360.0" y="462" class="bt">④ SVG 裁決</text>
+<text x="1360.0" y="492" class="bl" style="font-size:17px">逐筆動作指令依規則包裁決</text>
+<text x="1360.0" y="517" class="bl" style="font-size:17px">ALLOW 才可執行；DENY 整段不執行</text>
+<text x="1360.0" y="542" class="bl" style="font-size:17px">缺參數 fail closed</text>
+<text x="1360" y="656" style="font-size:16.5px;font-weight:700;fill:#5b3bb0">展示：中介層裁決 MVP 代替</text>
+<text x="1360" y="680" style="font-size:16.5px;font-weight:400;fill:#5b3bb0">（P3 軟體實施例）</text>
+<text x="1360" y="704" style="font-size:16.5px;font-weight:700;fill:#5b3bb0">正式：SVG 硬體</text>
+<rect x="640" y="430" width="380" height="190" rx="14" fill="#ffecee" stroke="#c2414f" stroke-width="3"/>
+<text x="830.0" y="462" class="bt">⑤ 具身智能（機器人控制器）</text>
+<text x="830.0" y="492" class="bl" style="font-size:17px">adapter：唯一出口</text>
+<text x="830.0" y="517" class="bl" style="font-size:17px">URScript／RTDE → URSim</text>
+<text x="830.0" y="542" class="bl" style="font-size:17px">真機：TM／HIWIN／UR</text>
+<line x1="1150" y1="525" x2="1020" y2="525" stroke="#c2414f" stroke-width="3.5" marker-end="url(#ahc2414f)"/><text x="1085.0" y="511.0" class="al" fill="#c2414f">ALLOW</text>
+<line x1="1510" y1="310" x2="1510" y2="404" stroke="#d9822b" stroke-width="3.5" marker-end="url(#ahd9822b)"/><text x="1390.0" y="357.0" class="al" fill="#d9822b">規則包 rp-gdo-robot</text>
+<path d="M 960 310 L 960 360 L 1250 360 L 1250 404" fill="none" stroke="#46607f" stroke-width="3" marker-end="url(#ah46607f)"/><text x="1160" y="348" class="al" fill="#46607f">動作指令（tool_calls）</text>
+<path d="M 1150 685 L 230 685 L 230 312" fill="none" stroke="#2e9f5a" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ah2e9f5a)"/><text x="660" y="675" class="al" fill="#2e9f5a">快迴圈：ALLOW 紀錄 → 供前端參考（不改規則）</text>
+<line x1="1150" y1="730" x2="120" y2="730" stroke="#c2414f" stroke-width="3" stroke-dasharray="4 8"/>
+<line x1="120" y1="730" x2="120" y2="316" stroke="#c2414f" stroke-width="3" stroke-dasharray="4 8"/>
+<g stroke="#c2414f" stroke-width="6"><line x1="98" y1="640" x2="142" y2="684"/><line x1="142" y1="640" x2="98" y2="684"/></g>
+<text x="660" y="756" class="al" fill="#c2414f">✕ BLOCK 紀錄不得回饋給產生端</text>
+<path d="M 1570 580 L 1850 580 L 1850 225.0 L 1692 225.0" fill="none" stroke="#d9822b" stroke-width="3" stroke-dasharray="9 7" marker-end="url(#ahd9822b)"/>
+<text x="1730" y="614" class="al" fill="#d9822b">慢迴圈：BLOCK 紀錄統計</text>
+<text x="1730" y="638" class="al" fill="#d9822b">→ 工程師校準</text>
+<text x="1730" y="662" class="al" fill="#d9822b">→ 新規則包簽核部署</text>
+<text x="950.0" y="800" class="bt">證據鏈</text>
+<rect x="60" y="820" width="560" height="110" rx="14" fill="#ffffff" stroke="#8a96a8" stroke-width="2.5"/>
+<text x="340.0" y="858" class="bt" style="font-size:19px">GDO 沙盒報告雜湊鏈</text>
+<text x="340.0" y="894" class="bl" style="font-size:16px">evidence.jsonl（含 MuJoCo 複驗＋3 張截圖）</text>
+<rect x="670" y="820" width="560" height="110" rx="14" fill="#ffffff" stroke="#8a96a8" stroke-width="2.5"/>
+<text x="950.0" y="858" class="bt" style="font-size:19px">MVP 證據單元</text>
+<text x="950.0" y="894" class="bl" style="font-size:16px">事件雜湊鏈＋Ed25519 簽章，綁定規則包 hash</text>
+<line x1="620" y1="875" x2="670" y2="875" stroke="#8a96a8" stroke-width="3.5" marker-end="url(#ah8a96a8)"/>
+<rect x="1280" y="820" width="560" height="110" rx="14" fill="#ffffff" stroke="#8a96a8" stroke-width="2.5"/>
+<text x="1560.0" y="858" class="bt" style="font-size:19px">第三方 verify 重放</text>
+<text x="1560.0" y="894" class="bl" style="font-size:16px">只用證據檔＋規則包＋公鑰，不接觸模型</text>
+<line x1="1230" y1="875" x2="1280" y2="875" stroke="#8a96a8" stroke-width="3.5" marker-end="url(#ah8a96a8)"/>
+<text x="950.0" y="982" class="h2">實線＝本次已實作；虛線框＝可抽換（展示用代替）</text>
+</svg>

@@ -6,11 +6,11 @@
   {
    "index": 0,
    "target": "shaft_top",
-   "lift_m": 0.0,
+   "lift_m": -0.0,
    "grasp": "MISS",
    "placed": false,
-   "reason": "物件未跟隨上升（Δz=0.000 m）",
-   "cycle_time_s": 7.02,
+   "reason": "物件未跟隨上升（Δz=-0.000 m）",
+   "cycle_time_s": 7.04,
    "collisions": [
     {
      "t": 3.066,
@@ -31,15 +31,15 @@
    "grasp": "MISS",
    "placed": false,
    "reason": "物件未跟隨上升（Δz=0.000 m）",
-   "cycle_time_s": 6.66,
+   "cycle_time_s": 7.22,
    "collisions": [
     {
-     "t": 9.726,
+     "t": 9.746,
      "task_target": "gear_top_right",
      "with": "bin_wall_n"
     },
     {
-     "t": 10.926,
+     "t": 10.954,
      "task_target": "gear_top_right",
      "with": "bin_floor"
     }
@@ -48,12 +48,12 @@
   {
    "index": 2,
    "target": "central_t_assembly",
-   "lift_m": 0.545,
+   "lift_m": 0.5455,
    "grasp": "OK",
-   "placement_error_m": 0.0216,
+   "placement_error_m": 0.0106,
    "placed": true,
-   "carry_offset_m": 0.0342,
-   "cycle_time_s": 11.26,
+   "carry_offset_m": 0.0321,
+   "cycle_time_s": 12.0,
    "collisions": []
   }
  ],
@@ -61,7 +61,7 @@
   "total": 3,
   "success": 1,
   "collisions": 4,
-  "total_time_s": 24.94,
+  "total_time_s": 26.26,
   "verdict": "FAIL"
  }
 }

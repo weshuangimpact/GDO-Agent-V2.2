@@ -129,6 +129,23 @@
         /* 區塊 3 */
         .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 10px; align-items: stretch; }
         .isaac-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+        .sim-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+        .sim-row select { width: auto; min-width: 170px; margin: 0; }
+        #simStatus { font-size: 11.5px; color: var(--muted); margin-top: 6px; line-height: 1.5; }
+        #simStatus .ok { color: var(--green); } #simStatus .bad { color: var(--red); }
+        #simCompare, #mvpPanel { grid-column: 1 / -1; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+        #simCompare h4, #mvpPanel h4 { margin: 0 0 8px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        #simCompare table, #mvpPanel table { width: 100%; border-collapse: collapse; font-size: 12px; }
+        #simCompare th, #simCompare td, #mvpPanel th, #mvpPanel td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; }
+        #simCompare th, #mvpPanel th { color: var(--muted); font-weight: 600; }
+        .cmp-ok { color: var(--green); font-weight: 700; } .cmp-ng { color: var(--red); font-weight: 700; }
+        .sim-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+        .sim-shots figure { margin: 0; } .sim-shots img { width: 100%; border-radius: 6px; border: 1px solid var(--line); }
+        .sim-shots figcaption { font-size: 11px; color: var(--muted); text-align: center; }
+        .sim-hash { font-family: var(--mono); font-size: 11px; color: var(--muted); margin-top: 6px; word-break: break-all; }
+        .mvp-note { font-size: 11.5px; color: var(--amber, #c98a00); margin: 0 0 8px; }
+        .sim-cfg { margin-top: 6px; } .sim-cfg summary { cursor: pointer; font-size: 12.5px; color: var(--muted); }
+        .sim-cfg input { margin-top: 4px; }
         .isaac-box strong { font-size: 12.5px; }
         #outIsaac { margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
         #sandboxResult { display: grid; grid-template-columns: 170px repeat(5, 1fr); gap: 10px; background: var(--panel); border: 1px dashed var(--line2); border-radius: 10px; padding: 12px; }
@@ -214,7 +231,7 @@
 
     <div class="side-card">
         <div class="row"><span>目前步驟</span><b id="sideStep">Step 1 · VLM 環境建模</b><div class="mini-steps" id="miniSteps"><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="row"><span>治理裁決</span><b id="sideGov">尚未裁決</b></div>
+        <div class="row"><span>模擬前預檢</span><b id="sideGov">尚未預檢</b></div>
         <div class="row"><span>3D 沙盒最新結果</span><b id="sideSandbox">尚未執行</b></div>
     </div>
 
@@ -227,12 +244,12 @@
                 <option value="B">劇本 B</option>
             </select>
         </div>
-        <select id="demoCaseSel" onchange="loadDemoCase(this.value)" title="載入展示檔：填入 Step 4 並自動裁決、開啟沙盒">
+        <select id="demoCaseSel" onchange="loadDemoCase(this.value)" title="載入展示檔：填入 Step 4 並自動預檢、開啟沙盒">
             <option value="">📂 載入展示檔…</option>
             <option value="bt_pass">① 標準三件夾取（預期 PASS）</option>
             <option value="bt_grasp_miss">② 抓取點偏離（預期 MISS）</option>
             <option value="bt_collision">③ 抓取點貼牆（預期碰撞）</option>
-            <option value="bt_sequence">④ 依序推演—先移開障礙再夾取（預期 ALLOW/PASS）</option>
+            <option value="bt_sequence">④ 依序推演—先移開障礙再夾取（預期 預檢通過／PASS）</option>
         </select>
     </div>
 
@@ -268,6 +285,15 @@
                 <option value="gemini-1.5-pro">gemini-1.5-pro</option>
             </select>
 
+            <details class="sim-cfg" id="simCfg">
+                <summary>模擬器後端設定（MuJoCo／Newton 的 python.exe）</summary>
+                <label>MuJoCo python.exe（留空＝預設 C:\agent\gdo\sim2real\.venv）</label>
+                <input type="text" id="simPython" placeholder="C:\agent\gdo\sim2real\.venv\Scripts\python.exe">
+                <label>Newton python.exe（留空＝預設 C:\agent\gdo\sim2real\.venv-newton）</label>
+                <input type="text" id="simPythonNewton" placeholder="C:\agent\gdo\sim2real\.venv-newton\Scripts\python.exe">
+                <div class="sim-row"><button class="btn-secondary" onclick="saveSimCfg()">儲存並重新偵測</button></div>
+            </details>
+
             <div class="file-row">
                 <div><label>視覺影像 (RGB)</label><input type="file" id="imageInput" accept="image/*"></div>
                 <div><label>深度圖 (Depth)</label><input type="file" id="depthInput"></div>
@@ -280,7 +306,7 @@
             <textarea id="constraints" class="input-box json-live" rows="2">{"max_approach_velocity": 0.5, "end_effector_type": "parallel_gripper"}</textarea>
             <div class="json-err" id="constraints_err"></div>
 
-            <label>自訂治理裁決規則 (Custom Rules)</label>
+            <label>自訂預檢規則 (Custom Rules)</label>
             <textarea id="customRules" class="input-box json-live" rows="2">{"required_nodes": ["FindGraspPoint", "CloseGripper"]}</textarea>
             <div class="json-err" id="customRules_err"></div>
 
@@ -356,7 +382,7 @@
                             <div class="btn-group">
                                 <button class="btn-ai" onclick="runAiStep(4)">🤖 呼叫 AI 生成</button>
                                 <button class="btn-secondary" onclick="openPreviewPage()">👁️ 開啟動態沙盒預覽</button>
-                                <button class="btn-success" onclick="proceedToStep(5)">✅ 確認並提交治理裁決 (Step 5)</button>
+                                <button class="btn-success" onclick="proceedToStep(5)">✅ 確認並提交模擬前預檢 (Step 5)</button>
                             </div>
                         </div>
                     </div>
@@ -365,12 +391,12 @@
                 <div class="step-container" id="step5" data-step="5">
                     <div class="step-num">5</div>
                     <div class="step-card">
-                        <div class="step-header" onclick="toggleStep(5)"><span class="caret">▼</span><span class="t">[Step 5] 治理裁決 (Governance Gate)</span><span class="chip">待處理</span></div>
+                        <div class="step-header" onclick="toggleStep(5)"><span class="caret">▼</span><span class="t">[Step 5] 模擬前預檢 (Pre-Simulation Check)</span><span class="chip">待處理</span></div>
                         <div class="step-body">
                             <div id="outGov">等待輸入...</div>
                             <div class="btn-group">
-                                <button class="btn-warning" onclick="proceedToStep(5)">🔄 手動修改後重新裁決</button>
-                                <button id="btnCont5" class="btn-success" style="display:none;" onclick="triggerSimulation()">🚀 裁決通過，傳送至物理模擬</button>
+                                <button class="btn-warning" onclick="proceedToStep(5)">🔄 手動修改後重新預檢</button>
+                                <button id="btnCont5" class="btn-success" style="display:none;" onclick="triggerSimulation()">🚀 預檢通過，傳送至物理模擬</button>
                             </div>
                         </div>
                     </div>
@@ -382,8 +408,16 @@
             <h2 class="panel-title"><span><span class="num">3</span>物理模擬與證據鏈</span></h2>
             <div class="sim-grid">
                 <div class="isaac-box">
-                    <strong>Isaac 物理模擬 API (Mock)</strong>
-                    <div><button id="isaacBtn" disabled onclick="sendToIsaac()" style="margin-top:10px;">傳送至 Isaac 進行模擬</button></div>
+                    <strong>模擬器介面層（Sim-to-Real 第二道複驗）</strong>
+                    <div class="sim-row">
+                        <select id="simBackend" onchange="setSimBackend(this.value)">
+                            <option value="isaac-mock">isaac-mock（原行為）</option>
+                            <option value="mujoco">mujoco（MuJoCo 物理複驗）</option>
+                            <option value="newton">newton（Newton CPU）</option>
+                        </select>
+                        <button id="isaacBtn" disabled onclick="sendToIsaac()">傳送至模擬器</button>
+                    </div>
+                    <div id="simStatus">偵測模擬器後端中…</div>
                     <div id="outIsaac">等待管線核准...</div>
                 </div>
                 <div id="sandboxResult">
@@ -394,6 +428,12 @@
                     <div class="kpi"><span>任務數</span><b>–</b></div>
                     <div class="kpi"><span>語意目標</span><b>–</b></div>
                     <div class="hash">證據鏈 entry_hash：<b>—</b></div>
+                </div>
+                <div id="simCompare" style="display:none"></div>
+                <div id="mvpPanel">
+                    <h4><span>落地裁決（展示：中介層裁決 MVP）</span><button class="btn-secondary" onclick="refreshMvp()">重新讀取</button></h4>
+                    <p class="mvp-note">展示以中介層裁決 MVP（P3 軟體實施例）代替；正式落地為 SVG 硬體。規則包由 Sim-to-Rule 從模擬驗證結果蒸餾，不是手寫。</p>
+                    <div id="mvpBody">讀取中…</div>
                 </div>
             </div>
         </div>
@@ -408,7 +448,7 @@
     // 第 10 節採用：BT 結構樹 + 靜態預檢（規則與 3D 沙盒共用 bt_check.js）
     import { staticCheck, btTree } from './bt_check.js';
     import { readClauses, traceClause } from './goal_check.js';
-    window.GDOStaticCheck = staticCheck;   // Step 5 治理裁決使用
+    window.GDOStaticCheck = staticCheck;   // Step 5 模擬前預檢使用（預檢，不是裁決；裁決在 Sim-to-Rule 之後由 SVG／展示用中介層裁決 MVP 執行）
     const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     window.renderBtInsight = function (bt) {
         const tv = document.getElementById('btTreeView'), cv = document.getElementById('btCheckView');
@@ -482,7 +522,7 @@
     // ---------- 頁內提示（取代 alert） ----------
     function toast(msg, type = '', group = '') {
         const wrap = document.getElementById('toastWrap');
-        if (group) wrap.querySelectorAll(`.toast[data-group="${group}"]`).forEach(t => t.remove());   // 同組舊提示先清除（例：裁決 ALLOW／REJECT 不並存）
+        if (group) wrap.querySelectorAll(`.toast[data-group="${group}"]`).forEach(t => t.remove());   // 同組舊提示先清除（例：預檢 通過／退回 不並存）
         const el = document.createElement('div');
         el.className = 'toast ' + type;
         if (group) el.dataset.group = group;
@@ -568,7 +608,7 @@
     }
 
     // ---------- Stepper ----------
-    const STEP_TITLES = { 1: 'VLM 環境建模', 2: 'GDO 語意與失效分析', 3: '探索策略矩陣', 4: '候選策略產出', 5: '治理裁決' };
+    const STEP_TITLES = { 1: 'VLM 環境建模', 2: 'GDO 語意與失效分析', 3: '探索策略矩陣', 4: '候選策略產出', 5: '模擬前預檢' };
     const stepState = { 1: 'active', 2: 'pending', 3: 'pending', 4: 'pending', 5: 'pending' };
     const stepExpanded = {};
     let govResult = null;   // 'ALLOW' | 'REJECT' | null
@@ -600,7 +640,7 @@
         document.querySelectorAll('#miniSteps i').forEach((i, k) => { i.className = stepState[k + 1] === 'done' ? 'done' : stepState[k + 1] === 'active' ? 'active' : ''; });
         const g = document.getElementById('sideGov');
         const nE = lastGovCheck ? lastGovCheck.errors : 0, nW = lastGovCheck ? lastGovCheck.warnings : 0;
-        g.textContent = govResult === 'ALLOW' ? 'ALLOW · 裁決通過' + (nW ? `（預檢警告 ${nW}）` : '') : govResult === 'REJECT' ? 'REJECT · 已駁回' + (nE ? `（預檢錯誤 ${nE}）` : '') : '尚未裁決';
+        g.textContent = govResult === 'ALLOW' ? '預檢通過' + (nW ? `（預檢警告 ${nW}）` : '') : govResult === 'REJECT' ? '預檢退回' + (nE ? `（預檢錯誤 ${nE}）` : '') : '尚未預檢';
         g.className = govResult === 'ALLOW' ? 'ok' : govResult === 'REJECT' ? 'bad' : '';
     }
 
@@ -629,6 +669,7 @@
         sysVer = s.version;
         setSys(sysCur.text, sysCur.cls);
         window.gdo.onSandboxResult(showSandboxResult);
+        initSim();
     }
     function refreshKeyNote(secure) {
         const note = document.getElementById('keyNote');
@@ -704,6 +745,7 @@
         try { const r = JSON.parse(localStorage.getItem('gdo_sandbox_result') || 'null'); if (r && r.state !== 'running') { showSandboxResult(r); setSys('待機中', ''); } } catch {}
     }
     initDesktop();
+    if (!isDesktop) initSim();
 
     // --- Gemini Native API Call ---
     async function callGemini(prompt, imgBase64 = null) {
@@ -798,15 +840,15 @@
                 const errs = chk.items.filter((x) => x.level === 'err'), warns = chk.items.filter((x) => x.level === 'warn');
                 if (errs.length) { const e = new Error(`靜態預檢有 ${errs.length} 項錯誤`); e.check = chk; throw e; }
 
-                renderGov('allow', 'ALLOW: 動態約束與物理邊界校驗通過，靜態預檢無錯誤' + (warns.length ? `（警告 ${warns.length}）` : ''), [], warns);
+                renderGov('allow', '通過：動態約束與物理邊界校驗通過，靜態預檢無錯誤' + (warns.length ? `（警告 ${warns.length}）` : ''), [], warns);
                 document.getElementById('btnCont5').style.display = 'inline-block';
                 document.getElementById('isaacBtn').disabled = false;
                 for (let n = 1; n <= 4; n++) stepState[n] = 'done';
                 govResult = 'ALLOW';
                 setStep(5, 'done');
                 stepExpanded[5] = true; renderStepper();
-                toast('治理裁決 ALLOW：可傳送至物理模擬或開啟 3D 沙盒驗證。' + (lastGovCheck && lastGovCheck.warnings ? `（預檢警告 ${lastGovCheck.warnings}）` : ''), lastGovCheck && lastGovCheck.warnings ? 'warn' : 'ok', 'gov');
-                setSys('ALLOW · 裁決通過', 'ok');
+                toast('模擬前預檢通過：可傳送至物理模擬或開啟 3D 沙盒驗證。' + (lastGovCheck && lastGovCheck.warnings ? `（預檢警告 ${lastGovCheck.warnings}）` : ''), lastGovCheck && lastGovCheck.warnings ? 'warn' : 'ok', 'gov');
+                setSys('預檢通過', 'ok');
                 return;
             }
             for (let n = 1; n < targetStep; n++) stepState[n] = 'done';
@@ -818,36 +860,120 @@
             if(targetStep === 5) {
                 const chk = e.check || null;
                 lastGovCheck = chk;
-                renderGov('reject', 'REJECT: ' + e.message.replace(/^REJECT:\s*/, ''), chk ? chk.items.filter((x) => x.level === 'err') : [], chk ? chk.items.filter((x) => x.level === 'warn') : []);
+                renderGov('reject', '退回：' + e.message.replace(/^REJECT:\s*/, ''), chk ? chk.items.filter((x) => x.level === 'err') : [], chk ? chk.items.filter((x) => x.level === 'warn') : []);
                 document.getElementById('btnCont5').style.display = 'none';
                 document.getElementById('isaacBtn').disabled = true;
                 govResult = 'REJECT';
                 if (stepState[5] === 'pending' || stepState[5] === 'done') stepState[5] = 'active';
                 renderStepper();
-                toast('治理裁決 REJECT：' + e.message, 'err', 'gov');
-                setSys('REJECT · 已駁回', 'bad');
+                toast('模擬前預檢退回：' + e.message.replace(/^REJECT:\s*/, ''), 'err', 'gov');
+                setSys('預檢退回', 'bad');
             } else {
                 toast(e.message, 'err');
             }
         }
     }
 
-    // 裁決框：標題 + 錯誤（紅，逐條）+ 警告（黃，逐條）
+    // 預檢結果框：標題 + 錯誤（紅，逐條）+ 警告（黃，逐條）
     let lastGovCheck = null;
     function renderGov(kind, title, errs, warns) {
         const box = document.getElementById('outGov');
         box.className = kind;
         const li = (x) => `<li>${escHtml(x.text)}</li>`;
         box.innerHTML = `<div class="gov-title">${escHtml(title)}</div>`
-            + (errs.length ? `<div class="gov-sec err">✖ 預檢錯誤 ${errs.length} 項（須修正後重新裁決）<ul>${errs.map(li).join('')}</ul></div>` : '')
-            + (warns.length ? `<div class="gov-sec warn">⚠ 預檢警告 ${warns.length} 項（不影響裁決）<ul>${warns.map(li).join('')}</ul></div>` : '');
+            + (errs.length ? `<div class="gov-sec err">✖ 預檢錯誤 ${errs.length} 項（須修正後重新預檢）<ul>${errs.map(li).join('')}</ul></div>` : '')
+            + (warns.length ? `<div class="gov-sec warn">⚠ 預檢警告 ${warns.length} 項（不影響預檢結果）<ul>${warns.map(li).join('')}</ul></div>` : '');
     }
     function escHtml(x) { return String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
+    // ---------- Simulator interface layer (milestone 13): isaac-mock (original) / mujoco / newton ----------
+    let simInfo = null;
+    const SIM_LABEL = { 'isaac-mock': 'Isaac Mock', mujoco: 'MuJoCo', newton: 'Newton' };
+    async function initSim() {
+        const st = document.getElementById('simStatus');
+        if (!isDesktop) {
+            ['mujoco', 'newton'].forEach((b) => { const o = document.querySelector(`#simBackend option[value="${b}"]`); o.disabled = true; o.textContent += '（需地端安裝版）'; });
+            st.innerHTML = '瀏覽器版只提供 isaac-mock；MuJoCo／Newton 複驗需地端安裝版與本機 Python 環境。';
+            refreshMvp(); return;
+        }
+        simInfo = await window.gdo.simDetect();
+        const sel = document.getElementById('simBackend');
+        ['mujoco', 'newton'].forEach((b) => {
+            const o = sel.querySelector(`option[value="${b}"]`), d = simInfo.backends[b];
+            o.disabled = !d.available;
+            o.textContent = `${b}（${b === 'mujoco' ? 'MuJoCo 物理複驗' : 'Newton CPU'}）` + (d.available ? '' : (b === 'mujoco' ? '—未安裝 MuJoCo 環境' : '—未安裝 Newton 環境'));
+        });
+        let be = simInfo.backend;
+        if (!simInfo.backends[be] || !simInfo.backends[be].available) be = 'isaac-mock';
+        sel.value = be;
+        document.getElementById('simPython').value = '';
+        document.getElementById('simPythonNewton').value = '';
+        st.innerHTML = Object.entries(simInfo.backends).map(([k, d]) => `<div>${SIM_LABEL[k]}：${d.available ? `<span class="ok">✔ ${escapeHtml(d.version || '')}</span>` : `<span class="bad">✖ ${escapeHtml(d.reason || '')}</span>`}</div>`).join('');
+        refreshMvp();
+    }
+    async function setSimBackend(v) { if (isDesktop) await window.gdo.simConfig({ backend: v }); }
+    async function saveSimCfg() {
+        if (!isDesktop) { toast('需使用地端安裝版。', 'warn'); return; }
+        await window.gdo.simConfig({ python: document.getElementById('simPython').value, pythonNewton: document.getElementById('simPythonNewton').value });
+        toast('模擬器後端設定已儲存，重新偵測中…', 'ok');
+        initSim();
+    }
     function triggerSimulation() { sendToIsaac(); }
-    function sendToIsaac() {
-        document.getElementById('isaacBtn').disabled = true;
-        document.getElementById('outIsaac').innerText = "連線至 Isaac 叢集... 模擬完成。";
+    async function sendToIsaac() {
+        const be = document.getElementById('simBackend').value;
+        const btn = document.getElementById('isaacBtn'), out = document.getElementById('outIsaac');
+        if (be === 'isaac-mock' || !isDesktop) {
+            btn.disabled = true;
+            out.innerText = "連線至 Isaac 叢集... 模擬完成。";
+            return;
+        }
+        let bt;
+        try { bt = getEditorJson('outCandidate'); } catch (e) { toast('Step 4 的 BT JSON 無法解析：' + e.message, 'err'); return; }
+        btn.disabled = true;
+        out.innerText = `${SIM_LABEL[be]} 複驗執行中（headless，約 10～60 秒）…`;
+        setSys(`${SIM_LABEL[be]} 複驗執行中`, 'run');
+        const r = await window.gdo.simRun({ backend: be, bt });
+        btn.disabled = govResult !== 'ALLOW';
+        if (r.error) { out.innerText = r.error; toast(r.error, 'err'); setSys(`${SIM_LABEL[be]} 執行失敗`, 'bad'); return; }
+        out.innerText = `${r.engine}：${r.summary.verdict} · ${r.summary.success}/${r.summary.total} 成功 · 碰撞 ${r.summary.collisions} · 模擬 ${r.summary.total_time_s} s（實耗 ${Number(r.wall_s).toFixed(1)} s）`;
+        setSys(`${SIM_LABEL[be]} ${r.summary.verdict} · ${r.summary.success}/${r.summary.total}`, r.summary.verdict === 'PASS' ? 'ok' : 'bad');
+        renderSimCompare(r, be);
+    }
+    function renderSimCompare(r, be) {
+        const el = document.getElementById('simCompare');
+        const sb = r.sandboxTasks || null;
+        const cell = (t) => t ? `${t.grasp || '—'}${t.placement_error_m != null ? ` · ${(t.placement_error_m * 100).toFixed(1)} cm` : ''}${t.collisions ? ` · 碰撞 ${t.collisions}` : ''}` : '—';
+        const ok = (t) => !!t && t.placed && !t.collisions;
+        let rows = '', agree = 0;
+        r.tasks.forEach((m, i) => {
+            const s = sb && sb[i];
+            const same = s ? ok(s) === ok(m) : null;
+            if (same) agree++;
+            rows += `<tr><td>${i + 1}</td><td>${escapeHtml(m.target)}</td><td>${cell(s)}</td><td>${cell(m)}</td><td>${same == null ? '—' : same ? '<span class="cmp-ok">✔</span>' : '<span class="cmp-ng">✘</span>'}</td></tr>`;
+        });
+        const ss = r.sandboxSummary;
+        const sv = ss && ss.verdict ? `已存證報告 ${ss.verdict} ${ss.success}/${ss.total}` : '—';
+        const head = sb ? `逐任務一致 ${agree}/${r.tasks.length}` : '（尚無沙盒結果：先在 3D 沙盒執行並「存入本機證據鏈」）';
+        el.style.display = '';
+        el.innerHTML = `<h4><span>沙盒 vs ${SIM_LABEL[be]} 對照</span><span class="${sb && agree === r.tasks.length ? 'cmp-ok' : sb ? 'cmp-ng' : ''}">${head}</span></h4>`
+            + `<table><tr><th>任務</th><th>物件</th><th>3D 沙盒（${sv}）</th><th>${SIM_LABEL[be]}（${r.summary.verdict} ${r.summary.success}/${r.summary.total}）</th><th>一致</th></tr>${rows}</table>`
+            + `<div class="sim-shots">${r.images.map((im, i) => `<figure><img src="${im.dataUrl}" alt=""><figcaption>${['初始', '夾取', '結束'][i] || ''} · sha256 ${im.sha256.slice(0, 10)}…</figcaption></figure>`).join('')}</div>`
+            + `<div class="sim-hash">證據鏈：${escapeHtml(r.file)} · entry_hash ${r.entry_hash.slice(0, 16)}… ← prev_hash ${String(r.prev_hash).slice(0, 16)}…（與沙盒報告串接）</div>`;
+    }
+    // ---------- Landing adjudication (demo: 中介層裁決MVP stands in for SVG hardware) ----------
+    async function refreshMvp() {
+        const el = document.getElementById('mvpBody');
+        if (!isDesktop) { el.innerHTML = '瀏覽器版不讀取裁決結果（需地端安裝版）。'; return; }
+        const st = await window.gdo.mvpStatus();
+        if (!st.available) { el.innerHTML = escapeHtml(st.reason); return; }
+        const rp = (st.runs.find((x) => x.rulepack) || {}).rulepack || {};
+        const rows = st.runs.map((x) => `<tr><td>${escapeHtml(x.scenario)}</td><td class="${x.decision === 'ALLOW' && !x.deny ? 'cmp-ok' : 'cmp-ng'}">${x.deny ? 'DENY' : 'ALLOW'}</td><td>${x.allow}</td><td>${x.deny}</td>`
+            + `<td>${x.executed ? `已執行（${x.ursim_programs_received} 筆，最大誤差 ${x.pos_err_mm_max} mm）` : `未執行（URSim 收到 ${x.ursim_programs_received ?? '—'} 筆）`}</td>`
+            + `<td class="${x.verify === 'PASS' ? 'cmp-ok' : 'cmp-ng'}">${x.verify}</td><td title="${escapeHtml(x.first_deny ? x.first_deny.reason : '')}">${x.first_deny ? escapeHtml(x.first_deny.name) : '—'}</td></tr>`).join('');
+        el.innerHTML = `<div class="sim-hash">規則包 ${escapeHtml(rp.rulepack_id || '—')} v${escapeHtml(rp.version || '—')} · hash ${escapeHtml(String(rp.hash || '').slice(0, 16))}…</div>`
+            + `<table><tr><th>序列</th><th>裁決</th><th>ALLOW</th><th>DENY</th><th>機器人（URSim）</th><th>verify</th><th>第一筆 DENY</th></tr>${rows}</table>`
+            + (st.tamper ? (() => { const t = st.tamper, ex = /expected_in_evidence": "([0-9a-f]{12})/.exec(t.reason || ''), cf = /computed_from_file": "([0-9a-f]{12})/.exec(t.reason || ''); return `<div class="sim-hash">規則包竄改測試（複本改 1 個字元）：verify <b class="cmp-ng">${escapeHtml(t.status)}</b> — ${escapeHtml(t.reason_short || '')}${ex && cf ? `（證據內 ${ex[1]}… ≠ 檔案 ${cf[1]}…）` : ''}；原規則包 verify ${escapeHtml((t.original || {}).status || '—')}</div>`; })() : '')
+            + `<div class="sim-hash">證據檔：${escapeHtml(st.runs[0].evidence_file.replace(/[^\\\/]+$/, ''))}</div>`;
     }
 
     function openPreviewPage(opts) {
@@ -909,7 +1035,7 @@
                 if (eStopTriggered) throw new Error('E-Stop 已觸發，展示中止。');
                 proceedToStep(next);
             }
-            if (govResult !== 'ALLOW') throw new Error('治理裁決未通過，展示中止。');
+            if (govResult !== 'ALLOW') throw new Error('模擬前預檢未通過，展示中止。');
             await sleep(400);
             triggerSimulation();
             openPreviewPage({ autoplay: true });
@@ -933,7 +1059,7 @@
             toast(`📂 已載入展示檔：${d.title || name}（預期 ${d.expect || '?'}）`, 'ok');
             proceedToStep(5);
             // Step 4 的沙盒預覽不受 Step 5 影響：REJECT 的 BT 也開沙盒，觀察它為什麼會失敗
-            if (govResult !== 'ALLOW') toast('治理裁決 REJECT；仍開啟沙盒供觀察（不會傳送至物理模擬）。', 'warn', 'gov-note');
+            if (govResult !== 'ALLOW') toast('模擬前預檢退回；仍開啟沙盒供觀察（不會傳送至物理模擬）。', 'warn', 'gov-note');
             openPreviewPage({ autoplay: true });
         } catch (e) {
             toast('展示檔載入失敗：' + e.message, 'err');

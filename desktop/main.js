@@ -149,7 +149,7 @@ ipcMain.handle('preview:getBT', () => currentBT);
 ipcMain.handle('preview:setBT', (_e, bt) => { currentBT = bt; return true; });
 
 // 沙盒驗證報告 → runs/*.json + evidence.jsonl 雜湊鏈
-ipcMain.handle('runs:save', (_e, report) => {
+function appendChain(entryBase) {
   const dir = dataDir();
   const chainPath = path.join(dir, 'evidence.jsonl');
   let prevHash = 'GENESIS';
@@ -157,16 +157,114 @@ ipcMain.handle('runs:save', (_e, report) => {
     const lines = fs.readFileSync(chainPath, 'utf8').trim().split('\n').filter(Boolean);
     if (lines.length) { try { prevHash = JSON.parse(lines[lines.length - 1]).entry_hash; } catch {} }
   }
+  const entry = { ts: new Date().toISOString(), ...entryBase, prev_hash: prevHash };
+  entry.entry_hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+  fs.appendFileSync(chainPath, JSON.stringify(entry) + '\n');
+  return entry;
+}
+const taskBrief = (tasks) => (tasks || []).map((t) => ({ target: t.target, grasp: t.grasp, placed: !!t.placed, placement_error_m: t.placement_error_m ?? null, collisions: Array.isArray(t.collisions) ? t.collisions.length : (t.collisions || 0) }));
+let lastSandboxTasks = null, lastSandboxSummary = null;
+
+ipcMain.handle('runs:save', (_e, report) => {
+  const dir = dataDir();
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const fileName = `run-${stamp}.json`;
   const body = JSON.stringify(report, null, 2);
   fs.writeFileSync(path.join(dir, 'runs', fileName), body);
   const reportHash = crypto.createHash('sha256').update(body).digest('hex');
-  const entry = { ts: new Date().toISOString(), file: `runs/${fileName}`, verdict: report?.summary?.verdict, report_sha256: reportHash, prev_hash: prevHash };
-  entry.entry_hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
-  fs.appendFileSync(chainPath, JSON.stringify(entry) + '\n');
-  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('sandbox:result', { ...report.summary, file: entry.file, entry_hash: entry.entry_hash });
+  const entry = appendChain({ file: `runs/${fileName}`, verdict: report?.summary?.verdict, report_sha256: reportHash });
+  lastSandboxTasks = taskBrief(report.tasks);
+  lastSandboxSummary = report.summary || null;
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('sandbox:result', { ...report.summary, tasks: lastSandboxTasks, file: entry.file, entry_hash: entry.entry_hash });
   return { file: path.join(dir, 'runs', fileName), entry_hash: entry.entry_hash };
+});
+
+// ---------- Simulator interface layer (milestone 13): isaac-mock (original behaviour) / mujoco / newton ----------
+// Python, MuJoCo and Newton are NOT bundled in the installer; by default C:\agent\gdo\sim2real\.venv is detected (Newton: .venv-newton), and python.exe can be set on the settings page.
+// Not found -> that backend is disabled and shows "MuJoCo environment not installed"; nothing else is affected.
+const SIM_DIR_DEFAULT = path.join('C:', 'agent', 'gdo', 'sim2real');
+const SIM_BACKENDS = {
+  mujoco: { script: 'gdo_mujoco.py', venv: '.venv', probe: 'import mujoco;print("MuJoCo", mujoco.__version__)', label: 'MuJoCo' },
+  newton: { script: 'gdo_newton.py', venv: '.venv-newton', probe: 'import newton,warp,mujoco;print("Newton", newton.__version__, "/ Warp", warp.__version__, "/ MuJoCo", mujoco.__version__)', label: 'Newton（CPU）' },
+};
+function simCfg() {
+  const s = readSettings();
+  return { backend: s.simBackend || 'isaac-mock', simDir: s.simDir || SIM_DIR_DEFAULT, python: { mujoco: s.simPython || '', newton: s.simPythonNewton || '' } };
+}
+function simPython(cfg, b) { return cfg.python[b] || path.join(cfg.simDir, SIM_BACKENDS[b].venv, 'Scripts', 'python.exe'); }
+function runPy(py, args, cwd, timeoutMs) {
+  const { execFile } = require('child_process');
+  return new Promise((resolve) => {
+    execFile(py, args, { cwd, windowsHide: true, timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024, env: { ...process.env, PYTHONIOENCODING: 'utf-8', PYTHONDONTWRITEBYTECODE: '1' } },
+      (err, stdout, stderr) => resolve({ ok: !err, code: err ? (err.code ?? 1) : 0, stdout: String(stdout || ''), stderr: String(stderr || ''), err: err ? String(err.message || err) : null }));
+  });
+}
+async function detectBackend(cfg, b) {
+  const def = SIM_BACKENDS[b], py = simPython(cfg, b), script = path.join(cfg.simDir, def.script);
+  const missing = b === 'mujoco' ? '未安裝 MuJoCo 環境' : '未安裝 Newton 環境';
+  if (!fs.existsSync(py)) return { available: false, python: py, reason: `${missing}（找不到 ${py}）` };
+  if (!fs.existsSync(script)) return { available: false, python: py, reason: `${missing}（找不到 ${script}）` };
+  const r = await runPy(py, ['-c', def.probe], cfg.simDir, 90000);
+  if (!r.ok) return { available: false, python: py, reason: `${missing}（無法載入：${(r.stderr || r.err || '').trim().split('\n').pop()}）` };
+  return { available: true, python: py, script, version: r.stdout.trim().split('\n').pop() };
+}
+ipcMain.handle('sim:detect', async () => {
+  const cfg = simCfg();
+  const out = { backend: cfg.backend, simDir: cfg.simDir, python: { mujoco: simPython(cfg, 'mujoco'), newton: simPython(cfg, 'newton') }, backends: { 'isaac-mock': { available: true, version: 'Isaac Mock（原行為，不做物理）' } } };
+  for (const b of Object.keys(SIM_BACKENDS)) out.backends[b] = await detectBackend(cfg, b);
+  return out;
+});
+ipcMain.handle('sim:config', (_e, patch) => {
+  const s = readSettings();
+  if (typeof patch.backend === 'string' && ['isaac-mock', 'mujoco', 'newton'].includes(patch.backend)) s.simBackend = patch.backend;
+  if (typeof patch.python === 'string') { if (patch.python.trim()) s.simPython = patch.python.trim(); else delete s.simPython; }
+  if (typeof patch.pythonNewton === 'string') { if (patch.pythonNewton.trim()) s.simPythonNewton = patch.pythonNewton.trim(); else delete s.simPythonNewton; }
+  writeSettings(s);
+  return simCfg();
+});
+ipcMain.handle('sim:run', async (_e, { backend, bt }) => {
+  const cfg = simCfg();
+  if (!SIM_BACKENDS[backend]) return { backend, mock: true };
+  const det = await detectBackend(cfg, backend);
+  if (!det.available) return { backend, error: det.reason };
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const rel = `runs/${backend}-${stamp}`;
+  const work = path.join(dataDir(), rel);
+  fs.mkdirSync(work, { recursive: true });
+  const btPath = path.join(work, 'bt.json'), outPath = path.join(work, 'report.json'), prefix = path.join(work, 'shot');
+  fs.writeFileSync(btPath, JSON.stringify(bt, null, 2));
+  const t0 = Date.now();
+  const r = await runPy(det.python, [det.script, btPath, '--json', outPath, '--render', prefix], cfg.simDir, 900000);
+  if (!r.ok || !fs.existsSync(outPath)) return { backend, error: `${SIM_BACKENDS[backend].label} 執行失敗：${(r.stderr || r.err || '').trim().split('\n').slice(-3).join(' / ')}` };
+  const report = JSON.parse(fs.readFileSync(outPath, 'utf8'));
+  // 3 offscreen screenshots: initial, first grasp close-up (or carry if missing), final
+  const pngs = fs.readdirSync(work).filter((f) => f.startsWith('shot_') && f.endsWith('.png'));
+  const pick = ['shot_initial.png', pngs.filter((f) => /^shot_grasp\d+\.png$/.test(f)).sort()[0] || 'shot_carry.png', 'shot_final.png'].filter((f) => pngs.includes(f));
+  const images = pick.map((f) => { const b = fs.readFileSync(path.join(work, f)); return { file: `${rel}/${f}`, sha256: crypto.createHash('sha256').update(b).digest('hex'), dataUrl: 'data:image/png;base64,' + b.toString('base64') }; });
+  const rec = { kind: `${backend}_recheck`, engine: report.engine, bt_sha256: crypto.createHash('sha256').update(JSON.stringify(bt)).digest('hex'), wall_s: (Date.now() - t0) / 1000, report, images: images.map(({ file, sha256 }) => ({ file, sha256 })) };
+  const body = JSON.stringify(rec, null, 2);
+  fs.writeFileSync(path.join(work, 'record.json'), body);
+  // evidence chain: chained via prev_hash after the sandbox report (normally the line just before)
+  const entry = appendChain({ file: `${rel}/record.json`, kind: rec.kind, verdict: report.summary?.verdict, report_sha256: crypto.createHash('sha256').update(body).digest('hex'), images_sha256: rec.images.map((x) => x.sha256) });
+  return { backend, engine: report.engine, summary: report.summary, tasks: taskBrief(report.tasks), sandboxTasks: lastSandboxTasks, sandboxSummary: lastSandboxSummary, images, file: entry.file, entry_hash: entry.entry_hash, prev_hash: entry.prev_hash, wall_s: rec.wall_s };
+});
+
+// ---------- Landing adjudication (demo: 中介層裁決MVP stands in for SVG hardware; production landing is SVG hardware): read results from sim2real/out/mvp ----------
+ipcMain.handle('mvp:status', () => {
+  const cfg = simCfg();
+  const dir = path.join(cfg.simDir, 'out', 'mvp');
+  if (!fs.existsSync(dir)) return { available: false, reason: `尚無裁決結果（${dir}）` };
+  const runs = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } })
+    .filter((x) => x && x.format === 'gdo.mvp_adjudicated_run/1');
+  if (!runs.length) return { available: false, reason: '尚無裁決結果' };
+  const order = ['bt_pass', 'bt_sequence', 'deny_z_low', 'deny_speed', 'deny_unknown'];
+  runs.sort((a, b) => (order.indexOf(a.scenario) + 99) % 99 - (order.indexOf(b.scenario) + 99) % 99);
+  let tamper = null;
+  const tp = path.join(dir, 'tamper_check.json');
+  if (fs.existsSync(tp)) { try { tamper = JSON.parse(fs.readFileSync(tp, 'utf8')); } catch {} }
+  return { available: true, dir, tamper, runs: runs.map((r) => ({ scenario: r.scenario, decision: r.decision, proposed: r.tool_calls_proposed, allow: r.allow, deny: r.deny, executed: r.executed,
+    ursim_programs_received: r.ursim_programs_received, verify: r.verify && r.verify.status, evidence_file: r.evidence_file, rulepack: r.rulepack, first_deny: (r.denied || [])[0] || null,
+    pos_err_mm_max: r.run ? r.run.pos_err_mm_max : null })) };
 });
 
 ipcMain.handle('sandbox:notify', (_e, summary) => {
@@ -293,8 +391,37 @@ async function runHeadlessTest() {
     log('語意目標', 'A', JSON.stringify(goalA.summary_goal), 'B', JSON.stringify(goalB), 'demoTag', demoTag);
     const okGoal = !!(goalA.summary_goal && goalA.summary_goal.met === 3 && goalA.summary_goal.total === 3 && goalB.summary.goal && goalB.summary.goal.met === 3 && goalB.summary.verdict === 'PASS' && demoTag);
     const okSeq = menus.main.includes('bt_sequence') && menus.sandbox.includes('bt_sequence') && seqGov === 'ALLOW' && seqRun.summary.verdict === 'PASS' && seqRun.summary.total === 2;
+    // Milestone 13 (per AMEND §2.1): Step 5 renamed to "Pre-Simulation Check", results shown as pass / returned
+    const rename = await mainWin.webContents.executeJavaScript("(async () => { const bt = await fetchDemo('bt_pass'); delete bt._demo; document.getElementById('outCandidate').value = JSON.stringify(bt, null, 2); proceedToStep(5); return { title: document.querySelector('#step5 .step-header .t, [onclick=\"toggleStep(5)\"] .t').textContent, side: document.getElementById('sideGov').textContent, sys: document.getElementById('sysState').innerText }; })()");
+    log('Step 5 改名', JSON.stringify(rename));
+    const okRename = rename.title.includes('模擬前預檢') && !rename.title.includes('治理裁決') && rename.side.startsWith('預檢通過');
+    // Milestone 13 (NEXT item 7): simulator interface layer -> MuJoCo recheck; result + 3 screenshots go into the evidence chain (chained to the sandbox report via prev_hash)
+    const sim = await mainWin.webContents.executeJavaScript('window.gdo.simDetect()');
+    log('模擬器後端', JSON.stringify(Object.fromEntries(Object.entries(sim.backends).map(([k, v]) => [k, v.available ? v.version : v.reason]))));
+    let okSim = true, simRes = null;
+    if (sim.backends.mujoco.available) {
+      const before = countLines();
+      await mainWin.webContents.executeJavaScript("(async () => { const s = document.getElementById('simBackend'); s.value = 'mujoco'; await setSimBackend('mujoco'); await sendToIsaac(); })()");
+      if (!(await waitFor(mainWin, "document.getElementById('simCompare').style.display !== 'none' && document.querySelectorAll('#simCompare img').length === 3", 10 * 60 * 1000))) return fail('MuJoCo 複驗沒有回傳');
+      const after = countLines();
+      const lastSim = JSON.parse(after[after.length - 1]);
+      simRes = await mainWin.webContents.executeJavaScript("({ out: document.getElementById('outIsaac').innerText, head: document.querySelector('#simCompare h4').innerText, rows: [...document.querySelectorAll('#simCompare tr')].slice(1).map(r => r.innerText.replace(/\\s+/g, ' ')) })");
+      simRes.chain = { lines: [before.length, after.length], kind: lastSim.kind, prev_hash_ok: lastSim.prev_hash === JSON.parse(before[before.length - 1]).entry_hash, images: (lastSim.images_sha256 || []).length };
+      log('MuJoCo 複驗', JSON.stringify(simRes));
+      okSim = after.length === before.length + 1 && lastSim.kind === 'mujoco_recheck' && simRes.chain.prev_hash_ok && simRes.chain.images === 3 && /PASS/.test(simRes.out) && simRes.head.includes('3/3');
+      await mainWin.webContents.executeJavaScript("document.getElementById('simCompare').scrollIntoView({ block: 'center' })");
+      await sleep(500);
+      await shot(mainWin, '07_沙盒vsMuJoCo對照');
+      await mainWin.webContents.executeJavaScript("(async () => { const s = document.getElementById('simBackend'); s.value = 'isaac-mock'; await setSimBackend('isaac-mock'); })()");
+    } else log('MuJoCo 環境不存在：略過複驗（介面應顯示「未安裝 MuJoCo 環境」）');
+    // Landing adjudication panel (demo: 中介層裁決MVP)
+    await mainWin.webContents.executeJavaScript("refreshMvp().then(() => document.getElementById('mvpPanel').scrollIntoView({ block: 'center' }))");
+    await sleep(800);
+    const mvp = await mainWin.webContents.executeJavaScript("document.getElementById('mvpBody').innerText.slice(0, 400)");
+    log('落地裁決面板', JSON.stringify(mvp));
+    await shot(mainWin, '08_落地裁決面板');
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, console_errors: errors };
+    const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && okRename && okSim && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, step5_rename: rename, sim_backends: Object.fromEntries(Object.entries(sim.backends).map(([k, v]) => [k, v.available ? v.version : v.reason])), mujoco_recheck: simRes, mvp_panel: mvp, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);

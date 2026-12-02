@@ -6,36 +6,31 @@
   {
    "index": 0,
    "target": "shaft_top",
-   "lift_m": 0.6455,
+   "lift_m": 0.6456,
    "grasp": "OK",
-   "placement_error_m": 0.001,
+   "placement_error_m": 0.0022,
    "placed": true,
-   "carry_offset_m": 0.0111,
-   "cycle_time_s": 12.23,
+   "carry_offset_m": 0.0245,
+   "cycle_time_s": 13.07,
    "collisions": []
   },
   {
    "index": 1,
    "target": "gear_top_left",
-   "lift_m": 0.0,
-   "grasp": "MISS",
-   "placed": false,
-   "reason": "物件未跟隨上升（Δz=0.000 m）",
-   "cycle_time_s": 6.88,
-   "collisions": [
-    {
-     "t": 16.228,
-     "task_target": "gear_top_left",
-     "with": "bin_floor"
-    }
-   ]
+   "lift_m": 0.6454,
+   "grasp": "OK",
+   "placement_error_m": 0.0004,
+   "placed": true,
+   "carry_offset_m": 0.0278,
+   "cycle_time_s": 12.45,
+   "collisions": []
   }
  ],
  "summary": {
   "total": 2,
-  "success": 1,
-  "collisions": 1,
-  "total_time_s": 19.11,
-  "verdict": "FAIL"
+  "success": 2,
+  "collisions": 0,
+  "total_time_s": 25.52,
+  "verdict": "PASS"
  }
 }

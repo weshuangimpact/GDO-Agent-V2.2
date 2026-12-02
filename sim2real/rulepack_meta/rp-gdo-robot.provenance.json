@@ -1,0 +1,4868 @@
+{
+ "rulepack": "rulepacks/rp-gdo-robot.v1.0.0.json",
+ "rulepack_file_sha256": "ac21116f84f9cc61374d4a1fadd55d23d9917fda1de50e3b0f9fbd86ec7e14a8",
+ "rulepack_canonical_sha256_local": "2e22c3b85fe691ed32defd345bcf6d42b80430e7ddf3b99680206c606af28983",
+ "note": "The authoritative rulepack hash is computed by the MVP canonical_json (recorded in its evidence units). This value uses sorted keys + compact separators and may differ from the MVP algorithm.",
+ "generated_by": "sim2real/sim_to_rule.py",
+ "generated_at": "2026-12-02T22:03:43+0800",
+ "engines": [
+  {
+   "name": "MuJoCo",
+   "version": "4.1.0",
+   "grasp_model": "two-finger position control + force limit, friction grip (no attachment)",
+   "place_tol_m": 0.03
+  }
+ ],
+ "source_bts": {
+  "bt_pass": "ee7c1b22fe0ce4ff9f82e49eaae20ef3e443ec021d2aaf1785367b3fd0b3fc09",
+  "bt_sequence": "af69906e97f0c8f8d7bbae3a01de655ffd37c64343823b6360a506ddd4470e77"
+ },
+ "perturbation": {
+  "grasp_offset_m": "+/-0.006 horizontal, -0.004~+0.005 vertical",
+  "drop_offset_m": "+/-0.03 horizontal, +/-0.02 vertical",
+  "speed_scale": "0.85~1.1",
+  "grip_open_half_m": "0.20~0.21",
+  "grip_force_n": "100~140",
+  "seed_train": 13,
+  "seed_val": 77,
+  "first_sweep_note": "First sweep (grasp +/-1 cm, height +/-0.5 cm, opening 0.17~0.21) passed only 5/82 in MuJoCo; single-factor boundary probes: grasp -4 mm, drop -2 cm, speed x0.85, force 100~145 N all PASS; half opening 0.195 / 0.19 FAIL (the shaft is gripped lengthwise, so the finger faces land on the shaft ends)"
+ },
+ "field_classification": {
+  "identity": {
+   "command_name(tool)": "allowlist (command x phase)",
+   "robot_id": "EQ 1001 (gdo-ur10e-sim-01)"
+  },
+  "controlled_range": [
+   "tcp_x_m",
+   "tcp_y_m",
+   "tcp_z_m",
+   "speed_limit_mps",
+   "ang_speed_limit_radps",
+   "gripper_width_m",
+   "gripper_force_limit_n"
+  ],
+  "uncontrolled": [
+   "seq",
+   "t_start_s",
+   "t_end_s",
+   "task",
+   "target",
+   "phase_zh",
+   "frame_id",
+   "tcp_qx",
+   "tcp_qy",
+   "tcp_qz",
+   "tcp_qw",
+   "prev_hash",
+   "hash"
+  ]
+ },
+ "safety_margin": {
+  "tcp_x_m": 0.003,
+  "tcp_y_m": 0.003,
+  "tcp_z_m": 0.002,
+  "speed_limit_mps": 0.01,
+  "ang_speed_limit_radps": 0.05,
+  "gripper_width_m": 0.003,
+  "gripper_force_limit_n": 3.0
+ },
+ "margin_rule": "margin = min(margin per param, span/4) on each side; span 0 -> EQ; exception: a bound equal to a nominal value verified directly in simulation gets no margin on that side",
+ "nominal_on_edge_exceptions": [
+  {
+   "tool": "gripper_open_release__central_t_assembly",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "gripper_open_release__gear_top_left",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "gripper_open_release__shaft_top",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_approach__central_t_assembly",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_approach__gear_top_left",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_approach__shaft_top",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_descend__central_t_assembly",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_descend__gear_top_left",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_descend__shaft_top",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_retreat__central_t_assembly",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_retreat__gear_top_left",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  },
+  {
+   "tool": "move_l_retreat__shaft_top",
+   "param": "gripper_width_m",
+   "sides": [
+    "lo"
+   ],
+   "safe": [
+    0.4,
+    0.42
+   ]
+  }
+ ],
+ "runs": {
+  "train": [
+   {
+    "name": "bt_pass#nominal",
+    "verdict": "PASS",
+    "bt_sha256": "ee7c1b22fe0ce4ff9f82e49eaae20ef3e443ec021d2aaf1785367b3fd0b3fc09",
+    "params": {
+     "SPEED_FAST": 0.6,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 120.0
+    },
+    "wall_s": 4.18
+   },
+   {
+    "name": "bt_pass#s00",
+    "verdict": "PASS",
+    "bt_sha256": "b2a7230bafd135c7f8b864afd8d01b02a46928a87d6ab329b0d5591f6b574268",
+    "params": {
+     "SPEED_FAST": 0.532,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 132.2
+    },
+    "wall_s": 10.04
+   },
+   {
+    "name": "bt_pass#s01",
+    "verdict": "FAIL",
+    "bt_sha256": "8ab470a439d2987e7391d6ceed5b26883a7c3e44d009efba603beb10115522c3",
+    "params": {
+     "SPEED_FAST": 0.593,
+     "SPEED_FINE": 0.259,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 127.1
+    },
+    "wall_s": 5.99
+   },
+   {
+    "name": "bt_pass#s02",
+    "verdict": "PASS",
+    "bt_sha256": "ca6ee604332c22bfdccfaa36253bbaf9b219ad61d475d6534990d14c007a416e",
+    "params": {
+     "SPEED_FAST": 0.618,
+     "SPEED_FINE": 0.271,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 105.7
+    },
+    "wall_s": 6.55
+   },
+   {
+    "name": "bt_pass#s03",
+    "verdict": "PASS",
+    "bt_sha256": "6fd8f4fbad9150208078cbff16518e7bf70e0593ad8d7de195700f40aecf06fd",
+    "params": {
+     "SPEED_FAST": 0.597,
+     "SPEED_FINE": 0.249,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 129.1
+    },
+    "wall_s": 4.98
+   },
+   {
+    "name": "bt_pass#s04",
+    "verdict": "FAIL",
+    "bt_sha256": "27286643aa9cee6da4c671d4f340d6e16e3722fb1c734056cd44a0a83ec1a36e",
+    "params": {
+     "SPEED_FAST": 0.55,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 118.8
+    },
+    "wall_s": 7.17
+   },
+   {
+    "name": "bt_pass#s05",
+    "verdict": "PASS",
+    "bt_sha256": "2004ee630fac04696e6e00eff4686fc6669a84ed447a7e2c06ba89b61473551b",
+    "params": {
+     "SPEED_FAST": 0.598,
+     "SPEED_FINE": 0.235,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 111.5
+    },
+    "wall_s": 6.64
+   },
+   {
+    "name": "bt_pass#s06",
+    "verdict": "PASS",
+    "bt_sha256": "28324d95a992b9584a9de9377cdc3bea23c1681389bd7daa2c2b12a3fc033185",
+    "params": {
+     "SPEED_FAST": 0.634,
+     "SPEED_FINE": 0.226,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 115.5
+    },
+    "wall_s": 8.22
+   },
+   {
+    "name": "bt_pass#s07",
+    "verdict": "FAIL",
+    "bt_sha256": "0f3da3d295d38d1a2ba7bb73998deb24e982eec264c6ccceac4b1a2b2b4784d2",
+    "params": {
+     "SPEED_FAST": 0.582,
+     "SPEED_FINE": 0.236,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 132.1
+    },
+    "wall_s": 6.94
+   },
+   {
+    "name": "bt_pass#s08",
+    "verdict": "FAIL",
+    "bt_sha256": "a327baa0640b1ffb8d438038a0b320b8522c218f19d63579f272658dff257148",
+    "params": {
+     "SPEED_FAST": 0.555,
+     "SPEED_FINE": 0.218,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 101.2
+    },
+    "wall_s": 6.85
+   },
+   {
+    "name": "bt_pass#s09",
+    "verdict": "FAIL",
+    "bt_sha256": "de4367eb128b32b147b185fde353b84e1b745f7fca773ca4bc4c08b2f8a1c370",
+    "params": {
+     "SPEED_FAST": 0.578,
+     "SPEED_FINE": 0.213,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 110.4
+    },
+    "wall_s": 7.02
+   },
+   {
+    "name": "bt_pass#s10",
+    "verdict": "PASS",
+    "bt_sha256": "761e7a38ddb3636a7091199e377c04a403a11d3f681b24eda97f91890f0b351e",
+    "params": {
+     "SPEED_FAST": 0.515,
+     "SPEED_FINE": 0.264,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 104.1
+    },
+    "wall_s": 6.09
+   },
+   {
+    "name": "bt_pass#s11",
+    "verdict": "PASS",
+    "bt_sha256": "e640c3e7824cc5d91260abefad56fb6d78f6dece8e8f0f1c0ec65e1a5c1309d5",
+    "params": {
+     "SPEED_FAST": 0.649,
+     "SPEED_FINE": 0.229,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 124.3
+    },
+    "wall_s": 7.36
+   },
+   {
+    "name": "bt_pass#s12",
+    "verdict": "PASS",
+    "bt_sha256": "aabe0b52f2a63620997af001cb9d18b03acd8fb5695001aedb27ff3202fa01ee",
+    "params": {
+     "SPEED_FAST": 0.618,
+     "SPEED_FINE": 0.254,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 110.3
+    },
+    "wall_s": 7.78
+   },
+   {
+    "name": "bt_pass#s13",
+    "verdict": "PASS",
+    "bt_sha256": "63396c7a07139b038c8114426ad12095cf246407348fcbb7370a22e32a92587a",
+    "params": {
+     "SPEED_FAST": 0.611,
+     "SPEED_FINE": 0.27,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 115.0
+    },
+    "wall_s": 5.6
+   },
+   {
+    "name": "bt_pass#s14",
+    "verdict": "PASS",
+    "bt_sha256": "69bd7fb7c0bc23534b044756c4609420fa28755cdb6622a8fce054e8c7f40667",
+    "params": {
+     "SPEED_FAST": 0.554,
+     "SPEED_FINE": 0.225,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 103.6
+    },
+    "wall_s": 6.76
+   },
+   {
+    "name": "bt_pass#s15",
+    "verdict": "PASS",
+    "bt_sha256": "9b04b629833831a0a92806268a450f14bad2deba713a39df8a4f1cc07e6b19ef",
+    "params": {
+     "SPEED_FAST": 0.518,
+     "SPEED_FINE": 0.251,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 120.8
+    },
+    "wall_s": 6.85
+   },
+   {
+    "name": "bt_pass#s16",
+    "verdict": "PASS",
+    "bt_sha256": "e2823784bf8e3b8aa9c56b77d11621f289e1c549870a9779c26ae0ad99c1349a",
+    "params": {
+     "SPEED_FAST": 0.631,
+     "SPEED_FINE": 0.226,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 104.1
+    },
+    "wall_s": 6.87
+   },
+   {
+    "name": "bt_pass#s17",
+    "verdict": "PASS",
+    "bt_sha256": "2e1cf5e9ddf945a6a8b26b9c22799697fd39725cb9b35833ed2227c9fc6f75f7",
+    "params": {
+     "SPEED_FAST": 0.51,
+     "SPEED_FINE": 0.245,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 106.0
+    },
+    "wall_s": 8.99
+   },
+   {
+    "name": "bt_pass#s18",
+    "verdict": "FAIL",
+    "bt_sha256": "557bcd748fe52f3fb7eaf2680487262bfd75d0d3e6d0afa52aa3474a5b0f37ed",
+    "params": {
+     "SPEED_FAST": 0.513,
+     "SPEED_FINE": 0.262,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 117.2
+    },
+    "wall_s": 6.89
+   },
+   {
+    "name": "bt_pass#s19",
+    "verdict": "FAIL",
+    "bt_sha256": "e5a923fcd5bb8bd61f1e52b10b693e013e249f7aca0333235c8dba3ae8737f68",
+    "params": {
+     "SPEED_FAST": 0.585,
+     "SPEED_FINE": 0.269,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 114.0
+    },
+    "wall_s": 5.86
+   },
+   {
+    "name": "bt_pass#s20",
+    "verdict": "FAIL",
+    "bt_sha256": "fb7626f44498607eb90b0f6a9b1e63288abc3d7c23e15c9e2959f3870839f193",
+    "params": {
+     "SPEED_FAST": 0.57,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 138.4
+    },
+    "wall_s": 6.07
+   },
+   {
+    "name": "bt_pass#s21",
+    "verdict": "PASS",
+    "bt_sha256": "a2e9e3610eedf050b1db92b720025a2310afb4041a7568fe0b758c0d7e10a17d",
+    "params": {
+     "SPEED_FAST": 0.54,
+     "SPEED_FINE": 0.258,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 138.5
+    },
+    "wall_s": 6.2
+   },
+   {
+    "name": "bt_pass#s22",
+    "verdict": "FAIL",
+    "bt_sha256": "e38cf1ca8ba1faef98b4cd425d4c051f0a8b4bc3f293566fcf7ecc3e71e114d1",
+    "params": {
+     "SPEED_FAST": 0.594,
+     "SPEED_FINE": 0.216,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 125.0
+    },
+    "wall_s": 7.34
+   },
+   {
+    "name": "bt_pass#s23",
+    "verdict": "PASS",
+    "bt_sha256": "8ef3c35d6257c6d8625a5848ae45677222e52c282ebd85c4f4e63d6a96785e5a",
+    "params": {
+     "SPEED_FAST": 0.603,
+     "SPEED_FINE": 0.228,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 118.1
+    },
+    "wall_s": 6.02
+   },
+   {
+    "name": "bt_pass#s24",
+    "verdict": "PASS",
+    "bt_sha256": "d5fa682ef9d12787b0c500935d39c3b3bb200b31c558af4a88fbb6e80b01904b",
+    "params": {
+     "SPEED_FAST": 0.546,
+     "SPEED_FINE": 0.24,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 110.8
+    },
+    "wall_s": 5.77
+   },
+   {
+    "name": "bt_pass#s25",
+    "verdict": "FAIL",
+    "bt_sha256": "30fb8478f71d01dca143efa8022485c61b7835544317b0dd190c658c8e674404",
+    "params": {
+     "SPEED_FAST": 0.561,
+     "SPEED_FINE": 0.259,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 135.5
+    },
+    "wall_s": 6.36
+   },
+   {
+    "name": "bt_pass#s26",
+    "verdict": "PASS",
+    "bt_sha256": "80f8752de09d8aa27a0da5eab0a80abeaf10755c4d327208b38961a28efe2c06",
+    "params": {
+     "SPEED_FAST": 0.556,
+     "SPEED_FINE": 0.273,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 127.3
+    },
+    "wall_s": 5.66
+   },
+   {
+    "name": "bt_pass#s27",
+    "verdict": "PASS",
+    "bt_sha256": "8de0949510e77a1a543f175c1580cbacc60a6e2d319681736b8681625cd83e40",
+    "params": {
+     "SPEED_FAST": 0.654,
+     "SPEED_FINE": 0.216,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 130.0
+    },
+    "wall_s": 7.66
+   },
+   {
+    "name": "bt_pass#s28",
+    "verdict": "FAIL",
+    "bt_sha256": "a3efd02a0c13793fbae36db33d8f67094daea812ea40154c2e190699be609dab",
+    "params": {
+     "SPEED_FAST": 0.652,
+     "SPEED_FINE": 0.273,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 129.3
+    },
+    "wall_s": 6.18
+   },
+   {
+    "name": "bt_pass#s29",
+    "verdict": "PASS",
+    "bt_sha256": "98091dd74265edc5cb3674e1e6a7d62f7ece1d014829c6d0a6c7390478e978fd",
+    "params": {
+     "SPEED_FAST": 0.57,
+     "SPEED_FINE": 0.224,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 105.0
+    },
+    "wall_s": 6.98
+   },
+   {
+    "name": "bt_pass#s30",
+    "verdict": "PASS",
+    "bt_sha256": "07df9fce5380ff4f1a76a38477eb875bc38486acb71e85c7222eb5cc1b7c6e48",
+    "params": {
+     "SPEED_FAST": 0.563,
+     "SPEED_FINE": 0.249,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 120.7
+    },
+    "wall_s": 6.73
+   },
+   {
+    "name": "bt_pass#s31",
+    "verdict": "FAIL",
+    "bt_sha256": "069c1d618ac9dd3afcb2c32b486a2cc664bb4c08a1fb5eeb20703151cd913b54",
+    "params": {
+     "SPEED_FAST": 0.576,
+     "SPEED_FINE": 0.235,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 111.4
+    },
+    "wall_s": 7.46
+   },
+   {
+    "name": "bt_pass#s32",
+    "verdict": "PASS",
+    "bt_sha256": "d2f89efef16c28767a4aa00102644dce4d371c0f81ec6e70e8aafee227402f2f",
+    "params": {
+     "SPEED_FAST": 0.523,
+     "SPEED_FINE": 0.248,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 114.1
+    },
+    "wall_s": 6.92
+   },
+   {
+    "name": "bt_pass#s33",
+    "verdict": "PASS",
+    "bt_sha256": "1fed10733157c5f1cb91f93b183136cf8c37a500d9795dd2639fca00fb0aa5b3",
+    "params": {
+     "SPEED_FAST": 0.573,
+     "SPEED_FINE": 0.251,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 131.4
+    },
+    "wall_s": 6.62
+   },
+   {
+    "name": "bt_pass#s34",
+    "verdict": "PASS",
+    "bt_sha256": "c71d77fe8772da92e535a61fc5bc587b5ae6b2a5e8e669930a2dc401063e230f",
+    "params": {
+     "SPEED_FAST": 0.572,
+     "SPEED_FINE": 0.232,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 106.1
+    },
+    "wall_s": 6.12
+   },
+   {
+    "name": "bt_pass#s35",
+    "verdict": "PASS",
+    "bt_sha256": "034c719429afbcf8b29ec5519e3c02709dc2630eb5fe803846ae5d3d1b58400e",
+    "params": {
+     "SPEED_FAST": 0.623,
+     "SPEED_FINE": 0.233,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 136.6
+    },
+    "wall_s": 7.12
+   },
+   {
+    "name": "bt_pass#s36",
+    "verdict": "FAIL",
+    "bt_sha256": "9f888ed5a41f3942384716369f04aa452e27f36c42dd9f277d46d20f20a881d9",
+    "params": {
+     "SPEED_FAST": 0.62,
+     "SPEED_FINE": 0.249,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 127.6
+    },
+    "wall_s": 6.21
+   },
+   {
+    "name": "bt_pass#s37",
+    "verdict": "PASS",
+    "bt_sha256": "7817f845f59ed413b846f9d0bf186d78505ba56f2e94702a2de1102b2fbccfc6",
+    "params": {
+     "SPEED_FAST": 0.563,
+     "SPEED_FINE": 0.226,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 113.1
+    },
+    "wall_s": 7.28
+   },
+   {
+    "name": "bt_pass#s38",
+    "verdict": "PASS",
+    "bt_sha256": "e7dd275df1a417f9c790fcb86787b9936a27ca15c23f82746424f34f07095196",
+    "params": {
+     "SPEED_FAST": 0.651,
+     "SPEED_FINE": 0.228,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 101.0
+    },
+    "wall_s": 7.67
+   },
+   {
+    "name": "bt_pass#s39",
+    "verdict": "PASS",
+    "bt_sha256": "90295b52ad66db8a28f0a026d93adee2e7b39c5699ccfad9f5605c4e3bac75ca",
+    "params": {
+     "SPEED_FAST": 0.561,
+     "SPEED_FINE": 0.219,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 123.5
+    },
+    "wall_s": 7.94
+   },
+   {
+    "name": "bt_pass#s40",
+    "verdict": "PASS",
+    "bt_sha256": "dcc9612852f75f6cd776cf56f23f87effb3a284a3cf4796e1b5f7ef1874dc0cc",
+    "params": {
+     "SPEED_FAST": 0.648,
+     "SPEED_FINE": 0.256,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 134.4
+    },
+    "wall_s": 6.81
+   },
+   {
+    "name": "bt_pass#s41",
+    "verdict": "PASS",
+    "bt_sha256": "1d29067ae1fe09577dd482175e24f2f8bb13feb09236c0b4711fd19dd765599b",
+    "params": {
+     "SPEED_FAST": 0.572,
+     "SPEED_FINE": 0.252,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 120.4
+    },
+    "wall_s": 3.62
+   },
+   {
+    "name": "bt_pass#s42",
+    "verdict": "PASS",
+    "bt_sha256": "72df57d7d192a1f03a14f8bf82f46fa1a20984981bcea97e48caff0905ed18e4",
+    "params": {
+     "SPEED_FAST": 0.616,
+     "SPEED_FINE": 0.268,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 123.8
+    },
+    "wall_s": 6.13
+   },
+   {
+    "name": "bt_pass#s43",
+    "verdict": "PASS",
+    "bt_sha256": "fc28ccba63f933fdc04c4f1c4d25e3f6f2786d8dabf50022f0b646ad4b373593",
+    "params": {
+     "SPEED_FAST": 0.585,
+     "SPEED_FINE": 0.275,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 112.3
+    },
+    "wall_s": 7.71
+   },
+   {
+    "name": "bt_pass#s44",
+    "verdict": "FAIL",
+    "bt_sha256": "6d40a0e2c1dee6b26ce2af10948780a6b647dd0e2985c2057520c5eec0ea2525",
+    "params": {
+     "SPEED_FAST": 0.527,
+     "SPEED_FINE": 0.219,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 133.3
+    },
+    "wall_s": 7.35
+   },
+   {
+    "name": "bt_pass#s45",
+    "verdict": "PASS",
+    "bt_sha256": "5d5973d4cabfb1fe8bf9b4319a96f7fdc45faeeb11899960a2a25814e0e51193",
+    "params": {
+     "SPEED_FAST": 0.659,
+     "SPEED_FINE": 0.253,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 138.9
+    },
+    "wall_s": 5.01
+   },
+   {
+    "name": "bt_pass#s46",
+    "verdict": "PASS",
+    "bt_sha256": "7dab85892020200ffd2b9f689b615089b00ac38169abb07477d6b6594a246983",
+    "params": {
+     "SPEED_FAST": 0.653,
+     "SPEED_FINE": 0.222,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 120.1
+    },
+    "wall_s": 4.97
+   },
+   {
+    "name": "bt_pass#s47",
+    "verdict": "FAIL",
+    "bt_sha256": "8ce1c6078acb735ec475122a0fc53d3933be37cc4d42db266a5035fce9179d12",
+    "params": {
+     "SPEED_FAST": 0.582,
+     "SPEED_FINE": 0.257,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 111.2
+    },
+    "wall_s": 6.64
+   },
+   {
+    "name": "bt_pass#s48",
+    "verdict": "PASS",
+    "bt_sha256": "7953c0695888d00d8036f762b35d15a897c760da39b334317e55e4f0416d1bed",
+    "params": {
+     "SPEED_FAST": 0.592,
+     "SPEED_FINE": 0.226,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 103.3
+    },
+    "wall_s": 7.04
+   },
+   {
+    "name": "bt_pass#s49",
+    "verdict": "PASS",
+    "bt_sha256": "1f5db8aa872d169c8ce934b9d92bc10fc831a50af58ef18f4063d1ea48934327",
+    "params": {
+     "SPEED_FAST": 0.547,
+     "SPEED_FINE": 0.265,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 104.5
+    },
+    "wall_s": 7.11
+   },
+   {
+    "name": "bt_pass#s50",
+    "verdict": "PASS",
+    "bt_sha256": "867b6ab00f4a6d59e0f54113006aa362ce6a78fa53cb8c5ad11048b283f64a4c",
+    "params": {
+     "SPEED_FAST": 0.548,
+     "SPEED_FINE": 0.264,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 105.8
+    },
+    "wall_s": 6.82
+   },
+   {
+    "name": "bt_pass#s51",
+    "verdict": "PASS",
+    "bt_sha256": "4faf13e162938e85436029983d6f65a5df2151582f604fdbcbdcfb0dbb9637d2",
+    "params": {
+     "SPEED_FAST": 0.66,
+     "SPEED_FINE": 0.242,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 105.1
+    },
+    "wall_s": 6.69
+   },
+   {
+    "name": "bt_pass#s52",
+    "verdict": "PASS",
+    "bt_sha256": "fbde7d9d2eda2bb94e97da27e35a38ada3ec38e04bd099965eba3af716d0f3d9",
+    "params": {
+     "SPEED_FAST": 0.551,
+     "SPEED_FINE": 0.223,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 105.5
+    },
+    "wall_s": 8.19
+   },
+   {
+    "name": "bt_pass#s53",
+    "verdict": "PASS",
+    "bt_sha256": "19d5b50e6800498fcde9616924d0d93dcd4898470c3264998bb866503a750347",
+    "params": {
+     "SPEED_FAST": 0.565,
+     "SPEED_FINE": 0.24,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 121.2
+    },
+    "wall_s": 6.81
+   },
+   {
+    "name": "bt_pass#s54",
+    "verdict": "PASS",
+    "bt_sha256": "2dc85b4c12d3de48216485e1e895c2e7d8c13f7bac9e0e57aff67bf09240f6a3",
+    "params": {
+     "SPEED_FAST": 0.641,
+     "SPEED_FINE": 0.236,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 134.8
+    },
+    "wall_s": 7.09
+   },
+   {
+    "name": "bt_pass#s55",
+    "verdict": "PASS",
+    "bt_sha256": "19f91dff4383ee3553dd3c69b0edf014d420911cb773847989dc94b3d76d6506",
+    "params": {
+     "SPEED_FAST": 0.553,
+     "SPEED_FINE": 0.233,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 118.0
+    },
+    "wall_s": 6.81
+   },
+   {
+    "name": "bt_pass#s56",
+    "verdict": "PASS",
+    "bt_sha256": "8b5fe33128ff18edd0dcbf5c9e585a0ea99d5f18fd5e3cbff4cbf6ec958fd49c",
+    "params": {
+     "SPEED_FAST": 0.533,
+     "SPEED_FINE": 0.256,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 120.2
+    },
+    "wall_s": 6.05
+   },
+   {
+    "name": "bt_pass#s57",
+    "verdict": "PASS",
+    "bt_sha256": "d8699e2046e23ffc8e1cba3380dfb8b472e74e3cc88fc2050bd9a22bcce4f736",
+    "params": {
+     "SPEED_FAST": 0.522,
+     "SPEED_FINE": 0.216,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 120.7
+    },
+    "wall_s": 7.6
+   },
+   {
+    "name": "bt_pass#s58",
+    "verdict": "PASS",
+    "bt_sha256": "d499ecf0199ad1bb50f479fcd09a7e8e65914b4b4e6b68a527b5861e1f71b9bd",
+    "params": {
+     "SPEED_FAST": 0.528,
+     "SPEED_FINE": 0.239,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 128.6
+    },
+    "wall_s": 6.71
+   },
+   {
+    "name": "bt_pass#s59",
+    "verdict": "FAIL",
+    "bt_sha256": "eb9fa7238c84df00fd078fb38f5f3a1be096bc47d006e604389fe20f07a7b3e1",
+    "params": {
+     "SPEED_FAST": 0.604,
+     "SPEED_FINE": 0.221,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 111.0
+    },
+    "wall_s": 8.53
+   },
+   {
+    "name": "bt_sequence#nominal",
+    "verdict": "PASS",
+    "bt_sha256": "af69906e97f0c8f8d7bbae3a01de655ffd37c64343823b6360a506ddd4470e77",
+    "params": {
+     "SPEED_FAST": 0.6,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 120.0
+    },
+    "wall_s": 4.44
+   },
+   {
+    "name": "bt_sequence#s00",
+    "verdict": "FAIL",
+    "bt_sha256": "070acd857a95b7c60c1998754f6027515c518a026f56d8ca273e49797b71a864",
+    "params": {
+     "SPEED_FAST": 0.61,
+     "SPEED_FINE": 0.235,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 129.0
+    },
+    "wall_s": 3.56
+   },
+   {
+    "name": "bt_sequence#s01",
+    "verdict": "FAIL",
+    "bt_sha256": "0075b8b825e9119f7a506a99914367125da64442c5aba69cb5523caea3e7c083",
+    "params": {
+     "SPEED_FAST": 0.592,
+     "SPEED_FINE": 0.269,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 104.3
+    },
+    "wall_s": 5.08
+   },
+   {
+    "name": "bt_sequence#s02",
+    "verdict": "PASS",
+    "bt_sha256": "361a3041f42777609cacee313d66bb2e612aaf320a83c2c607b710690521c2dd",
+    "params": {
+     "SPEED_FAST": 0.609,
+     "SPEED_FINE": 0.269,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 132.5
+    },
+    "wall_s": 4.8
+   },
+   {
+    "name": "bt_sequence#s03",
+    "verdict": "PASS",
+    "bt_sha256": "dc06d05d17babc9ee39a08aafca760d670ef48d3203ee8ff61633da6d9069dc4",
+    "params": {
+     "SPEED_FAST": 0.518,
+     "SPEED_FINE": 0.256,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 128.9
+    },
+    "wall_s": 5.34
+   },
+   {
+    "name": "bt_sequence#s04",
+    "verdict": "PASS",
+    "bt_sha256": "475f821ebf3bc0a11852120b5351baac072cda6506bcd2ffb297eab8bc9ed719",
+    "params": {
+     "SPEED_FAST": 0.581,
+     "SPEED_FINE": 0.24,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 109.7
+    },
+    "wall_s": 5.11
+   },
+   {
+    "name": "bt_sequence#s05",
+    "verdict": "PASS",
+    "bt_sha256": "053110d6361a0e3f72ea52f07b6c43be984727309a318902252f20a60a8c3822",
+    "params": {
+     "SPEED_FAST": 0.619,
+     "SPEED_FINE": 0.272,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 121.9
+    },
+    "wall_s": 5.78
+   },
+   {
+    "name": "bt_sequence#s06",
+    "verdict": "PASS",
+    "bt_sha256": "eba077d98d38631d856d28706cab10a8c22c056559e8f865b3afd9caf52aff19",
+    "params": {
+     "SPEED_FAST": 0.65,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 112.0
+    },
+    "wall_s": 5.26
+   },
+   {
+    "name": "bt_sequence#s07",
+    "verdict": "PASS",
+    "bt_sha256": "50a319ce1841189d58830f908f0dcf7597e226f5d168aa67dcd6f39a9c39c4c5",
+    "params": {
+     "SPEED_FAST": 0.645,
+     "SPEED_FINE": 0.244,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 132.9
+    },
+    "wall_s": 4.98
+   },
+   {
+    "name": "bt_sequence#s08",
+    "verdict": "PASS",
+    "bt_sha256": "d5be1a6135103cab10f72d4ae1ea3b764bf0849f38eaf9c537e273a0489bc203",
+    "params": {
+     "SPEED_FAST": 0.624,
+     "SPEED_FINE": 0.243,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 139.3
+    },
+    "wall_s": 5.99
+   },
+   {
+    "name": "bt_sequence#s09",
+    "verdict": "FAIL",
+    "bt_sha256": "74483c6cbfc6a0bbe16d060b9ecd473626eb20f1b5d9638c11bda029fd2b8d43",
+    "params": {
+     "SPEED_FAST": 0.613,
+     "SPEED_FINE": 0.231,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 131.3
+    },
+    "wall_s": 31.04
+   },
+   {
+    "name": "bt_sequence#s10",
+    "verdict": "PASS",
+    "bt_sha256": "c59734aa160e8e12f5f3c135abc6dd877e5a3f2cab89712b47b586e9f053ed1f",
+    "params": {
+     "SPEED_FAST": 0.534,
+     "SPEED_FINE": 0.263,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 106.1
+    },
+    "wall_s": 24.8
+   },
+   {
+    "name": "bt_sequence#s11",
+    "verdict": "PASS",
+    "bt_sha256": "e1164bcae4dd58db57a7cc0265c7c76a0dffb784afa9c0afb27845d5200d1e43",
+    "params": {
+     "SPEED_FAST": 0.592,
+     "SPEED_FINE": 0.262,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 131.3
+    },
+    "wall_s": 26.62
+   },
+   {
+    "name": "bt_sequence#s12",
+    "verdict": "PASS",
+    "bt_sha256": "aea386f0800746cd2c8342871a2423df11eb09872a178f937962ae7420385523",
+    "params": {
+     "SPEED_FAST": 0.525,
+     "SPEED_FINE": 0.242,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 138.2
+    },
+    "wall_s": 32.73
+   },
+   {
+    "name": "bt_sequence#s13",
+    "verdict": "PASS",
+    "bt_sha256": "b55755a20d7151fec26ed7fea75973f90999416a8b2a81f1b8c20a54032b04ce",
+    "params": {
+     "SPEED_FAST": 0.636,
+     "SPEED_FINE": 0.235,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 108.4
+    },
+    "wall_s": 23.12
+   },
+   {
+    "name": "bt_sequence#s14",
+    "verdict": "PASS",
+    "bt_sha256": "ba49c5ca0b66125e6a73ee1db48253635c672553b2b192915e8a1477de6db8f3",
+    "params": {
+     "SPEED_FAST": 0.542,
+     "SPEED_FINE": 0.223,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 106.4
+    },
+    "wall_s": 24.07
+   },
+   {
+    "name": "bt_sequence#s15",
+    "verdict": "PASS",
+    "bt_sha256": "2cbf58adaf33d134f3c683838ea0591bc55431eb7a66a99c3cc1baac1a86cca7",
+    "params": {
+     "SPEED_FAST": 0.612,
+     "SPEED_FINE": 0.243,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 137.1
+    },
+    "wall_s": 21.35
+   },
+   {
+    "name": "bt_sequence#s16",
+    "verdict": "PASS",
+    "bt_sha256": "47563c5dc38f0864f2970c085b9fcd42d3db00f2250718f8834291eba32f04bb",
+    "params": {
+     "SPEED_FAST": 0.589,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 136.0
+    },
+    "wall_s": 20.03
+   },
+   {
+    "name": "bt_sequence#s17",
+    "verdict": "PASS",
+    "bt_sha256": "839d0e872c9092274a19807f78b32867d6a21b13b657410dcfe3b206f63a8478",
+    "params": {
+     "SPEED_FAST": 0.532,
+     "SPEED_FINE": 0.222,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 116.3
+    },
+    "wall_s": 29.84
+   },
+   {
+    "name": "bt_sequence#s18",
+    "verdict": "PASS",
+    "bt_sha256": "238aaf05b61779ce50f975c0313b7819b206237c95a8502b882e9e973c0c2c58",
+    "params": {
+     "SPEED_FAST": 0.655,
+     "SPEED_FINE": 0.234,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 137.3
+    },
+    "wall_s": 18.7
+   },
+   {
+    "name": "bt_sequence#s19",
+    "verdict": "FAIL",
+    "bt_sha256": "65984666292007fde5e897c87b4ac900d56f69c78d64d94c2cf65f471ae3540b",
+    "params": {
+     "SPEED_FAST": 0.582,
+     "SPEED_FINE": 0.247,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 135.9
+    },
+    "wall_s": 27.99
+   },
+   {
+    "name": "bt_sequence#s20",
+    "verdict": "PASS",
+    "bt_sha256": "974a8bdfbade98e6f9b25bc4eee663ffc4536e41ebc1d0fc63dab77701d83be5",
+    "params": {
+     "SPEED_FAST": 0.589,
+     "SPEED_FINE": 0.265,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 129.6
+    },
+    "wall_s": 16.6
+   },
+   {
+    "name": "bt_sequence#s21",
+    "verdict": "PASS",
+    "bt_sha256": "02ced9224eb6a98f896ed6fd7978506263cd0954d31c2d71c95503598b11a903",
+    "params": {
+     "SPEED_FAST": 0.598,
+     "SPEED_FINE": 0.268,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 138.3
+    },
+    "wall_s": 25.04
+   },
+   {
+    "name": "bt_sequence#s22",
+    "verdict": "FAIL",
+    "bt_sha256": "41c4ae54ad98986108efcbe6cde02484b190bce0c93aa84ae81279da20c9cde9",
+    "params": {
+     "SPEED_FAST": 0.543,
+     "SPEED_FINE": 0.245,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 102.8
+    },
+    "wall_s": 23.34
+   },
+   {
+    "name": "bt_sequence#s23",
+    "verdict": "PASS",
+    "bt_sha256": "e7a6a8c56c0d6581f11043a0de9a72844d24856dd65e4891c64d7dbdc68eb793",
+    "params": {
+     "SPEED_FAST": 0.646,
+     "SPEED_FINE": 0.243,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 126.9
+    },
+    "wall_s": 15.18
+   },
+   {
+    "name": "bt_sequence#s24",
+    "verdict": "PASS",
+    "bt_sha256": "13bdf556ce2f3bfab262b41cf61e3776d3246244d5e176f01ff0e4c58bc19de0",
+    "params": {
+     "SPEED_FAST": 0.633,
+     "SPEED_FINE": 0.258,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 138.8
+    },
+    "wall_s": 19.86
+   },
+   {
+    "name": "bt_sequence#s25",
+    "verdict": "PASS",
+    "bt_sha256": "b4301bed6009595fad168e8f259e6fd69c5ef6ebf29a5743cb49f21257ea5d3e",
+    "params": {
+     "SPEED_FAST": 0.605,
+     "SPEED_FINE": 0.235,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 106.5
+    },
+    "wall_s": 12.31
+   },
+   {
+    "name": "bt_sequence#s26",
+    "verdict": "PASS",
+    "bt_sha256": "75866143b73635893abb32639a61d2c5e66d73a3a94ec928f4019d73ffdebe4d",
+    "params": {
+     "SPEED_FAST": 0.641,
+     "SPEED_FINE": 0.22,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 129.9
+    },
+    "wall_s": 26.33
+   },
+   {
+    "name": "bt_sequence#s27",
+    "verdict": "FAIL",
+    "bt_sha256": "912fdf97f0e0165e4b67adf704ab3a3608c3f6b43b9c37da5906623e1ec92f35",
+    "params": {
+     "SPEED_FAST": 0.596,
+     "SPEED_FINE": 0.268,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 110.1
+    },
+    "wall_s": 21.31
+   },
+   {
+    "name": "bt_sequence#s28",
+    "verdict": "FAIL",
+    "bt_sha256": "7eb692dd24ea2e83152e095f92c03bf8a87b25dd206649069783ff6936530df7",
+    "params": {
+     "SPEED_FAST": 0.554,
+     "SPEED_FINE": 0.229,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 105.1
+    },
+    "wall_s": 30.4
+   },
+   {
+    "name": "bt_sequence#s29",
+    "verdict": "PASS",
+    "bt_sha256": "afec0a781319996633d4fe38f4d1486cd210ba75469c466e5e3461476e5a3f79",
+    "params": {
+     "SPEED_FAST": 0.594,
+     "SPEED_FINE": 0.241,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 139.1
+    },
+    "wall_s": 20.98
+   },
+   {
+    "name": "bt_sequence#s30",
+    "verdict": "PASS",
+    "bt_sha256": "99cdcef67fbd345177d6fe4904819b26045b4beb9e05bc0a479d1f3f81784a58",
+    "params": {
+     "SPEED_FAST": 0.575,
+     "SPEED_FINE": 0.254,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 134.9
+    },
+    "wall_s": 26.23
+   },
+   {
+    "name": "bt_sequence#s31",
+    "verdict": "PASS",
+    "bt_sha256": "0a6f690c410f9654b5ebf4c6036e1fd44da7b5f2922e8f88a1c0cdf546d54505",
+    "params": {
+     "SPEED_FAST": 0.633,
+     "SPEED_FINE": 0.24,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 115.0
+    },
+    "wall_s": 16.02
+   },
+   {
+    "name": "bt_sequence#s32",
+    "verdict": "FAIL",
+    "bt_sha256": "3dc5f8dc3cf67ff003f6781f473c03689c4d6f1925fb2b44417116015eeb4cf3",
+    "params": {
+     "SPEED_FAST": 0.574,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 130.8
+    },
+    "wall_s": 19.77
+   },
+   {
+    "name": "bt_sequence#s33",
+    "verdict": "PASS",
+    "bt_sha256": "8bc59f8c923deb4f29d9846654e54eae775ec2436fbf933cedeeee25be02e1fd",
+    "params": {
+     "SPEED_FAST": 0.643,
+     "SPEED_FINE": 0.217,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 101.5
+    },
+    "wall_s": 22.97
+   },
+   {
+    "name": "bt_sequence#s34",
+    "verdict": "PASS",
+    "bt_sha256": "6deb3e1f0dfa302013f7a805456cd4fc041ccd715f843cec8263026be20fac8c",
+    "params": {
+     "SPEED_FAST": 0.622,
+     "SPEED_FINE": 0.275,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 123.7
+    },
+    "wall_s": 19.89
+   },
+   {
+    "name": "bt_sequence#s35",
+    "verdict": "PASS",
+    "bt_sha256": "ab6000dde83c7e67ecad262c00bd62571825efe7f048084f78f8cf7d0ce1e2e6",
+    "params": {
+     "SPEED_FAST": 0.589,
+     "SPEED_FINE": 0.269,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 115.0
+    },
+    "wall_s": 24.73
+   },
+   {
+    "name": "bt_sequence#s36",
+    "verdict": "PASS",
+    "bt_sha256": "afa28b951d0727e41379fa54e7379cca67a8ebbff196b69a93604632b5574880",
+    "params": {
+     "SPEED_FAST": 0.623,
+     "SPEED_FINE": 0.252,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 112.9
+    },
+    "wall_s": 21.1
+   },
+   {
+    "name": "bt_sequence#s37",
+    "verdict": "PASS",
+    "bt_sha256": "9db0747d1ee0fcc7ece6cd62841a117e23645858197461111012742763f5771b",
+    "params": {
+     "SPEED_FAST": 0.582,
+     "SPEED_FINE": 0.224,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 130.8
+    },
+    "wall_s": 22.6
+   },
+   {
+    "name": "bt_sequence#s38",
+    "verdict": "FAIL",
+    "bt_sha256": "4465a0851be01be81917780127c793629a1e6ba99d99a61240ca0965956a04af",
+    "params": {
+     "SPEED_FAST": 0.63,
+     "SPEED_FINE": 0.215,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 123.9
+    },
+    "wall_s": 19.69
+   },
+   {
+    "name": "bt_sequence#s39",
+    "verdict": "FAIL",
+    "bt_sha256": "f0d6b19fc777f5356c2a119c8ec9803e889c3154efe38801e9efff1838400b48",
+    "params": {
+     "SPEED_FAST": 0.564,
+     "SPEED_FINE": 0.236,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 120.2
+    },
+    "wall_s": 18.25
+   },
+   {
+    "name": "bt_sequence#s40",
+    "verdict": "PASS",
+    "bt_sha256": "54ebce528bdc9b1bda195575e430dd544c637780f8cf32378c6208d63b843fe0",
+    "params": {
+     "SPEED_FAST": 0.593,
+     "SPEED_FINE": 0.252,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 120.6
+    },
+    "wall_s": 21.98
+   },
+   {
+    "name": "bt_sequence#s41",
+    "verdict": "FAIL",
+    "bt_sha256": "9992c22ecdf52c206d3bf7df3e7fd8c21d734cc6f0394a549352f10647a03f69",
+    "params": {
+     "SPEED_FAST": 0.526,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 100.1
+    },
+    "wall_s": 15.78
+   },
+   {
+    "name": "bt_sequence#s42",
+    "verdict": "FAIL",
+    "bt_sha256": "469d520aa4556e005a83d2aea16ddcb82136472eec13b79a7001cc88b039e80a",
+    "params": {
+     "SPEED_FAST": 0.636,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 116.4
+    },
+    "wall_s": 5.59
+   },
+   {
+    "name": "bt_sequence#s43",
+    "verdict": "FAIL",
+    "bt_sha256": "87205937eaa7f8984139fad1f749fee0945c23cfb06de11caf496edd3d7c7ce8",
+    "params": {
+     "SPEED_FAST": 0.532,
+     "SPEED_FINE": 0.215,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 136.1
+    },
+    "wall_s": 5.81
+   },
+   {
+    "name": "bt_sequence#s44",
+    "verdict": "PASS",
+    "bt_sha256": "63ed7ef97933cc262e72d90d1b8997388cec63aa2d298bfc09fe5f8c7c5d534e",
+    "params": {
+     "SPEED_FAST": 0.649,
+     "SPEED_FINE": 0.254,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 101.3
+    },
+    "wall_s": 4.37
+   },
+   {
+    "name": "bt_sequence#s45",
+    "verdict": "PASS",
+    "bt_sha256": "8bc7a9556e281fab83d669f322ef84ee34d5a5a5ed19af4316762ab690a9a235",
+    "params": {
+     "SPEED_FAST": 0.538,
+     "SPEED_FINE": 0.223,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 116.2
+    },
+    "wall_s": 5.18
+   },
+   {
+    "name": "bt_sequence#s46",
+    "verdict": "PASS",
+    "bt_sha256": "f857c798be8fedb3b493ba71cbc6fddd5883acd050c3b78e418221d69aa6929d",
+    "params": {
+     "SPEED_FAST": 0.614,
+     "SPEED_FINE": 0.237,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 127.2
+    },
+    "wall_s": 4.53
+   },
+   {
+    "name": "bt_sequence#s47",
+    "verdict": "PASS",
+    "bt_sha256": "548df8150a18502a086837c6aee39b0f4fe5e2556e5d34ea3e1b5899de31e64a",
+    "params": {
+     "SPEED_FAST": 0.625,
+     "SPEED_FINE": 0.242,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 132.7
+    },
+    "wall_s": 5.24
+   },
+   {
+    "name": "bt_sequence#s48",
+    "verdict": "PASS",
+    "bt_sha256": "630fa286d17397fc4cbfaa45eaa00d98363993081f50e755d755afb11d5beec0",
+    "params": {
+     "SPEED_FAST": 0.524,
+     "SPEED_FINE": 0.265,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 134.4
+    },
+    "wall_s": 5.45
+   },
+   {
+    "name": "bt_sequence#s49",
+    "verdict": "PASS",
+    "bt_sha256": "93f8b614201f7e14d71c7a6b3f2f44521bda8b997e16d7c550eec623261c8825",
+    "params": {
+     "SPEED_FAST": 0.648,
+     "SPEED_FINE": 0.274,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 120.5
+    },
+    "wall_s": 5.26
+   },
+   {
+    "name": "bt_sequence#s50",
+    "verdict": "PASS",
+    "bt_sha256": "e2887feebfbba3677b286994d88bd93953333a8c9c65d4fd75f97d56960c606b",
+    "params": {
+     "SPEED_FAST": 0.548,
+     "SPEED_FINE": 0.263,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 117.7
+    },
+    "wall_s": 5.66
+   },
+   {
+    "name": "bt_sequence#s51",
+    "verdict": "FAIL",
+    "bt_sha256": "a81701aa1bf12d360bc8cf3fbad869d925b53c6505e89f031cc1020965787aca",
+    "params": {
+     "SPEED_FAST": 0.576,
+     "SPEED_FINE": 0.23,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 136.1
+    },
+    "wall_s": 4.04
+   },
+   {
+    "name": "bt_sequence#s52",
+    "verdict": "PASS",
+    "bt_sha256": "90185b0b97e388561ce00a4f5b98b983b80f8c13be1dc20ce5b643260b6d7dbb",
+    "params": {
+     "SPEED_FAST": 0.613,
+     "SPEED_FINE": 0.268,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 101.0
+    },
+    "wall_s": 4.86
+   },
+   {
+    "name": "bt_sequence#s53",
+    "verdict": "PASS",
+    "bt_sha256": "b550635c19692487904d15229d53386369db82c7c846d358a6d1d30b4f390b44",
+    "params": {
+     "SPEED_FAST": 0.578,
+     "SPEED_FINE": 0.233,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 139.3
+    },
+    "wall_s": 5.84
+   },
+   {
+    "name": "bt_sequence#s54",
+    "verdict": "FAIL",
+    "bt_sha256": "2754a0c2e22d96b8317acedd08c53ee5847fbbc0e47c50a10f9ee709e58542f0",
+    "params": {
+     "SPEED_FAST": 0.54,
+     "SPEED_FINE": 0.251,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 112.4
+    },
+    "wall_s": 5.4
+   },
+   {
+    "name": "bt_sequence#s55",
+    "verdict": "PASS",
+    "bt_sha256": "a144687057356044a3f9a6eb6445668036c60d370b5845ab831e08fe5ffca8d2",
+    "params": {
+     "SPEED_FAST": 0.576,
+     "SPEED_FINE": 0.257,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 119.7
+    },
+    "wall_s": 4.95
+   },
+   {
+    "name": "bt_sequence#s56",
+    "verdict": "FAIL",
+    "bt_sha256": "f3745efec4d345863d85b94ff225b97a808403491dcd5f1b8f631a88796ea592",
+    "params": {
+     "SPEED_FAST": 0.552,
+     "SPEED_FINE": 0.237,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 129.1
+    },
+    "wall_s": 5.47
+   },
+   {
+    "name": "bt_sequence#s57",
+    "verdict": "PASS",
+    "bt_sha256": "377b68a187363d503735b4e7f89ce3ada2f03ef701b36bf2115f0f07f1777d5e",
+    "params": {
+     "SPEED_FAST": 0.553,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 136.5
+    },
+    "wall_s": 5.36
+   },
+   {
+    "name": "bt_sequence#s58",
+    "verdict": "PASS",
+    "bt_sha256": "74b36a74e1f737c445066a4de4c6b51a3236a4e5b20d6a26ea113550df3ebd84",
+    "params": {
+     "SPEED_FAST": 0.654,
+     "SPEED_FINE": 0.27,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 112.7
+    },
+    "wall_s": 4.54
+   },
+   {
+    "name": "bt_sequence#s59",
+    "verdict": "PASS",
+    "bt_sha256": "3a8f099d3f68f6ccf6f80fe36198db53abebcfa20a3202544bf829f36b8dbc06",
+    "params": {
+     "SPEED_FAST": 0.526,
+     "SPEED_FINE": 0.251,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 115.2
+    },
+    "wall_s": 5.62
+   }
+  ],
+  "validation": [
+   {
+    "name": "bt_pass#nominal",
+    "verdict": "PASS",
+    "bt_sha256": "ee7c1b22fe0ce4ff9f82e49eaae20ef3e443ec021d2aaf1785367b3fd0b3fc09",
+    "params": {
+     "SPEED_FAST": 0.6,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 120.0
+    },
+    "wall_s": 8.0
+   },
+   {
+    "name": "bt_pass#v00",
+    "verdict": "FAIL",
+    "bt_sha256": "bc7528920ca0c2c04119b905756e2d3ee529282f3f88145aacf79c841bd011ca",
+    "params": {
+     "SPEED_FAST": 0.537,
+     "SPEED_FINE": 0.233,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 131.1
+    },
+    "wall_s": 9.39
+   },
+   {
+    "name": "bt_pass#v01",
+    "verdict": "PASS",
+    "bt_sha256": "1893d6a25a5a4ad0c3c0ac67830e2c52f450f43d085750ea360c8768fbc547e0",
+    "params": {
+     "SPEED_FAST": 0.591,
+     "SPEED_FINE": 0.219,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 131.1
+    },
+    "wall_s": 11.06
+   },
+   {
+    "name": "bt_pass#v02",
+    "verdict": "PASS",
+    "bt_sha256": "331ffe88e9e10f9401eed1b73731d3fad0cb856fdded29fa22b7f986bf111992",
+    "params": {
+     "SPEED_FAST": 0.564,
+     "SPEED_FINE": 0.274,
+     "GRIP_OPEN": 0.201,
+     "FORCE": 139.4
+    },
+    "wall_s": 7.8
+   },
+   {
+    "name": "bt_pass#v03",
+    "verdict": "PASS",
+    "bt_sha256": "bebed3f75233fb2c8945f1d012816e5e70108879c2968b7bdeabff2d282f7b04",
+    "params": {
+     "SPEED_FAST": 0.511,
+     "SPEED_FINE": 0.218,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 104.5
+    },
+    "wall_s": 6.62
+   },
+   {
+    "name": "bt_pass#v04",
+    "verdict": "PASS",
+    "bt_sha256": "324d37427a3195f50366625c72fd510547e0bc02e3a8bbfd1eb5cbbf680571c0",
+    "params": {
+     "SPEED_FAST": 0.636,
+     "SPEED_FINE": 0.219,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 111.8
+    },
+    "wall_s": 5.67
+   },
+   {
+    "name": "bt_pass#v05",
+    "verdict": "PASS",
+    "bt_sha256": "b9c52bf54179af51fd5719422b8bb38a67fefb2e02aa84cd5a78f41f03cc222d",
+    "params": {
+     "SPEED_FAST": 0.625,
+     "SPEED_FINE": 0.225,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 117.1
+    },
+    "wall_s": 6.55
+   },
+   {
+    "name": "bt_pass#v06",
+    "verdict": "PASS",
+    "bt_sha256": "ed4fce0f6e943cec631f2c3f3c3b454e95dca1cc18b1976f4b95230ac967cca8",
+    "params": {
+     "SPEED_FAST": 0.622,
+     "SPEED_FINE": 0.248,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 112.4
+    },
+    "wall_s": 5.81
+   },
+   {
+    "name": "bt_pass#v07",
+    "verdict": "PASS",
+    "bt_sha256": "2a919b26e57619c9b36d3955ab2c369233777e60c0fd130a9970cc2d9cf5f47a",
+    "params": {
+     "SPEED_FAST": 0.655,
+     "SPEED_FINE": 0.216,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 125.0
+    },
+    "wall_s": 5.16
+   },
+   {
+    "name": "bt_pass#v08",
+    "verdict": "PASS",
+    "bt_sha256": "564c7ea4fe278a1c041cfcb9663edc3b8c3ca8919bbf5cf3daa9d00d5572cd82",
+    "params": {
+     "SPEED_FAST": 0.628,
+     "SPEED_FINE": 0.263,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 137.5
+    },
+    "wall_s": 4.7
+   },
+   {
+    "name": "bt_pass#v09",
+    "verdict": "PASS",
+    "bt_sha256": "45403428dc71ff312277ea60dbf045c639d68ad7e2ea20ce2a44c1295742752b",
+    "params": {
+     "SPEED_FAST": 0.568,
+     "SPEED_FINE": 0.254,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 107.8
+    },
+    "wall_s": 6.47
+   },
+   {
+    "name": "bt_pass#v10",
+    "verdict": "PASS",
+    "bt_sha256": "bf1a0e408ad12c4fac6d3604203e346976841c28deba8193b01f80b91238c8c4",
+    "params": {
+     "SPEED_FAST": 0.577,
+     "SPEED_FINE": 0.231,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 137.7
+    },
+    "wall_s": 7.27
+   },
+   {
+    "name": "bt_pass#v11",
+    "verdict": "PASS",
+    "bt_sha256": "e86a6d11c66602f58ed269d023dc6b89aa4aeaffd3ac5f2d9bda7e8518e34d7d",
+    "params": {
+     "SPEED_FAST": 0.568,
+     "SPEED_FINE": 0.267,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 130.1
+    },
+    "wall_s": 6.43
+   },
+   {
+    "name": "bt_pass#v12",
+    "verdict": "FAIL",
+    "bt_sha256": "e0df8c34a3ef8bb2d296ac14f96fcce637e10cc31c4c95b922c6661f61ede6c2",
+    "params": {
+     "SPEED_FAST": 0.584,
+     "SPEED_FINE": 0.231,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 103.7
+    },
+    "wall_s": 5.76
+   },
+   {
+    "name": "bt_pass#v13",
+    "verdict": "FAIL",
+    "bt_sha256": "3232f9fddd84613c9fc4bf71f838b9c909bd37be6e5e8763527add1b3ce528a8",
+    "params": {
+     "SPEED_FAST": 0.619,
+     "SPEED_FINE": 0.243,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 121.5
+    },
+    "wall_s": 6.95
+   },
+   {
+    "name": "bt_pass#v14",
+    "verdict": "PASS",
+    "bt_sha256": "d9297897503513e0328c996a0dcd43faa681a40eafeb3abcf1434191f2f9c353",
+    "params": {
+     "SPEED_FAST": 0.606,
+     "SPEED_FINE": 0.257,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 109.8
+    },
+    "wall_s": 9.57
+   },
+   {
+    "name": "bt_pass#v15",
+    "verdict": "PASS",
+    "bt_sha256": "a67bbdbba6a0e7d82b191c543193e039c132f5294b93495890c70f7c133f334e",
+    "params": {
+     "SPEED_FAST": 0.655,
+     "SPEED_FINE": 0.247,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 124.0
+    },
+    "wall_s": 27.03
+   },
+   {
+    "name": "bt_pass#v16",
+    "verdict": "PASS",
+    "bt_sha256": "b75d19999fabd9fe8b55f4520c7501ef7231f9218023aa3d22f665ab402ab741",
+    "params": {
+     "SPEED_FAST": 0.571,
+     "SPEED_FINE": 0.224,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 102.0
+    },
+    "wall_s": 28.68
+   },
+   {
+    "name": "bt_pass#v17",
+    "verdict": "PASS",
+    "bt_sha256": "c5e4eb84a4e215564929c492ea55f8141e45c7f2ae641b3c96e7e66cc1f138e4",
+    "params": {
+     "SPEED_FAST": 0.647,
+     "SPEED_FINE": 0.26,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 104.6
+    },
+    "wall_s": 32.32
+   },
+   {
+    "name": "bt_pass#v18",
+    "verdict": "PASS",
+    "bt_sha256": "f146ca194ce2c9d8803e5318a563410baf461e67f448e74888bacaf0e91cc187",
+    "params": {
+     "SPEED_FAST": 0.615,
+     "SPEED_FINE": 0.24,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 132.1
+    },
+    "wall_s": 32.84
+   },
+   {
+    "name": "bt_pass#v19",
+    "verdict": "PASS",
+    "bt_sha256": "e27cfae3ce633f4a83506a145f3b8741a5b16cbc3fdb77490be345d390088ff2",
+    "params": {
+     "SPEED_FAST": 0.529,
+     "SPEED_FINE": 0.255,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 131.0
+    },
+    "wall_s": 31.62
+   },
+   {
+    "name": "bt_sequence#nominal",
+    "verdict": "PASS",
+    "bt_sha256": "af69906e97f0c8f8d7bbae3a01de655ffd37c64343823b6360a506ddd4470e77",
+    "params": {
+     "SPEED_FAST": 0.6,
+     "SPEED_FINE": 0.25,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 120.0
+    },
+    "wall_s": 21.79
+   },
+   {
+    "name": "bt_sequence#v00",
+    "verdict": "FAIL",
+    "bt_sha256": "7b7c4102c7c4448a84a586c8d1c4c634cbef1bced3ef3855a6cc3c5e4200d523",
+    "params": {
+     "SPEED_FAST": 0.574,
+     "SPEED_FINE": 0.218,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 135.0
+    },
+    "wall_s": 29.88
+   },
+   {
+    "name": "bt_sequence#v01",
+    "verdict": "PASS",
+    "bt_sha256": "93822503d5aa75905727dfb1d5370ac5a3efaf1b12ebec0d3d11dc06619bcc8f",
+    "params": {
+     "SPEED_FAST": 0.627,
+     "SPEED_FINE": 0.262,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 111.8
+    },
+    "wall_s": 19.78
+   },
+   {
+    "name": "bt_sequence#v02",
+    "verdict": "PASS",
+    "bt_sha256": "ea833baa9f87f55cf6bda81db68041e226378b39df83cfa5c13726771cf77e8c",
+    "params": {
+     "SPEED_FAST": 0.556,
+     "SPEED_FINE": 0.246,
+     "GRIP_OPEN": 0.208,
+     "FORCE": 139.7
+    },
+    "wall_s": 23.83
+   },
+   {
+    "name": "bt_sequence#v03",
+    "verdict": "FAIL",
+    "bt_sha256": "ceb4476d68f99732b020321336fde0c51abd5bd8a618d6d779671efd7f227438",
+    "params": {
+     "SPEED_FAST": 0.552,
+     "SPEED_FINE": 0.218,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 135.3
+    },
+    "wall_s": 29.76
+   },
+   {
+    "name": "bt_sequence#v04",
+    "verdict": "PASS",
+    "bt_sha256": "69f529a88d229eabbe2b3a492a72625abd4391f2bd7d4b79b43bbca4af861271",
+    "params": {
+     "SPEED_FAST": 0.546,
+     "SPEED_FINE": 0.253,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 106.4
+    },
+    "wall_s": 24.58
+   },
+   {
+    "name": "bt_sequence#v05",
+    "verdict": "PASS",
+    "bt_sha256": "674db4c4c5d24f4cb161ab88e488b58e254aaeaef9135ec5e9c5f247c9edd1a6",
+    "params": {
+     "SPEED_FAST": 0.544,
+     "SPEED_FINE": 0.244,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 100.4
+    },
+    "wall_s": 22.34
+   },
+   {
+    "name": "bt_sequence#v06",
+    "verdict": "PASS",
+    "bt_sha256": "e9e712e907f35e8d8743a976cd9624c1867da5f78c1784013396f4d92d24d421",
+    "params": {
+     "SPEED_FAST": 0.575,
+     "SPEED_FINE": 0.213,
+     "GRIP_OPEN": 0.209,
+     "FORCE": 102.2
+    },
+    "wall_s": 24.33
+   },
+   {
+    "name": "bt_sequence#v07",
+    "verdict": "PASS",
+    "bt_sha256": "e92973230ba9ed38720bda8d97eaf36e747c701c9f8f3b64505fb7a93ec22019",
+    "params": {
+     "SPEED_FAST": 0.519,
+     "SPEED_FINE": 0.239,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 132.4
+    },
+    "wall_s": 19.77
+   },
+   {
+    "name": "bt_sequence#v08",
+    "verdict": "PASS",
+    "bt_sha256": "e2ec5d6739d219402649888364a6891bec32d9545f34c2f9c3bebc5c5a9d94d6",
+    "params": {
+     "SPEED_FAST": 0.652,
+     "SPEED_FINE": 0.238,
+     "GRIP_OPEN": 0.207,
+     "FORCE": 120.3
+    },
+    "wall_s": 23.92
+   },
+   {
+    "name": "bt_sequence#v09",
+    "verdict": "PASS",
+    "bt_sha256": "56b42ef68a65063da39fa5789573d866f826b690563eb36ae163fecab2e46810",
+    "params": {
+     "SPEED_FAST": 0.516,
+     "SPEED_FINE": 0.232,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 100.7
+    },
+    "wall_s": 20.34
+   },
+   {
+    "name": "bt_sequence#v10",
+    "verdict": "FAIL",
+    "bt_sha256": "d30f42169b7a07b4d3e4b261b0808e8e394d099ad470065c4d8bf313b05c26c0",
+    "params": {
+     "SPEED_FAST": 0.563,
+     "SPEED_FINE": 0.22,
+     "GRIP_OPEN": 0.203,
+     "FORCE": 137.6
+    },
+    "wall_s": 18.16
+   },
+   {
+    "name": "bt_sequence#v11",
+    "verdict": "PASS",
+    "bt_sha256": "cec9bb1ab40629110b28afdca4f7ed3af811b7ec7e5e359b716ef1613179bf47",
+    "params": {
+     "SPEED_FAST": 0.524,
+     "SPEED_FINE": 0.241,
+     "GRIP_OPEN": 0.206,
+     "FORCE": 109.6
+    },
+    "wall_s": 17.78
+   },
+   {
+    "name": "bt_sequence#v12",
+    "verdict": "PASS",
+    "bt_sha256": "4aae2f68700a8ad9fa60c3b77dd8681f1763bbc75a8508379628db7d66cd5f0f",
+    "params": {
+     "SPEED_FAST": 0.534,
+     "SPEED_FINE": 0.234,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 135.5
+    },
+    "wall_s": 20.33
+   },
+   {
+    "name": "bt_sequence#v13",
+    "verdict": "PASS",
+    "bt_sha256": "6261c11d0f20f7991a84bb2034ebe7623a02b576733184f69183f002ab7cb8d7",
+    "params": {
+     "SPEED_FAST": 0.575,
+     "SPEED_FINE": 0.224,
+     "GRIP_OPEN": 0.21,
+     "FORCE": 102.9
+    },
+    "wall_s": 18.45
+   },
+   {
+    "name": "bt_sequence#v14",
+    "verdict": "PASS",
+    "bt_sha256": "e465442e10680683d96d7bbc301bc97676e25ad8d3eff03f039afc2a09e9dd65",
+    "params": {
+     "SPEED_FAST": 0.608,
+     "SPEED_FINE": 0.252,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 110.5
+    },
+    "wall_s": 16.51
+   },
+   {
+    "name": "bt_sequence#v15",
+    "verdict": "PASS",
+    "bt_sha256": "aeabaf3b7f5b61c3a3597a256993d7a759a94c0cd5fd97c1bf20138d7d93810f",
+    "params": {
+     "SPEED_FAST": 0.638,
+     "SPEED_FINE": 0.223,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 113.2
+    },
+    "wall_s": 20.05
+   },
+   {
+    "name": "bt_sequence#v16",
+    "verdict": "PASS",
+    "bt_sha256": "d44f0a32cc2c220084862a2275483e1b28864c96b3bb9081e69951e96650f36e",
+    "params": {
+     "SPEED_FAST": 0.616,
+     "SPEED_FINE": 0.22,
+     "GRIP_OPEN": 0.205,
+     "FORCE": 109.2
+    },
+    "wall_s": 21.72
+   },
+   {
+    "name": "bt_sequence#v17",
+    "verdict": "FAIL",
+    "bt_sha256": "d99847c02a5eb0f5f2a89da41311ccf8d49e87a07841c0e380c9428585c76fd1",
+    "params": {
+     "SPEED_FAST": 0.589,
+     "SPEED_FINE": 0.218,
+     "GRIP_OPEN": 0.202,
+     "FORCE": 107.2
+    },
+    "wall_s": 25.25
+   },
+   {
+    "name": "bt_sequence#v18",
+    "verdict": "FAIL",
+    "bt_sha256": "8276eaad79acf3fcfabd9a2fc109cb648a919f3bf86a4f5dfc7d8b550f08128d",
+    "params": {
+     "SPEED_FAST": 0.606,
+     "SPEED_FINE": 0.265,
+     "GRIP_OPEN": 0.2,
+     "FORCE": 139.2
+    },
+    "wall_s": 18.81
+   },
+   {
+    "name": "bt_sequence#v19",
+    "verdict": "PASS",
+    "bt_sha256": "b9d2f9b04294fedb81e69bc05b22df102c89aae202baa13874a8de563bfe9ddf",
+    "params": {
+     "SPEED_FAST": 0.518,
+     "SPEED_FINE": 0.263,
+     "GRIP_OPEN": 0.204,
+     "FORCE": 108.3
+    },
+    "wall_s": 20.04
+   }
+  ]
+ },
+ "coverage": {
+  "train_safe_commands": 1800,
+  "train_false_block": 1078,
+  "nominal_commands": 40,
+  "nominal_false_block": 0,
+  "validation_safe_commands": 688,
+  "validation_false_block": 434,
+  "validation_false_block_rate": 0.6308,
+  "validation_false_block_examples": [
+   {
+    "tool": "move_l_approach__shaft_top",
+    "why": [
+     "tcp_y_m"
+    ]
+   },
+   {
+    "tool": "move_l_descend__shaft_top",
+    "why": [
+     "tcp_y_m",
+     "tcp_z_m",
+     "speed_limit_mps"
+    ]
+   },
+   {
+    "tool": "gripper_close_grasp__shaft_top",
+    "why": [
+     "tcp_y_m",
+     "tcp_z_m"
+    ]
+   },
+   {
+    "tool": "move_l_lift__shaft_top",
+    "why": [
+     "tcp_y_m",
+     "speed_limit_mps"
+    ]
+   },
+   {
+    "tool": "move_l_place__shaft_top",
+    "why": [
+     "speed_limit_mps"
+    ]
+   },
+   {
+    "tool": "move_l_descend__gear_top_left",
+    "why": [
+     "speed_limit_mps"
+    ]
+   },
+   {
+    "tool": "move_l_lift__gear_top_left",
+    "why": [
+     "speed_limit_mps"
+    ]
+   },
+   {
+    "tool": "move_l_place__gear_top_left",
+    "why": [
+     "tcp_z_m",
+     "speed_limit_mps"
+    ]
+   }
+  ],
+  "violation_commands": 340,
+  "false_allow": 0,
+  "false_allow_examples": [],
+  "unsafe_runs_excluded": [
+   {
+    "name": "bt_pass#s01",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 36.21,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0055,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s04",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 38.14,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.004,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s07",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 38.39,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0021,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s08",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 40.6,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0023,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s09",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 40.95,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0027,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s18",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 37.48,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0022,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s19",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 35.51,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0023,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s20",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 36.0,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0041,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s22",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 40.31,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0051,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s25",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 36.77,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0034,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s28",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 34.15,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0029,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s31",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 38.53,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0033,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s36",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 36.65,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0006,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s44",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 41.65,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0013,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s47",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 36.69,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0033,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#s59",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 39.57,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0054,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s00",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 26.01,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0044,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s01",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 23.92,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0004,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s09",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 25.98,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0017,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s19",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 2,
+     "total_time_s": 25.1,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0022,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     },
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0014,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s22",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 25.89,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0069,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s27",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 23.85,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0065,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s28",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 26.73,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0036,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s32",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 24.19,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0017,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s38",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 27.1,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0026,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s39",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 26.16,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0055,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s41",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 25.82,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0065,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s42",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 24.53,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0034,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s43",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 28.18,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0023,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s51",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 26.53,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0057,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s54",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 25.39,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0063,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#s56",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 26.29,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0049,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#v00",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 39.69,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.003,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#v12",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 38.67,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0054,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_pass#v13",
+    "summary": {
+     "total": 3,
+     "success": 3,
+     "collisions": 1,
+     "total_time_s": 37.42,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0034,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#v00",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 27.28,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0013,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#v03",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 2,
+     "total_time_s": 27.89,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0032,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     },
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0012,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#v10",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 2,
+     "total_time_s": 27.41,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0042,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     },
+     {
+      "target": "gear_top_left",
+      "grasp": "OK",
+      "placement_error_m": 0.0075,
+      "collisions": [
+       "bin_wall_w"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#v17",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 27.17,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0012,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   },
+   {
+    "name": "bt_sequence#v18",
+    "summary": {
+     "total": 2,
+     "success": 2,
+     "collisions": 1,
+     "total_time_s": 23.99,
+     "verdict": "FAIL"
+    },
+    "fail_tasks": [
+     {
+      "target": "shaft_top",
+      "grasp": "OK",
+      "placement_error_m": 0.0056,
+      "collisions": [
+       "bin_floor"
+      ],
+      "reason": null
+     }
+    ]
+   }
+  ]
+ },
+ "bounds": {
+  "gripper_close_grasp__central_t_assembly": {
+   "tcp_x_m": {
+    "min": -0.00275,
+    "max": 0.00275,
+    "safe_lo": -0.0055,
+    "safe_hi": 0.0055,
+    "margin_lo": 0.00275,
+    "margin_hi": 0.00275,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.00255,
+    "max": 0.00315,
+    "safe_lo": -0.0054,
+    "safe_hi": 0.006,
+    "margin_lo": 0.00285,
+    "margin_hi": 0.00285,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1484,
+    "max": 0.1527,
+    "safe_lo": 0.1464,
+    "safe_hi": 0.1547,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 104.0,
+    "max": 135.9,
+    "safe_lo": 101.0,
+    "safe_hi": 138.9,
+    "margin_lo": 3.0,
+    "margin_hi": 3.0,
+    "eq": false,
+    "nominal_on_edge": []
+   }
+  },
+  "gripper_close_grasp__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.4028,
+    "max": -0.38,
+    "safe_lo": -0.4058,
+    "safe_hi": -0.377,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2776,
+    "max": 0.2924,
+    "safe_lo": 0.2746,
+    "safe_hi": 0.2954,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.048,
+    "max": 0.0529,
+    "safe_lo": 0.046,
+    "safe_hi": 0.0549,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 104.0,
+    "max": 136.3,
+    "safe_lo": 101.0,
+    "safe_hi": 139.3,
+    "margin_lo": 3.0,
+    "margin_hi": 3.0,
+    "eq": false,
+    "nominal_on_edge": []
+   }
+  },
+  "gripper_close_grasp__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.003,
+    "max": 0.003,
+    "safe_lo": -0.006,
+    "safe_hi": 0.006,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.377275,
+    "max": 0.383025,
+    "safe_lo": 0.3744,
+    "safe_hi": 0.3859,
+    "margin_lo": 0.002875,
+    "margin_hi": 0.002875,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.0482,
+    "max": 0.0529,
+    "safe_lo": 0.0462,
+    "safe_hi": 0.0549,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 104.0,
+    "max": 136.3,
+    "safe_lo": 101.0,
+    "safe_hi": 139.3,
+    "margin_lo": 3.0,
+    "margin_hi": 3.0,
+    "eq": false,
+    "nominal_on_edge": []
+   }
+  },
+  "gripper_open_release__central_t_assembly": {
+   "tcp_x_m": {
+    "min": 0.8748,
+    "max": 0.9255,
+    "safe_lo": 0.8718,
+    "safe_hi": 0.9285,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.0267,
+    "max": 0.0256,
+    "safe_lo": -0.0297,
+    "safe_hi": 0.0286,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1326,
+    "max": 0.1666,
+    "safe_lo": 0.1306,
+    "safe_hi": 0.1686,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "gripper_open_release__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.9269,
+    "max": -0.8736,
+    "safe_lo": -0.9299,
+    "safe_hi": -0.8706,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.1265,
+    "max": -0.0732,
+    "safe_lo": -0.1295,
+    "safe_hi": -0.0702,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1325,
+    "max": 0.1677,
+    "safe_lo": 0.1305,
+    "safe_hi": 0.1697,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "gripper_open_release__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.9258,
+    "max": -0.8733,
+    "safe_lo": -0.9288,
+    "safe_hi": -0.8703,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2733,
+    "max": 0.3269,
+    "safe_lo": 0.2703,
+    "safe_hi": 0.3299,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1331,
+    "max": 0.1668,
+    "safe_lo": 0.1311,
+    "safe_hi": 0.1688,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_approach__central_t_assembly": {
+   "tcp_x_m": {
+    "min": -0.00275,
+    "max": 0.00275,
+    "safe_lo": -0.0055,
+    "safe_hi": 0.0055,
+    "margin_lo": 0.00275,
+    "margin_hi": 0.00275,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.00255,
+    "max": 0.00315,
+    "safe_lo": -0.0054,
+    "safe_hi": 0.006,
+    "margin_lo": 0.00285,
+    "margin_hi": 0.00285,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_approach__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.4028,
+    "max": -0.38,
+    "safe_lo": -0.4058,
+    "safe_hi": -0.377,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2776,
+    "max": 0.2924,
+    "safe_lo": 0.2746,
+    "safe_hi": 0.2954,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_approach__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.003,
+    "max": 0.003,
+    "safe_lo": -0.006,
+    "safe_hi": 0.006,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.377275,
+    "max": 0.383025,
+    "safe_lo": 0.3744,
+    "safe_hi": 0.3859,
+    "margin_lo": 0.002875,
+    "margin_hi": 0.002875,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_carry__central_t_assembly": {
+   "tcp_x_m": {
+    "min": 0.8748,
+    "max": 0.9255,
+    "safe_lo": 0.8718,
+    "safe_hi": 0.9285,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.0267,
+    "max": 0.0256,
+    "safe_lo": -0.0297,
+    "safe_hi": 0.0286,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_carry__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.9269,
+    "max": -0.8736,
+    "safe_lo": -0.9299,
+    "safe_hi": -0.8706,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.1265,
+    "max": -0.0732,
+    "safe_lo": -0.1295,
+    "safe_hi": -0.0702,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_carry__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.9258,
+    "max": -0.8733,
+    "safe_lo": -0.9288,
+    "safe_hi": -0.8703,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2733,
+    "max": 0.3269,
+    "safe_lo": 0.2703,
+    "safe_hi": 0.3299,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_descend__central_t_assembly": {
+   "tcp_x_m": {
+    "min": -0.00275,
+    "max": 0.00275,
+    "safe_lo": -0.0055,
+    "safe_hi": 0.0055,
+    "margin_lo": 0.00275,
+    "margin_hi": 0.00275,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.00255,
+    "max": 0.00315,
+    "safe_lo": -0.0054,
+    "safe_hi": 0.006,
+    "margin_lo": 0.00285,
+    "margin_hi": 0.00285,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1484,
+    "max": 0.1527,
+    "safe_lo": 0.1464,
+    "safe_hi": 0.1547,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_descend__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.4028,
+    "max": -0.38,
+    "safe_lo": -0.4058,
+    "safe_hi": -0.377,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2776,
+    "max": 0.2924,
+    "safe_lo": 0.2746,
+    "safe_hi": 0.2954,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.048,
+    "max": 0.0529,
+    "safe_lo": 0.046,
+    "safe_hi": 0.0549,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_descend__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.003,
+    "max": 0.003,
+    "safe_lo": -0.006,
+    "safe_hi": 0.006,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.377275,
+    "max": 0.383025,
+    "safe_lo": 0.3744,
+    "safe_hi": 0.3859,
+    "margin_lo": 0.002875,
+    "margin_hi": 0.002875,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.0482,
+    "max": 0.0529,
+    "safe_lo": 0.0462,
+    "safe_hi": 0.0549,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_lift__central_t_assembly": {
+   "tcp_x_m": {
+    "min": -0.00275,
+    "max": 0.00275,
+    "safe_lo": -0.0055,
+    "safe_hi": 0.0055,
+    "margin_lo": 0.00275,
+    "margin_hi": 0.00275,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.00255,
+    "max": 0.00315,
+    "safe_lo": -0.0054,
+    "safe_hi": 0.006,
+    "margin_lo": 0.00285,
+    "margin_hi": 0.00285,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_lift__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.4028,
+    "max": -0.38,
+    "safe_lo": -0.4058,
+    "safe_hi": -0.377,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2776,
+    "max": 0.2924,
+    "safe_lo": 0.2746,
+    "safe_hi": 0.2954,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_lift__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.003,
+    "max": 0.003,
+    "safe_lo": -0.006,
+    "safe_hi": 0.006,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.377275,
+    "max": 0.383025,
+    "safe_lo": 0.3744,
+    "safe_hi": 0.3859,
+    "margin_lo": 0.002875,
+    "margin_hi": 0.002875,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_place__central_t_assembly": {
+   "tcp_x_m": {
+    "min": 0.8748,
+    "max": 0.9255,
+    "safe_lo": 0.8718,
+    "safe_hi": 0.9285,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.0267,
+    "max": 0.0256,
+    "safe_lo": -0.0297,
+    "safe_hi": 0.0286,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1326,
+    "max": 0.1666,
+    "safe_lo": 0.1306,
+    "safe_hi": 0.1686,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_place__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.9269,
+    "max": -0.8736,
+    "safe_lo": -0.9299,
+    "safe_hi": -0.8706,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.1265,
+    "max": -0.0732,
+    "safe_lo": -0.1295,
+    "safe_hi": -0.0702,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1325,
+    "max": 0.1677,
+    "safe_lo": 0.1305,
+    "safe_hi": 0.1697,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_place__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.9258,
+    "max": -0.8733,
+    "safe_lo": -0.9288,
+    "safe_hi": -0.8703,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2733,
+    "max": 0.3269,
+    "safe_lo": 0.2703,
+    "safe_hi": 0.3299,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.1331,
+    "max": 0.1668,
+    "safe_lo": 0.1311,
+    "safe_hi": 0.1688,
+    "margin_lo": 0.002,
+    "margin_hi": 0.002,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.226,
+    "max": 0.265,
+    "safe_lo": 0.216,
+    "safe_hi": 0.275,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_retreat__central_t_assembly": {
+   "tcp_x_m": {
+    "min": 0.8748,
+    "max": 0.9255,
+    "safe_lo": 0.8718,
+    "safe_hi": 0.9285,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.0267,
+    "max": 0.0256,
+    "safe_lo": -0.0297,
+    "safe_hi": 0.0286,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_retreat__gear_top_left": {
+   "tcp_x_m": {
+    "min": -0.9269,
+    "max": -0.8736,
+    "safe_lo": -0.9299,
+    "safe_hi": -0.8706,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": -0.1265,
+    "max": -0.0732,
+    "safe_lo": -0.1295,
+    "safe_hi": -0.0702,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  },
+  "move_l_retreat__shaft_top": {
+   "tcp_x_m": {
+    "min": -0.9258,
+    "max": -0.8733,
+    "safe_lo": -0.9288,
+    "safe_hi": -0.8703,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_y_m": {
+    "min": 0.2733,
+    "max": 0.3269,
+    "safe_lo": 0.2703,
+    "safe_hi": 0.3299,
+    "margin_lo": 0.003,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "tcp_z_m": {
+    "min": 0.7,
+    "max": 0.7,
+    "safe_lo": 0.7,
+    "safe_hi": 0.7,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "speed_limit_mps": {
+    "min": 0.52,
+    "max": 0.65,
+    "safe_lo": 0.51,
+    "safe_hi": 0.66,
+    "margin_lo": 0.01,
+    "margin_hi": 0.01,
+    "eq": false,
+    "nominal_on_edge": []
+   },
+   "ang_speed_limit_radps": {
+    "min": 1.6,
+    "max": 1.6,
+    "safe_lo": 1.6,
+    "safe_hi": 1.6,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   },
+   "gripper_width_m": {
+    "min": 0.4,
+    "max": 0.417,
+    "safe_lo": 0.4,
+    "safe_hi": 0.42,
+    "margin_lo": 0.0,
+    "margin_hi": 0.003,
+    "eq": false,
+    "nominal_on_edge": [
+     "lo"
+    ]
+   },
+   "gripper_force_limit_n": {
+    "min": 0.0,
+    "max": 0.0,
+    "safe_lo": 0.0,
+    "safe_hi": 0.0,
+    "margin_lo": 0.0,
+    "margin_hi": 0.0,
+    "eq": true,
+    "nominal_on_edge": []
+   }
+  }
+ }
+}

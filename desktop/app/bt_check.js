@@ -78,6 +78,25 @@ const overlap = (a, b) => [0, 1, 2].every((i) => a.lo[i] < b.hi[i] && a.hi[i] > 
 const cm = (v) => (v * 100).toFixed(1) + ' cm';
 
 /**
+ * 抓取點相對物件中心的偏移（預檢與沙盒共用；m＝夾爪姿態旋轉矩陣，第 0 欄＝閉合方向、第 2 欄＝手指厚度方向）
+ * box：物件 AABB {lo, hi}；tcp：抓取點。回傳 s／p 與各自上限（公尺）。
+ */
+export function graspOffset(box, tcp, m) {
+  const c = [0, 1, 2].map((a) => (box.lo[a] + box.hi[a]) / 2);
+  const d = [0, 1, 2].map((a) => tcp[a] - c[a]);
+  const half = [0, 1, 2].map((a) => (box.hi[a] - box.lo[a]) / 2);
+  const col = (j) => [m[0][j], m[1][j], m[2][j]];
+  const ax = col(0), az = col(2);
+  const hx = Math.max(0.012, [0, 1, 2].reduce((s, a) => s + Math.abs(ax[a]) * half[a], 0));
+  const hz = [0, 1, 2].reduce((s, a) => s + Math.abs(az[a]) * half[a], 0);
+  const open = Math.min(0.2, hx + 0.035);
+  return {
+    s: Math.abs(d[0] * ax[0] + d[1] * ax[1] + d[2] * ax[2]), sLim: Math.max(0, open - hx),
+    p: Math.abs(d[0] * az[0] + d[1] * az[1] + d[2] * az[2]), pLim: hz / 2,
+  };
+}
+
+/**
  * 回傳 { items: [{ level: 'ok'|'warn'|'err', task: number|null, rule, text }], errors, warnings, tasks }
  * 依任務順序推演場景（已完成任務的 Target 移到 drop_xyz），後續任務的檢查都用推演後的場景。
  * err  = 治理裁決 REJECT：Target 不存在、格式錯誤、抓取點不在物件內、夾爪下降時碰到料箱牆或其他物件、放置點超出範圍
@@ -125,6 +144,16 @@ export function staticCheck(bt) {
     const m = rotMat(rot);
     const hx = [0, 1, 2].reduce((s2, a) => s2 + Math.abs(m[a][0]) * (box.hi[a] - box.lo[a]) / 2, 0);
     const open = Math.min(0.2, Math.max(0.012, hx) + 0.035), fx = open + FINGER_H[0];
+
+    // 抓取點相對物件中心的偏移（里程碑 13）：與沙盒 graspOffset() 同一規則
+    //  s＝沿夾爪閉合方向的偏移：超過「張開寬度 − 物件半寬」→ 兩指無法跨在物件兩側
+    //  p＝垂直閉合方向（水平）的偏移：超過物件該方向半寬的一半 → 兩指夾在邊緣，夾持會滑脫
+    if (graspOK) {
+      const g = graspOffset(box, tcp, m);
+      if (g.s > g.sLim + 0.002) add('err', k, '偏移', `任務 #${k} ${id}：抓取點沿夾爪閉合方向偏離物件中心 ${cm(g.s)}（上限 ${cm(g.sLim)}）→ 兩指無法跨在物件兩側，會抓空 (MISS)`);
+      else if (g.p > g.pLim + 0.002) add('err', k, '偏移', `任務 #${k} ${id}：抓取點偏離物件中心線 ${cm(g.p)}（上限 ${cm(g.pLim)}，物件半寬的一半）→ 兩指夾在邊緣，夾持會滑脫 (MISS)`);
+      else add('ok', k, '偏移', `任務 #${k} ${id}：兩指跨在物件兩側（閉合方向偏移 ${cm(g.s)}、中心線偏移 ${cm(g.p)}）`);
+    }
     const parts = [['夾爪掌', PALM], ['手指', { c: [-fx, FINGER_CY, 0], h: FINGER_H }], ['手指', { c: [fx, FINGER_CY, 0], h: FINGER_H }]];
     const wallHits = [], objHits = [];
     for (const [pname, part] of parts) {

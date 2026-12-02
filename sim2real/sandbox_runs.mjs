@@ -11,8 +11,12 @@ const b = await chromium.launch({ headless: true, args: ['--use-angle=swiftshade
 const p = await b.newPage({ viewport: { width: 1280, height: 800 } });
 await p.goto('http://127.0.0.1:5178/preview.html?speed=4&maxsub=48&bg=1');
 await p.waitForFunction(() => window.__gdo && window.__gdo.ready, null, { timeout: 60000 });
-for (const name of ['bt_pass', 'bt_collision', 'bt_sequence']) {
-  await p.evaluate((n) => window.__gdo.loadDemo(n), name);
+// 里程碑 13：四個展示 BT ＋ 修正前的 bt_sequence（bt_seq_orig.json）
+const extra = { bt_sequence_orig: JSON.parse(fs.readFileSync('C:/agent/gdo/sim2real/bt_seq_orig.json', 'utf8')) };
+const names = process.argv.slice(2).length ? process.argv.slice(2) : ['bt_pass', 'bt_grasp_miss', 'bt_collision', 'bt_sequence', 'bt_sequence_orig'];
+for (const name of names) {
+  if (extra[name]) await p.evaluate((bt) => window.__gdo.loadBT(bt), extra[name]);
+  else await p.evaluate((n) => window.__gdo.loadDemo(n), name);
   await p.waitForTimeout(800);
   await p.evaluate(() => { window.__gdo.setSpeed(4); window.__gdo.play(); });
   await p.waitForFunction(() => window.__gdo.mode === 'done', null, { timeout: 300000 });
