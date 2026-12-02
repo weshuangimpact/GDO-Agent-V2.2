@@ -271,8 +271,21 @@ async function runHeadlessTest() {
     }
     log('Step 5 裁決', JSON.stringify(gov));
     const okGov = gov.bt_pass.gov === 'ALLOW' && gov.bt_pass.simBtn && gov.bt_grasp_miss.gov === 'REJECT' && !gov.bt_grasp_miss.simBtn && gov.bt_collision.gov === 'REJECT' && !gov.bt_collision.simBtn && gov.bt_sequence.gov === 'ALLOW' && gov.bt_sequence.errors === 0;
+    // 里程碑 11：bt_sequence 進入兩個選單；從主程式「載入展示檔」選單實際跑一次 → ALLOW、沙盒 PASS
+    const menus = {
+      main: await mainWin.webContents.executeJavaScript("[...document.querySelectorAll('#demoCaseSel option')].map(o => o.value).filter(Boolean)"),
+      sandbox: await previewWin.webContents.executeJavaScript("[...document.querySelectorAll('#demoSel option')].map(o => o.value).filter(Boolean)"),
+    };
+    await mainWin.webContents.executeJavaScript("(() => { const s = document.getElementById('demoCaseSel'); s.value = 'bt_sequence'; s.dispatchEvent(new Event('change')); })()");
+    await sleep(800);
+    const seqGov = await mainWin.webContents.executeJavaScript('govResult');
+    if (!(await waitFor(previewWin, "window.__gdo.tasks().length === 2 && window.__gdo.tasks()[1].target === 'gear_top_left' && window.__gdo.mode === 'run'", 30000))) return fail('bt_sequence 沒有在沙盒自動播放');
+    if (!(await waitFor(previewWin, "window.__gdo.mode === 'done'", 8 * 60 * 1000))) return fail('bt_sequence 沒有在時限內結束');
+    const seqRun = await previewWin.webContents.executeJavaScript('({ summary: window.__gdo.report.summary, tasks: window.__gdo.report.tasks.map(t => [t.target, t.grasp, t.placed, t.collisions.length]) })');
+    log('bt_sequence 選單', JSON.stringify(menus), 'Step 5', seqGov, '沙盒', JSON.stringify(seqRun.summary));
+    const okSeq = menus.main.includes('bt_sequence') && menus.sandbox.includes('bt_sequence') && seqGov === 'ALLOW' && seqRun.summary.verdict === 'PASS' && seqRun.summary.total === 2;
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, console_errors: errors };
+    const result = { ok: okSeq && okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);
