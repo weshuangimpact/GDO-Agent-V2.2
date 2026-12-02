@@ -5,6 +5,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as CANNON from 'cannon-es';
+import { staticCheck } from './bt_check.js';
 
 // ======================================================================
 // 常數
@@ -159,6 +160,11 @@ let trail = null;
 let targetRing = null, dropMarks = [];
 let breakpoints = [];         // 測試用：[{task, phase}]
 let pauseOnCollision = false; // 測試用：下一次碰撞時自動暫停
+let check = null;             // BT 靜態預檢結果（bt_check.js）
+// 執行回放（概念參考 klein-bt「record and rewind / step to previous failure」、rerun 時間軸）
+let rec = { keys: [], samples: [], marks: [] };
+let recStep = 0;
+let replay = null;            // null | { t, playing }
 
 class AbortRun extends Error { constructor() { super('abort'); this.name = 'AbortRun'; } }
 
@@ -547,6 +553,7 @@ function onBeginContact(e) {
   t.pairs.add(key);
   const rec = { a: self.gdoName, b: other.gdoName, phase: PHASES[curPhase] || '-', t: +(simTime - runStart).toFixed(3) };
   t.collisions.push(rec);
+  addMark('hit', `碰撞 ${rec.a} ↔ ${rec.b}（${rec.phase}）`, other.gdoName);
   flash(other.gdoName);
   if (self !== gripperBody) flash(self.gdoName);
   logEvent(`碰撞：${rec.a} ↔ ${rec.b}（${rec.phase}）`, 'hit');
@@ -640,6 +647,7 @@ function physicsStep() {
   driveGripperBody(FIXED_DT);
   world.step(FIXED_DT);
   snapGripperBody();
+  if (mode === 'run' && (recStep++ & 3) === 0) recordSample();
   return resolved;
 }
 
@@ -734,12 +742,14 @@ async function runTask(t) {
   o.label.element.classList.remove('target');
   if (t.placed) o.label.element.classList.add('done');
   logEvent(`[${t.index + 1}/${n}] ${t.placed ? '完成' : '放置偏差'}：${t.target}，誤差 ${(err * 100).toFixed(1)} cm，週期 ${t.cycle.toFixed(2)} s`, t.placed ? 'ok' : 'hit');
+  if (!t.placed) addMark('miss', `放置偏差 ${t.target}`, t.target);
   if (!t.placed) toast(`放置偏差 ${t.target}：${(err * 100).toFixed(1)} cm`, true);
 }
 
 async function missTask(t, t0, tok, reason, liftTo, q, openW = GRIP_OPEN) {
   t.grasp = 'MISS';
   t.status = 'miss';
+  addMark('miss', `抓取失敗 ${t.target}：${reason}`, t.target);
   logEvent(`[${t.index + 1}] 抓取失敗 MISS：${t.target} — ${reason}`, 'hit');
   toast(`✖ 抓取失敗 ${t.target}`, true);
   if (liftTo) { await moveTo(liftTo, q, SPEED_FINE); checkToken(tok); }
@@ -795,6 +805,7 @@ async function sha256Hex(text) {
 }
 
 async function finishRun() {
+  recordSample();
   const totalTime = simTime - runStart;
   const collisions = tasks.reduce((s, t) => s + t.collisions.length, 0);
   const success = tasks.filter((t) => t.status === 'ok').length;
@@ -814,10 +825,12 @@ async function finishRun() {
       collisions: t.collisions.map((c) => ({ ...c })),
     })),
     summary: { total: tasks.length, success, collisions, total_time_s: +totalTime.toFixed(2), verdict },
+    static_check: check ? { errors: check.errors, warnings: check.warnings, findings: check.items.filter((x) => x.level !== 'ok').map((x) => ({ level: x.level, task: x.task, rule: x.rule, text: x.text })) } : null,
   };
   setMode('done');
   renderReport();
   renderSummary();
+  renderReplayBar();
   logEvent(`全部結束：${verdict}（成功 ${success}/${tasks.length}，碰撞 ${collisions}）`, verdict === 'PASS' ? 'ok' : 'hit');
   toast(verdict === 'PASS' ? `✔ 全部完成 — PASS` : `全部完成 — FAIL（成功 ${success}/${tasks.length}，碰撞 ${collisions}）`, verdict !== 'PASS');
   if (isDesktop) { try { await window.gdo.notifyResult(report.summary); } catch (e) { console.warn(e); } }
@@ -870,14 +883,18 @@ function resetScene() {
   simTime = 0; acc = 0;
   curTask = -1; curPhase = -1;
   events = []; report = null; stepMode = false;
+  replay = null; rec = { keys: [], samples: [], marks: [] }; recStep = 0;
   buildWorld();
   buildTrail();
   const parsed = parseTasks(btData);
   tasks = parsed.list;
   showBtWarnings(parsed.warnings, `已載入 ${tasks.length} 個任務。`);
+  check = staticCheck(btData);
+  renderCheck();
   buildMarkers();
   setMode('idle');
   renderAll();
+  renderReplayBar();
 }
 
 // ======================================================================
@@ -901,7 +918,7 @@ function logEvent(text, cls = '') {
 }
 
 function renderEvents() {
-  $('eventLog').innerHTML = events.map((e) => `<li class="${e.cls}"><b>${Math.max(0, e.t).toFixed(2)}s</b>${escapeHtml(e.text)}</li>`).join('');
+  $('eventLog').innerHTML = events.map((e) => `<li class="${e.cls}" data-t="${Math.max(0, e.t).toFixed(3)}"><b>${Math.max(0, e.t).toFixed(2)}s</b>${escapeHtml(e.text)}</li>`).join('');
 }
 
 function renderPhaseBar() {
@@ -928,9 +945,11 @@ function renderTasks() {
     const cardCls = ['task', i === curTask && (mode === 'run' || mode === 'pause') ? 'active' : '', t.status === 'ok' ? 'ok' : t.status === 'offset' || t.status === 'skip' ? 'warn' : t.status === 'miss' ? 'fail' : ''].join(' ');
     const err = t.error == null ? '–' : `${(t.error * 100).toFixed(1)} cm`;
     const cyc = t.cycle == null ? (t.status === 'running' ? '…' : '–') : `${t.cycle.toFixed(2)} s`;
+    const pre = check ? check.items.filter((x) => x.task === i + 1 && x.level !== 'ok') : [];
+    const preChip = pre.length ? `<span class="pre" title="${escapeHtml(pre.map((x) => x.text).join('\n'))}">預檢 ⚠ ${pre.map((x) => x.rule).join('/')}</span>` : '';
     return `<li class="${cardCls}" data-i="${i}">
       <div class="row1"><span class="idx">#${i + 1}</span><span class="tgt">${escapeHtml(t.target || '(空白)')}</span><span class="st ${st.cls}">${st.text}</span></div>
-      <div class="meta"><span>週期 ${cyc}</span><span>放置誤差 ${err}</span><span>碰撞 ${t.collisions.length}</span><span>放置 (${t.drop.map((v) => v.toFixed(2)).join(', ')})</span></div>
+      <div class="meta"><span>週期 ${cyc}</span><span>放置誤差 ${err}</span><span>碰撞 ${t.collisions.length}</span><span>放置 (${t.drop.map((v) => v.toFixed(2)).join(', ')})</span>${preChip}</div>
       <div class="bar" style="width:${Math.round((t.progress || 0) * 100)}%"></div>
     </li>`;
   }).join('');
@@ -940,6 +959,7 @@ function renderTasks() {
 function stateText() {
   const n = tasks.length;
   if (mode === 'idle') return 'IDLE · 就緒';
+  if (mode === 'done' && replay) return `⏪ 回放 ${replay.t.toFixed(2)} s · ${report ? report.summary.verdict : ''}`;
   if (mode === 'done') return report ? `${report.summary.verdict} · 成功 ${report.summary.success}/${report.summary.total}` : 'DONE';
   const t = tasks[curTask];
   const ph = curPhase >= 0 ? PHASES[curPhase] : '回原點';
@@ -984,7 +1004,9 @@ function renderReport() {
     const col = t.collisions.length ? ` · 碰撞 ${t.collisions.map((c) => c.b).join('、')}` : '';
     return `<div class="vt ${ok ? 'ok' : 'bad'}"><span>#${t.index + 1} ${escapeHtml(t.target)}</span><b>${st}${col}</b></div>`;
   }).join('');
-  box.innerHTML = `${s.verdict}<small>成功 ${s.success}/${s.total} · 碰撞 ${s.collisions} · 模擬時間 ${s.total_time_s} s</small><div class="vtasks">${lines}</div>`;
+  const sc = report.static_check;
+  const scLine = sc ? `<div class="vcheck ${sc.errors ? 'bad' : sc.warnings ? 'warn' : 'ok'}">靜態預檢：${sc.errors ? `錯誤 ${sc.errors} · ` : ''}${sc.warnings ? `警告 ${sc.warnings}` : '無警告'}${sc.findings.length ? `<ul>${sc.findings.map((f) => `<li>${escapeHtml(f.text)}</li>`).join('')}</ul>` : ''}</div>` : '';
+  box.innerHTML = `${s.verdict}<small>成功 ${s.success}/${s.total} · 碰撞 ${s.collisions} · 模擬時間 ${s.total_time_s} s</small><div class="vtasks">${lines}</div>${scLine}`;
   badge.className = 'badge ' + (pass ? 'pass' : 'fail');
   badge.textContent = s.verdict;
   $('reportPre').textContent = JSON.stringify(report, null, 2);
@@ -1050,7 +1072,16 @@ function frame(now) {
   fpsN++;
   if (now - fpsT > 500) { fpsShown = (fpsN * 1000) / (now - fpsT); fpsN = 0; fpsT = now; }
 
-  if (!paused) {
+  if (replay) {
+    liveClock += dtReal;
+    if (replay.playing) {
+      const end = rpEnd();
+      const t1 = Math.min(end, replay.t + dtReal * speed);
+      for (const m of rec.marks) if (m.t > replay.t && m.t <= t1) { flash(m.obj); if (m.kind === 'hit') toast('⚠ ' + m.text, true); }
+      seekReplay(t1, true);
+      if (t1 >= end) { replay.playing = false; renderReplayBar(); }
+    }
+  } else if (!paused) {
     liveClock += dtReal;
     acc += dtReal * speed;
     let n = 0;
@@ -1126,7 +1157,7 @@ function updateHud() {
   $('hudY').textContent = grip.pos.y.toFixed(3);
   $('hudZ').textContent = grip.pos.z.toFixed(3);
   $('hudGrip').textContent = `${Math.round(gripOpen * 2000)} mm`;
-  $('hudT').textContent = `${simTime.toFixed(2)} s`;
+  $('hudT').textContent = replay ? `⏪ ${replay.t.toFixed(2)} s` : `${simTime.toFixed(2)} s`;
   $('hudFps').textContent = fpsShown ? fpsShown.toFixed(0) : '–';
   if (mode === 'run' || mode === 'pause') {
     if (mode === 'run') renderSummary();
@@ -1262,6 +1293,8 @@ window.addEventListener('keydown', (e) => {
   else if (k === '4') setCam('side');
   else if (k === 'l') { const c = $('tgLabels'); c.checked = !c.checked; c.dispatchEvent(new Event('change')); }
   else if (k === 't') { const c = $('tgTrail'); c.checked = !c.checked; c.dispatchEvent(new Event('change')); }
+  else if (e.key === '[') jumpFail(-1);
+  else if (e.key === ']') jumpFail(1);
 });
 
 if (isDesktop && typeof window.gdo.onBT === 'function') {
@@ -1293,6 +1326,131 @@ async function loadDemo(name) {
 $('demoSel').addEventListener('change', (e) => { loadDemo(e.target.value); e.target.blur(); });
 
 // ======================================================================
+// BT 靜態預檢顯示（規則在 bt_check.js；概念參考 BTGenBot bt_validator）
+// ======================================================================
+const checkBox = document.createElement('div');
+checkBox.id = 'checkBox';
+checkBox.className = 'check-box';
+$('btMsg').after(checkBox);
+function renderCheck() {
+  if (!check) { checkBox.innerHTML = ''; return; }
+  const head = check.errors ? `<b class="bad">✖ 靜態預檢：錯誤 ${check.errors}、警告 ${check.warnings}</b>`
+    : check.warnings ? `<b class="warn">⚠ 靜態預檢：警告 ${check.warnings}（模擬前預估，仍以物理驗證為準）</b>`
+    : `<b class="ok">✔ 靜態預檢通過（${check.tasks} 個任務）</b>`;
+  const ICON = { ok: '✔', warn: '⚠', err: '✖' };
+  checkBox.innerHTML = head + `<ul>${check.items.map((x) => `<li class="${x.level}"><i>${ICON[x.level]}</i><span class="rule">${escapeHtml(x.rule)}</span>${escapeHtml(x.text)}</li>`).join('')}</ul>`;
+}
+
+// ======================================================================
+// 執行回放：每 4 個物理步（模擬時間 30 Hz）記錄夾爪與物件姿態；結束後可拖曳、播放、跳到失敗事件
+// 概念參考 klein-bt（record and rewind、step to previous failure）與 rerun 時間軸；程式為 GDO 自行實作
+// ======================================================================
+function recordSample() {
+  if (!rec.keys.length) rec.keys = Object.keys(objects);
+  const b = new Float32Array(rec.keys.length * 7);
+  rec.keys.forEach((k, i) => {
+    const o = objects[k].body;
+    b.set([o.position.x, o.position.y, o.position.z, o.quaternion.x, o.quaternion.y, o.quaternion.z, o.quaternion.w], i * 7);
+  });
+  rec.samples.push({ t: simTime - runStart, g: [grip.pos.x, grip.pos.y, grip.pos.z, grip.quat.x, grip.quat.y, grip.quat.z, grip.quat.w], o: gripOpen, b, task: curTask, ph: curPhase });
+}
+function addMark(kind, text, obj) {
+  rec.marks.push({ t: +(simTime - runStart).toFixed(3), kind, text, obj, task: curTask });
+}
+
+const replayBar = document.createElement('div');
+replayBar.className = 'overlay tc';
+replayBar.innerHTML = `<div class="replay" id="replayBar">
+  <span class="rp-tag">⏪ 回放</span>
+  <button id="rpPrev" title="上一個失敗事件 ([)">⏮ 失敗</button>
+  <button id="rpPlay" title="播放 / 暫停回放">▶</button>
+  <div class="rp-track"><input type="range" id="rpSlider" min="0" max="1000" value="1000"><div class="rp-marks" id="rpMarks"></div></div>
+  <button id="rpNext" title="下一個失敗事件 (])">失敗 ⏭</button>
+  <span class="rp-time" id="rpTime">–</span>
+  <button id="rpExit" title="結束回放，回到最終狀態">✕</button>
+</div>`;
+$('viewport').appendChild(replayBar);
+function rpEnd() { return rec.samples.length ? rec.samples[rec.samples.length - 1].t : 0; }
+
+function renderReplayBar() {
+  const show = mode === 'done' && rec.samples.length > 1;
+  replayBar.style.display = show ? '' : 'none';
+  if (!show) return;
+  const end = rpEnd(), t = replay ? replay.t : end;
+  $('rpSlider').value = String(Math.round((t / (end || 1)) * 1000));
+  $('rpTime').textContent = `${t.toFixed(2)} / ${end.toFixed(2)} s`;
+  $('rpPlay').textContent = replay && replay.playing ? '⏸' : '▶';
+  $('replayBar').classList.toggle('on', !!replay);
+  const fails = rec.marks.length;
+  $('rpPrev').disabled = !fails; $('rpNext').disabled = !fails;
+  $('rpMarks').innerHTML = rec.marks.map((m, i) => `<i class="${m.kind}" data-i="${i}" style="left:${((m.t / (end || 1)) * 100).toFixed(2)}%" title="${m.t.toFixed(2)} s · ${escapeHtml(m.text)}"></i>`).join('');
+}
+
+const _pa = new THREE.Vector3(), _pb = new THREE.Vector3(), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion();
+function seekReplay(t, keepPlaying = false) {
+  if (mode !== 'done' || rec.samples.length < 2) return;
+  const S = rec.samples, end = rpEnd();
+  t = Math.max(0, Math.min(end, Number(t) || 0));
+  if (!replay) { replay = { t, playing: false }; abortAll(); }
+  replay.t = t;
+  if (!keepPlaying) replay.playing = false;
+  let lo = 0, hi = S.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (S[mid].t <= t) lo = mid; else hi = mid; }
+  const a = S[lo], b = S[hi], k = b.t > a.t ? Math.min(1, Math.max(0, (t - a.t) / (b.t - a.t))) : 0;
+  rec.keys.forEach((key, i) => {
+    const o = objects[key]; if (!o) return;
+    const j = i * 7;
+    _pa.set(a.b[j], a.b[j + 1], a.b[j + 2]).lerp(_pb.set(b.b[j], b.b[j + 1], b.b[j + 2]), k);
+    _qa.set(a.b[j + 3], a.b[j + 4], a.b[j + 5], a.b[j + 6]).slerp(_qb.set(b.b[j + 3], b.b[j + 4], b.b[j + 5], b.b[j + 6]), k);
+    o.body.position.set(_pa.x, _pa.y, _pa.z);
+    o.body.quaternion.set(_qa.x, _qa.y, _qa.z, _qa.w);
+    o.body.velocity.set(0, 0, 0); o.body.angularVelocity.set(0, 0, 0);
+  });
+  grip.pos.set(a.g[0], a.g[1], a.g[2]).lerp(_pb.set(b.g[0], b.g[1], b.g[2]), k);
+  grip.quat.set(a.g[3], a.g[4], a.g[5], a.g[6]).slerp(_qb.set(b.g[3], b.g[4], b.g[5], b.g[6]), k);
+  snapGripperBody();
+  gripOpen = a.o + (b.o - a.o) * k; applyGripGeometry();
+  const smp = k < 0.5 ? a : b;
+  if (smp.ph !== curPhase || smp.task !== curTask) { curPhase = smp.ph; curTask = smp.task; renderPhaseBar(); }
+  updateStateChip();
+  renderReplayBar();
+}
+function toggleReplayPlay() {
+  if (mode !== 'done' || rec.samples.length < 2) return;
+  if (!replay || (!replay.playing && replay.t >= rpEnd() - 1e-3)) seekReplay(0);
+  replay.playing = !replay.playing;
+  renderReplayBar();
+}
+function jumpFail(dir) {
+  if (mode !== 'done' || !rec.marks.length) return;
+  const PRE = 0.4;   // 跳到失敗前 0.4 s，看得到發生經過
+  const cur = replay ? replay.t + PRE : Infinity;
+  const ts = rec.marks.map((m) => m.t).sort((x, y) => x - y);
+  let target = dir > 0 ? ts.find((x) => x > cur + 1e-3) : [...ts].reverse().find((x) => x < cur - 1e-3);
+  if (target === undefined) target = dir > 0 ? ts[0] : ts[ts.length - 1];
+  const m = rec.marks.find((x) => x.t === target);
+  seekReplay(Math.max(0, target - PRE));
+  if (m) { flash(m.obj); toast(`${m.kind === 'hit' ? '⚠' : '✖'} ${m.t.toFixed(2)} s · ${m.text}`, true); }
+}
+function exitReplay() {
+  if (!replay) return;
+  seekReplay(rpEnd());
+  replay = null;
+  curTask = -1; curPhase = -1;
+  renderPhaseBar(); updateStateChip(); renderReplayBar();
+}
+$('rpSlider').addEventListener('input', (e) => seekReplay((Number(e.target.value) / 1000) * rpEnd()));
+$('rpPlay').addEventListener('click', toggleReplayPlay);
+$('rpPrev').addEventListener('click', () => jumpFail(-1));
+$('rpNext').addEventListener('click', () => jumpFail(1));
+$('rpExit').addEventListener('click', exitReplay);
+$('rpMarks').addEventListener('click', (e) => { const m = rec.marks[Number(e.target.dataset?.i)]; if (m) { seekReplay(Math.max(0, m.t - 0.4)); flash(m.obj); } });
+$('eventLog').addEventListener('click', (e) => {
+  const li = e.target.closest('li[data-t]');
+  if (li && mode === 'done' && rec.samples.length > 1) seekReplay(Number(li.dataset.t));
+});
+
+// ======================================================================
 // 測試掛勾（headless 自動化用，不影響一般操作）
 // ======================================================================
 window.__gdo = {
@@ -1312,6 +1470,12 @@ window.__gdo = {
   loadDemo,
   bodies: () => Object.fromEntries(Object.entries(objects).map(([k, o]) => [k, { p: o.body.position.toArray().map((v) => +v.toFixed(3)), q: o.body.quaternion.toArray().map((v) => +v.toFixed(3)), lo: o.body.aabb.lowerBound.toArray().map((v) => +v.toFixed(3)), hi: o.body.aabb.upperBound.toArray().map((v) => +v.toFixed(3)) }])),
   fps: () => fpsShown,
+  get check() { return check; },
+  replay: {
+    get state() { return replay ? { t: replay.t, playing: replay.playing, end: rpEnd(), marks: rec.marks.map((m) => ({ ...m })) } : null; },
+    get marks() { return rec.marks.map((m) => ({ ...m })); },
+    seek: (t) => seekReplay(t), prevFail: () => jumpFail(-1), nextFail: () => jumpFail(1), play: () => toggleReplayPlay(), exit: () => exitReplay(),
+  },
 };
 
 // ======================================================================

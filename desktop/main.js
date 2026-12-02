@@ -237,6 +237,10 @@ async function runHeadlessTest() {
     const summary = await previewWin.webContents.executeJavaScript('window.__gdo.report.summary');
     log('summary', JSON.stringify(summary));
     await shot(previewWin, '04_沙盒執行完成');
+    // 第 10 節採用功能：靜態預檢寫入報告、執行回放可拖曳
+    const extra = await previewWin.webContents.executeJavaScript('(() => { const sc = window.__gdo.report.static_check; window.__gdo.replay.seek(5); const st = window.__gdo.replay.state; window.__gdo.replay.exit(); return { sc: sc && { errors: sc.errors, warnings: sc.warnings }, replay: st && { t: st.t, end: st.end } }; })()');
+    log('static_check / replay', JSON.stringify(extra));
+    const okExtra = !!(extra.sc && extra.sc.errors === 0 && extra.replay && extra.replay.end > 5 && Math.abs(extra.replay.t - 5) < 1e-6);
 
     // 存入證據鏈
     await previewWin.webContents.executeJavaScript("window.__gdo.switchTab('report'); window.__gdo.saveRun();");
@@ -254,7 +258,7 @@ async function runHeadlessTest() {
     await sleep(400);
     await shot(mainWin, '06_主程式收到沙盒結果');
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okChain && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], console_errors: errors };
+    const result = { ok: okChain && okExtra && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);

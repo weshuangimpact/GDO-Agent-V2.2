@@ -142,6 +142,28 @@
         .toast.ok { border-left-color: var(--green); } .toast.err { border-left-color: var(--red); color: #ffc2c8; } .toast.warn { border-left-color: var(--yellow); }
         ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #262f3d; border-radius: 6px; border: 2px solid var(--bg); } ::-webkit-scrollbar-track { background: transparent; }
         @media (max-width: 1250px) { .container { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .sim-grid { grid-template-columns: 1fr; } }
+
+        /* 第 10 節採用：Step 4 BT 結構樹（參考 Groot / py_trees_js）+ 靜態預檢（參考 BTGenBot bt_validator） */
+        .bt-insight { display: grid; grid-template-columns: 1fr 1.35fr; gap: 10px; margin-top: 10px; }
+        .bi-col { background: #0c1016; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-height: 70px; max-height: 260px; overflow: auto; }
+        .bi-h { font-size: 12px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+        .bi-h small { font-weight: 400; color: var(--dim); margin-left: 6px; font-size: 10.5px; }
+        .bi-empty { color: var(--dim); font-size: 12px; }
+        .bi-tree { font-family: var(--mono); font-size: 11.5px; line-height: 1.65; }
+        .bi-tree .n { white-space: nowrap; }
+        .bi-tree .k { display: inline-block; padding: 0 6px; border-radius: 4px; border: 1px solid #2b3f63; background: #132037; color: #9cc2ff; }
+        .bi-tree .leaf .k { border-color: #5b4520; background: #2a2012; color: var(--orange); }
+        .bi-tree .leaf.warn .k { border-color: var(--yellow); }
+        .bi-tree .leaf.err .k { border-color: var(--red); color: var(--red); }
+        .bi-tree .d { color: var(--muted); margin-left: 6px; }
+        .bi-tree .g { color: #3a4658; }
+        .bi-check .sum { font-size: 12px; font-weight: 600; margin-bottom: 5px; }
+        .bi-check .sum.ok { color: var(--green); } .bi-check .sum.warn { color: var(--yellow); } .bi-check .sum.err { color: var(--red); }
+        .bi-check ul { list-style: none; margin: 0; padding: 0; font-size: 11.5px; display: flex; flex-direction: column; gap: 3px; }
+        .bi-check li { color: var(--muted); line-height: 1.45; }
+        .bi-check li.warn { color: #ffe3a3; } .bi-check li.err { color: #ffb3bb; }
+        .bi-check li i { font-style: normal; margin-right: 5px; }
+        @media (max-width: 1250px) { .bt-insight { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
@@ -288,6 +310,10 @@
                         <div class="step-body">
                             <textarea id="outCandidate" class="json-editor json-live" placeholder="在此貼上舊有 JSON 或點擊 AI 生成..."></textarea>
                             <div class="json-err" id="outCandidate_err"></div><div class="json-ok" id="outCandidate_ok">✓ JSON 格式正確</div>
+                            <div class="bt-insight" id="btInsight">
+                                <div class="bi-col"><div class="bi-h">BT 結構樹 <small>參考 Groot / py_trees_js 的節點樹</small></div><div id="btTreeView" class="bi-tree"><span class="bi-empty">貼上或生成 Candidate BT 後顯示</span></div></div>
+                                <div class="bi-col"><div class="bi-h">靜態預檢 <small>參考 BTGenBot bt_validator · 送沙盒前先估算</small></div><div id="btCheckView" class="bi-check"><span class="bi-empty">—</span></div></div>
+                            </div>
                             <div class="btn-group">
                                 <button class="btn-ai" onclick="runAiStep(4)">🤖 呼叫 AI 生成</button>
                                 <button class="btn-secondary" onclick="openPreviewPage()">👁️ 開啟動態沙盒預覽</button>
@@ -337,6 +363,30 @@
 
 <div class="toast-wrap" id="toastWrap"></div>
 
+<script type="module">
+    // 第 10 節採用：BT 結構樹 + 靜態預檢（規則與 3D 沙盒共用 bt_check.js）
+    import { staticCheck, btTree } from './bt_check.js';
+    const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    window.renderBtInsight = function (bt) {
+        const tv = document.getElementById('btTreeView'), cv = document.getElementById('btCheckView');
+        if (!bt) { tv.innerHTML = '<span class="bi-empty">貼上或生成 Candidate BT 後顯示</span>'; cv.innerHTML = '<span class="bi-empty">—</span>'; return; }
+        const chk = staticCheck(bt);
+        const rows = btTree(bt);
+        let leafNo = 0;
+        tv.innerHTML = rows.length ? rows.map((r) => {
+            let lv = '';
+            if (r.kind === 'FindGraspPoint') { leafNo++; const f = chk.items.filter((x) => x.task === leafNo && x.level !== 'ok'); lv = f.some((x) => x.level === 'err') ? 'err' : f.length ? 'warn' : ''; }
+            const guide = '<span class="g">' + '│ '.repeat(Math.max(0, r.depth - 1)) + (r.depth ? '├ ' : '') + '</span>';
+            return `<div class="n ${r.leaf ? 'leaf' : ''} ${lv}">${guide}<span class="k">${esc(r.kind)}</span>${r.detail ? `<span class="d">${r.kind === 'FindGraspPoint' ? '#' + leafNo + ' ' : ''}${esc(r.detail)}</span>` : ''}</div>`;
+        }).join('') : '<span class="bi-empty">（空）</span>';
+        const cls = chk.errors ? 'err' : chk.warnings ? 'warn' : 'ok';
+        const head = chk.errors ? `✖ 錯誤 ${chk.errors}、警告 ${chk.warnings}` : chk.warnings ? `⚠ 警告 ${chk.warnings} — 送沙盒前建議先調整` : `✔ 預檢通過（${chk.tasks} 個任務）`;
+        const ICON = { ok: '✔', warn: '⚠', err: '✖' };
+        const list = chk.items.filter((x) => x.level !== 'ok');
+        cv.innerHTML = `<div class="sum ${cls}">${head}</div><ul>${(list.length ? list : chk.items).map((x) => `<li class="${x.level}"><i>${ICON[x.level]}</i>${esc(x.text)}</li>`).join('')}</ul>`;
+    };
+    { const el = document.getElementById('outCandidate'); if (el && el.value.trim()) { try { window.renderBtInsight(JSON.parse(el.value)); } catch {} } }
+</script>
 <script>
     let eStopTriggered = false;
 
@@ -390,13 +440,15 @@
         el.classList.remove('valid', 'invalid');
         if (errEl) errEl.classList.remove('show');
         if (okEl) okEl.classList.remove('show');
-        if (!v) return null;
+        if (!v) { if (id === 'outCandidate' && window.renderBtInsight) window.renderBtInsight(null); return null; }
         try {
-            JSON.parse(v);
+            const parsed = JSON.parse(v);
             el.classList.add('valid');
             if (okEl) okEl.classList.add('show');
+            if (id === 'outCandidate' && window.renderBtInsight) window.renderBtInsight(parsed);
             return true;
         } catch (e) {
+            if (id === 'outCandidate' && window.renderBtInsight) window.renderBtInsight(null);
             el.classList.add('invalid');
             if (errEl) { errEl.textContent = '✖ JSON 格式錯誤 — ' + jsonErrorDetail(el.value, e); errEl.classList.add('show'); }
             return false;
