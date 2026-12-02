@@ -23,7 +23,12 @@ protocol.registerSchemesAsPrivileged([
 const TEST = process.env.GDO_HEADLESS_TEST === '1';
 const TEST_SHOT_DIR = process.env.GDO_SHOT_DIR || path.join('C:', 'agent', 'gdo', 'screenshots');
 const TEST_PREFIX = process.env.GDO_SHOT_PREFIX || 'E_electron';
-const winOpts = (o) => TEST ? { ...o, show: false, webPreferences: { ...o.webPreferences, backgroundThrottling: false } } : o;
+// GDO_CAPTURE=1：Demo 影片擷取用（由外部 Playwright 驅動）。視窗 show:false、內容 1920×1080、縮放 1，不自動跑測試
+const CAPTURE = process.env.GDO_CAPTURE === '1';
+if (CAPTURE) app.commandLine.appendSwitch('force-device-scale-factor', '1');
+const winOpts = (o) => (TEST || CAPTURE)
+  ? { ...o, ...(CAPTURE ? { width: 1920, height: 1080, useContentSize: true, frame: false } : {}), show: false, webPreferences: { ...o.webPreferences, backgroundThrottling: false, ...(CAPTURE ? { offscreen: true } : {}) } }
+  : o;
 
 let mainWin = null;
 let previewWin = null;
@@ -63,6 +68,7 @@ function createMainWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   }));
+  if (CAPTURE) mainWin.setContentSize(1920, 1080);   // 建立時會被螢幕工作區限制，建立後再設定
   mainWin.loadURL(`${APP_ORIGIN}/index.html`);
   mainWin.on('closed', () => { mainWin = null; if (previewWin) previewWin.close(); });
 }
@@ -81,7 +87,8 @@ function openPreviewWindow() {
     icon: path.join(__dirname, 'build', 'icon.png'),
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   }));
-  previewWin.loadURL(`${APP_ORIGIN}/preview.html${TEST ? '?speed=4&maxsub=48&bg=1' : ''}`);
+  if (CAPTURE) previewWin.setContentSize(1920, 1080);
+  previewWin.loadURL(`${APP_ORIGIN}/preview.html${CAPTURE ? '?capture=1&maxsub=48&speed=2' : TEST ? '?speed=4&maxsub=48&bg=1' : ''}`);
   previewWin.on('closed', () => { previewWin = null; });
 }
 

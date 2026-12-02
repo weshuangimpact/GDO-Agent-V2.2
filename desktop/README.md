@@ -104,3 +104,11 @@ desktop/
 
 ## 參考來源
 BT 靜態預檢參考了 BTGenBot（bt_validator）的概念，BT 結構樹參考了 Groot／py_trees_js，執行回放參考了 klein-bt／rerun。程式碼皆為自行撰寫，詳見 `THIRD_PARTY_NOTICES.md`。
+
+## 操作手冊與 Demo 影片擷取（v5.0 里程碑 10）
+
+- 操作手冊（APA 7 格式）：`docs/GDO_操作手冊_v5.0_zh-TW.docx/.pdf`、`docs/GDO_User_Manual_v5.0_en.docx/.pdf`。
+- 擷取模式（只供產生 Demo 影片，不影響一般使用）：
+  - 環境變數 `GDO_CAPTURE=1` 啟動時，兩個視窗都改為隱藏的 offscreen 1920×1080，沙盒以 `?capture=1` 開啟。
+  - 沙盒停用 rAF，改由 `window.__gdoCapture.advance(1/30)` 推進固定模擬時間並重繪；`window.__gdoCapture.cam(pos, tgt, dur)` 用於運鏡。
+  - 影片與 gif 不進 git。

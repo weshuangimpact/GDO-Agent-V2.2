@@ -39,6 +39,11 @@ const COL_APPROACH = new THREE.Color(0x3b82ff);
 const COL_CARRY = new THREE.Color(0xff9a3c);
 
 const isDesktop = !!(window.gdo && window.gdo.isDesktop);
+// 影片擷取模式（?capture=1）：不自動推進畫面，由 window.__gdoCapture.advance(dt) 決定性地推進固定模擬時間並重繪；一般使用不受影響
+const CAPTURE = new URLSearchParams(location.search).get('capture') === '1';
+let capClock = 0;
+const clockNow = () => (CAPTURE ? capClock : performance.now());
+let toastHideAt = 0;
 const $ = (id) => document.getElementById(id);
 
 // ======================================================================
@@ -910,6 +915,7 @@ function toast(msg, bad = false) {
   el.textContent = msg;
   el.className = 'toast show' + (bad ? ' bad' : '');
   clearTimeout(toastTimer);
+  if (CAPTURE) { toastHideAt = capClock + 2600; return; }
   toastTimer = setTimeout(() => { el.className = 'toast' + (bad ? ' bad' : ''); }, 2600);
 }
 
@@ -1044,7 +1050,7 @@ const CAMS = {
 };
 let camTween = null;
 function tweenCamera(pos, tgt, dur = 0.6) {
-  camTween = { t0: performance.now(), dur: dur * 1000, p0: camera.position.clone(), p1: new THREE.Vector3(...pos), c0: controls.target.clone(), c1: new THREE.Vector3(...tgt) };
+  camTween = { t0: clockNow(), dur: dur * 1000, p0: camera.position.clone(), p1: new THREE.Vector3(...pos), c0: controls.target.clone(), c1: new THREE.Vector3(...tgt) };
 }
 function setCam(name) {
   const c = CAMS[name];
@@ -1062,14 +1068,15 @@ function focusObject(id) {
 // ======================================================================
 // 主迴圈
 // ======================================================================
-let lastFrame = performance.now();
+let lastFrame = clockNow();
 let liveClock = 0;   // 非暫停時才前進的實際時間（碰撞閃紅等效果用，暫停時凍結）
-let fpsAcc = 0, fpsN = 0, fpsShown = 0, fpsT = performance.now();
+let fpsAcc = 0, fpsN = 0, fpsShown = 0, fpsT = clockNow();
 let hudT = 0;
 const _v = new THREE.Vector3();
 
 function frame(now) {
-  now = now ?? performance.now();
+  now = now ?? clockNow();
+  if (CAPTURE && toastHideAt && now > toastHideAt) { toastHideAt = 0; $('toast').classList.remove('show'); }
   const dtReal = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
   fpsN++;
@@ -1171,7 +1178,7 @@ function updateHud() {
 let lastRaf = performance.now();
 function raf(now) { lastRaf = performance.now(); frame(now); requestAnimationFrame(raf); }
 // 隱藏視窗（Electron headless 測試，網址帶 bg=1）沒有 rAF → 以計時器驅動；一般視窗只用 rAF，避免軟體渲染時重複加幀
-if (new URLSearchParams(location.search).get('bg') === '1') {
+if (!CAPTURE && new URLSearchParams(location.search).get('bg') === '1') {
   setInterval(() => { if (performance.now() - lastRaf > 300 && performance.now() - lastFrame > 40) frame(performance.now()); }, 50);
 }
 
@@ -1490,7 +1497,25 @@ onResize();
 btData = await loadInitialBT();
 $('btInput').value = JSON.stringify(btData, null, 2);
 resetScene();
-requestAnimationFrame(raf);
+if (!CAPTURE) requestAnimationFrame(raf);
+else {
+  window.__gdoCapture = {
+    get clock() { return capClock / 1000; },
+    // 影片運鏡（僅擷取模式）：pos／tgt 為 [x,y,z]，dur 秒
+    cam(pos, tgt, dur = 1.2) { tweenCamera(pos, tgt, dur); },
+    // 推進 dt 秒（真實時間軸；模擬時間 = dt × 速度），把本格內完成的動作串接完，再重繪一次
+    async advance(dt = 1 / 30) {
+      capClock += dt * 1000;
+      frame(capClock);
+      for (let i = 0; i < 64 && acc >= FIXED_DT && !paused && !replay; i++) {
+        await new Promise((r) => setTimeout(r, 0));
+        frame(capClock);
+      }
+      return { simTime, mode };
+    },
+  };
+  frame(capClock);
+}
 window.__gdo.ready = true;
 {
   let autoplay = new URLSearchParams(location.search).get('autoplay') === '1';

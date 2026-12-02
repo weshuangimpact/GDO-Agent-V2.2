@@ -134,7 +134,7 @@ export function staticCheck(bt) {
       for (const [oid, ob] of Object.entries(scene)) if (oid !== id && overlap(bb, ob)) objHits.push(`${pname}↔${oid}${ob.moved ? `（任務 #${ob.moved} 放置後）` : ''}`);
     }
     if (wallHits.length) add('err', k, '碰撞', `任務 #${k} ${id}：抓取姿態下 ${[...new Set(wallHits)].join('、')} 會重疊 → 建議調整 rot_euler 或抓取點`);
-    else add('ok', k, '碰撞', `任務 #${k} ${id}：抓取姿態下夾爪不碰牆`);
+    else add('ok', k, '碰撞', `任務 #${k} ${id}：夾爪下降不碰料箱牆與箱底（bin_wall_*／bin_floor）`);
     if (objHits.length) add('err', k, '干涉', `任務 #${k} ${id}：夾爪下降時 ${[...new Set(objHits)].join('、')} 會干涉 → 先移走該物件或調整抓取姿態`);
     else add('ok', k, '干涉', `任務 #${k} ${id}：夾爪下降路徑不碰其他物件（依目前推演場景）`);
 
