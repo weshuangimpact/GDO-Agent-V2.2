@@ -1,0 +1,12 @@
+﻿{
+    "CPU":  "13th Gen Intel(R) Core(TM) i5-1335U / 10C12T",
+    "RAM_GB":  15.7,
+    "OS":  "Microsoft Windows 11 Home 10.0.26200 build 26200",
+    "GPU":  "Intel(R) Iris(R) Xe Graphics (driver 32.0.101.5763)",
+    "nvidia_smi":  "not found",
+    "wsl":  "\u0010�-�\u001a� ��D}: Ubuntu  \u0010�-�Hr,g: 2  ",
+    "wsl_list":  "  NAME              STATE           VERSION  * Ubuntu            Stopped         2    docker-desktop    Stopped         2  ",
+    "docker":  "Docker version 29.9.3, build 5457199",
+    "python":  "Python 3.12.10",
+    "disk_C_free_GB":  286.2
+}

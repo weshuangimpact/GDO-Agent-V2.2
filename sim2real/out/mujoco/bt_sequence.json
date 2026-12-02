@@ -1,0 +1,41 @@
+{
+ "engine": "MuJoCo 4.1.0",
+ "timestep_s": 0.002,
+ "grasp_model": "兩指位置控制＋力上限 120 N，摩擦夾持（不黏附）",
+ "tasks": [
+  {
+   "index": 0,
+   "target": "shaft_top",
+   "lift_m": 0.6455,
+   "grasp": "OK",
+   "placement_error_m": 0.001,
+   "placed": true,
+   "carry_offset_m": 0.0111,
+   "cycle_time_s": 12.23,
+   "collisions": []
+  },
+  {
+   "index": 1,
+   "target": "gear_top_left",
+   "lift_m": 0.0,
+   "grasp": "MISS",
+   "placed": false,
+   "reason": "物件未跟隨上升（Δz=0.000 m）",
+   "cycle_time_s": 6.88,
+   "collisions": [
+    {
+     "t": 16.228,
+     "task_target": "gear_top_left",
+     "with": "bin_floor"
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "total": 2,
+  "success": 1,
+  "collisions": 1,
+  "total_time_s": 19.11,
+  "verdict": "FAIL"
+ }
+}

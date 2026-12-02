@@ -1,0 +1,158 @@
+{
+ "gdo_sandbox": "5.0",
+ "generated_at": "2026-12-02T12:10:18.802Z",
+ "bt": {
+  "_demo": {
+   "title": "展示 3：抓取點貼牆 → 撞擊料箱（FAIL）",
+   "expect": "FAIL",
+   "note": "shaft_top 以橫向夾持 (rot_euler=[0,1.57,0])，夾爪掌撞到北牆；gear_top_right 也轉 90° 夾持，手指插進北牆。任務雖可完成，但碰撞 > 0 → FAIL。"
+  },
+  "Action": "Sequence",
+  "Nodes": [
+   {
+    "Node": "Sequence",
+    "Nodes": [
+     {
+      "Node": "FindGraspPoint",
+      "Target": "shaft_top",
+      "offset_xyz": [
+       0,
+       0.05,
+       -0.38
+      ],
+      "rot_euler": [
+       0,
+       1.57,
+       0
+      ],
+      "drop_xyz": [
+       -0.9,
+       0.15,
+       -0.3
+      ]
+     }
+    ]
+   },
+   {
+    "Node": "Sequence",
+    "Nodes": [
+     {
+      "Node": "FindGraspPoint",
+      "Target": "gear_top_right",
+      "offset_xyz": [
+       0.4,
+       0.05,
+       -0.28
+      ],
+      "rot_euler": [
+       0,
+       1.57,
+       0
+      ],
+      "drop_xyz": [
+       0.9,
+       0.15,
+       -0.3
+      ]
+     }
+    ]
+   },
+   {
+    "Node": "Sequence",
+    "Nodes": [
+     {
+      "Node": "FindGraspPoint",
+      "Target": "central_t_assembly",
+      "offset_xyz": [
+       0,
+       0.15,
+       0
+      ],
+      "rot_euler": [
+       0,
+       1.57,
+       0
+      ],
+      "drop_xyz": [
+       0.9,
+       0.15,
+       0.25
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "bt_sha256": "24c32bdeea272d55c5693139836cb6c6363a722f13c0e9189e8ab2b7d5516bbe",
+ "tasks": [
+  {
+   "index": 0,
+   "target": "shaft_top",
+   "grasp": "OK",
+   "placed": true,
+   "placement_error_m": 0.0008,
+   "cycle_time_s": 11.958,
+   "collisions": [
+    {
+     "a": "gripper",
+     "b": "bin_wall_n",
+     "phase": "下降",
+     "t": 2.433
+    }
+   ]
+  },
+  {
+   "index": 1,
+   "target": "gear_top_right",
+   "grasp": "OK",
+   "placed": true,
+   "placement_error_m": 0,
+   "cycle_time_s": 12.592,
+   "collisions": [
+    {
+     "a": "gripper",
+     "b": "bin_wall_n",
+     "phase": "下降",
+     "t": 15.517
+    }
+   ]
+  },
+  {
+   "index": 2,
+   "target": "central_t_assembly",
+   "grasp": "OK",
+   "placed": true,
+   "placement_error_m": 0,
+   "cycle_time_s": 11.775,
+   "collisions": []
+  }
+ ],
+ "summary": {
+  "total": 3,
+  "success": 3,
+  "collisions": 2,
+  "total_time_s": 38.09,
+  "verdict": "FAIL"
+ },
+ "goal": null,
+ "goal_clauses": null,
+ "goal_result": null,
+ "static_check": {
+  "errors": 2,
+  "warnings": 0,
+  "findings": [
+   {
+    "level": "err",
+    "task": 1,
+    "rule": "碰撞",
+    "text": "任務 #1 shaft_top：抓取姿態下 夾爪掌↔bin_wall_n、手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
+   },
+   {
+    "level": "err",
+    "task": 2,
+    "rule": "碰撞",
+    "text": "任務 #2 gear_top_right：抓取姿態下 手指↔bin_wall_n 會重疊 → 建議調整 rot_euler 或抓取點"
+   }
+  ]
+ }
+}

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 由 gdo_bt_export.py 從 GDO BT JSON 產生；來源：bt_collision.json；bt_sha256=27537101e7a3dd596198dc6ccb0c66dde159c0704112ac1eecafa169040d4623 -->
+<!-- 每個 FindGraspPoint 展開為 8 個階段（approach／descend／grasp／lift／carry／place／release／retreat），對應 GDO 沙盒與指令 JSON 的 phase -->
+<root BTCPP_format="4" main_tree_to_execute="GDO_Main">
+  <BehaviorTree ID="GDO_Main">
+    <Sequence name="gdo_root">
+      <Sequence name="task_1_shaft_top">
+        <FindGraspPoint target="shaft_top" offset_xyz="0;0.05;-0.38" rot_euler="0;1.57;0" drop_xyz="-0.9;0.15;-0.3" frame_id="gdo_bin"
+                        grasp_pose="{grasp_pose_1}" pre_grasp_pose="{pre_grasp_1}" place_pose="{place_pose_1}" pre_place_pose="{pre_place_1}" open_width="{open_w_1}" grasp_width="{grasp_w_1}"/>
+        <MoveLinear name="approach" pose="{pre_grasp_1}" max_speed="0.6" gripper_width="{open_w_1}"/>
+        <MoveLinear name="descend" pose="{grasp_pose_1}" max_speed="0.25"/>
+        <GripperClose name="grasp" width="{grasp_w_1}" max_force="120"/>
+        <MoveLinear name="lift" pose="{pre_grasp_1}" max_speed="0.25"/>
+        <CheckObjectAttached name="verify_lift" target="shaft_top" min_lift="0.2"/>
+        <MoveLinear name="carry" pose="{pre_place_1}" max_speed="0.6"/>
+        <MoveLinear name="place" pose="{place_pose_1}" max_speed="0.25"/>
+        <GripperOpen name="release" width="{open_w_1}"/>
+        <MoveLinear name="retreat" pose="{pre_place_1}" max_speed="0.6"/>
+      </Sequence>
+      <Sequence name="task_2_gear_top_right">
+        <FindGraspPoint target="gear_top_right" offset_xyz="0.4;0.05;-0.28" rot_euler="0;1.57;0" drop_xyz="0.9;0.15;-0.3" frame_id="gdo_bin"
+                        grasp_pose="{grasp_pose_2}" pre_grasp_pose="{pre_grasp_2}" place_pose="{place_pose_2}" pre_place_pose="{pre_place_2}" open_width="{open_w_2}" grasp_width="{grasp_w_2}"/>
+        <MoveLinear name="approach" pose="{pre_grasp_2}" max_speed="0.6" gripper_width="{open_w_2}"/>
+        <MoveLinear name="descend" pose="{grasp_pose_2}" max_speed="0.25"/>
+        <GripperClose name="grasp" width="{grasp_w_2}" max_force="120"/>
+        <MoveLinear name="lift" pose="{pre_grasp_2}" max_speed="0.25"/>
+        <CheckObjectAttached name="verify_lift" target="gear_top_right" min_lift="0.2"/>
+        <MoveLinear name="carry" pose="{pre_place_2}" max_speed="0.6"/>
+        <MoveLinear name="place" pose="{place_pose_2}" max_speed="0.25"/>
+        <GripperOpen name="release" width="{open_w_2}"/>
+        <MoveLinear name="retreat" pose="{pre_place_2}" max_speed="0.6"/>
+      </Sequence>
+      <Sequence name="task_3_central_t_assembly">
+        <FindGraspPoint target="central_t_assembly" offset_xyz="0;0.15;0" rot_euler="0;1.57;0" drop_xyz="0.9;0.15;0.25" frame_id="gdo_bin"
+                        grasp_pose="{grasp_pose_3}" pre_grasp_pose="{pre_grasp_3}" place_pose="{place_pose_3}" pre_place_pose="{pre_place_3}" open_width="{open_w_3}" grasp_width="{grasp_w_3}"/>
+        <MoveLinear name="approach" pose="{pre_grasp_3}" max_speed="0.6" gripper_width="{open_w_3}"/>
+        <MoveLinear name="descend" pose="{grasp_pose_3}" max_speed="0.25"/>
+        <GripperClose name="grasp" width="{grasp_w_3}" max_force="120"/>
+        <MoveLinear name="lift" pose="{pre_grasp_3}" max_speed="0.25"/>
+        <CheckObjectAttached name="verify_lift" target="central_t_assembly" min_lift="0.2"/>
+        <MoveLinear name="carry" pose="{pre_place_3}" max_speed="0.6"/>
+        <MoveLinear name="place" pose="{place_pose_3}" max_speed="0.25"/>
+        <GripperOpen name="release" width="{open_w_3}"/>
+        <MoveLinear name="retreat" pose="{pre_place_3}" max_speed="0.6"/>
+      </Sequence>
+    </Sequence>
+  </BehaviorTree>
+  <TreeNodesModel>
+    <Action ID="FindGraspPoint">
+      <input_port name="target" type="std::string">場景物件 ID（GDO Target）</input_port>
+      <input_port name="offset_xyz" type="std::string">抓取點 x;y;z（GDO Y-up，m）</input_port>
+      <input_port name="rot_euler" type="std::string">夾爪姿態 Euler XYZ（rad）</input_port>
+      <input_port name="drop_xyz" type="std::string">放置點 x;y;z（GDO Y-up，m）</input_port>
+      <input_port name="frame_id" type="std::string" default="gdo_bin"/>
+      <output_port name="grasp_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <output_port name="pre_grasp_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <output_port name="place_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <output_port name="pre_place_pose" type="geometry_msgs::msg::PoseStamped"/>
+      <output_port name="open_width" type="double"/>
+      <output_port name="grasp_width" type="double"/>
+    </Action>
+    <Action ID="MoveLinear">
+      <input_port name="pose" type="geometry_msgs::msg::PoseStamped"/>
+      <input_port name="max_speed" type="double">TCP 線速上限 m/s</input_port>
+      <input_port name="gripper_width" type="double">移動時同步設定的夾爪開口（選填）</input_port>
+    </Action>
+    <Action ID="GripperClose">
+      <input_port name="width" type="double"/>
+      <input_port name="max_force" type="double">N</input_port>
+    </Action>
+    <Action ID="GripperOpen"><input_port name="width" type="double"/></Action>
+    <Condition ID="CheckObjectAttached">
+      <input_port name="target" type="std::string"/>
+      <input_port name="min_lift" type="double">抬升後物件需跟隨的最小高度 m</input_port>
+    </Condition>
+  </TreeNodesModel>
+</root>
