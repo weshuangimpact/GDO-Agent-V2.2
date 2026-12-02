@@ -48,7 +48,8 @@ three.js / cannon-es 都已內建在程式裡，**不需要網路也能使用**�
    - Step 4 的「開啟動態沙盒預覽」不受 Step 5 影響，REJECT 的 BT 仍可在沙盒觀察失敗經過。
    - Step 4「呼叫 AI 生成」的預設輸出與沙盒的「預設範例」都是 `demo/bt_pass.json`。原本會撞北牆的那組保留在 `demo/bt_collision.json` 當反例。
 5. **執行回放**：沙盒執行結束後，畫面上方會出現回放列。可以拖曳時間軸、播放，或按「⏮ 失敗／失敗 ⏭」（快捷鍵 `[` `]`）跳到每次碰撞或 MISS 前 0.4 秒；事件紀錄的每一行也可以點擊跳轉。按 ✕ 回到最終狀態。
-6. **展示**：側欄「▶ 展示模式」會自動填入展示專案並確認 Step 1→4、裁決、開啟沙盒並自動播放；「載入展示檔」可選 3 個案例（PASS／MISS／碰撞）。沙盒頂列的「展示案例」下拉也能直接切換。
+6. **展示**：側欄「▶ 展示模式」右側可選劇本 A／B（`demo/demo_project_A.json`、`demo/demo_project_B.json`），會自動填入展示專案並確認 Step 1→4、裁決、開啟沙盒並自動播放；展示期間右上角固定顯示「展示模式・AI 輸出為預製資料」。「載入展示檔」可選 4 個案例（PASS／MISS／碰撞／依序推演）。沙盒頂列的「展示案例」下拉也能直接切換。
+7. **語意目標（里程碑 11.5）**：Step 2 JSON 可加 `goal_clauses`（`{id, clause, intent, maps_to, check}`，check.type＝`target_placed`／`no_collision`／`cycle_time_max`／`order_before`），Step 2 下方顯示拆解、Step 4 下方顯示「語意目標追溯」（點子句高亮 BT 節點）。開啟沙盒時語意目標隨 BT 以 `_goal` 送出；沙盒上方顯示目標文字條，報告新增「目標達成對照」，`goal`／`goal_clauses`／`goal_result` 寫入報告 JSON（進證據鏈），主程式結果卡片顯示「語意目標 n/m 達成」。共用判定邏輯在 `app/goal_check.js`。沒有 `goal_clauses` 的舊專案顯示「未拆解」。
 
 ### 沙盒快捷鍵（輸入框聚焦時不觸發）
 | 按鍵 | 功能 |
@@ -98,7 +99,7 @@ desktop/
   app/index.html     管線主程式
   app/preview.html   3D 沙盒（preview.js / preview.css）
   app/bt_check.js    BT 靜態預檢規則（主程式與沙盒共用）
-  app/demo/          展示專案與 3 個展示 BT（隨程式打包）
+  app/demo/          展示專案（劇本 A／B）與 4 個展示 BT（隨程式打包）
   THIRD_PARTY_NOTICES.md  第三方授權與參考來源
 ```
 

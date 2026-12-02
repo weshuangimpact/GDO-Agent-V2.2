@@ -6,6 +6,7 @@ import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as CANNON from 'cannon-es';
 import { staticCheck } from './bt_check.js';
+import { evalGoal } from './goal_check.js';
 
 // ======================================================================
 // 常數
@@ -155,6 +156,7 @@ let paused = false;
 let stepMode = false;
 let runToken = 0;
 let btData = null;
+let goalSpec = null;   // 里程碑 11.5：主程式帶入的語意目標 { goal, clauses }（BT 的 _goal 欄位）
 let tasks = [];               // 解析後的任務
 let curTask = -1;
 let curPhase = -1;
@@ -817,6 +819,8 @@ async function finishRun() {
   const collisions = tasks.reduce((s, t) => s + t.collisions.length, 0);
   const success = tasks.filter((t) => t.status === 'ok').length;
   const verdict = tasks.length > 0 && success === tasks.length && collisions === 0 ? 'PASS' : 'FAIL';
+  const clauses = goalSpec && Array.isArray(goalSpec.clauses) && goalSpec.clauses.length ? goalSpec.clauses : null;
+  const goalResult = evalGoal(clauses, tasks, true, totalTime);
   report = {
     gdo_sandbox: '5.0',
     generated_at: new Date().toISOString(),
@@ -831,7 +835,10 @@ async function finishRun() {
       cycle_time_s: t.cycle == null ? null : +t.cycle.toFixed(3),
       collisions: t.collisions.map((c) => ({ ...c })),
     })),
-    summary: { total: tasks.length, success, collisions, total_time_s: +totalTime.toFixed(2), verdict },
+    summary: { total: tasks.length, success, collisions, total_time_s: +totalTime.toFixed(2), verdict, ...(goalResult ? { goal: { met: goalResult.met, total: goalResult.total } } : {}) },
+    goal: goalSpec ? goalSpec.goal || null : null,
+    goal_clauses: clauses,
+    goal_result: goalResult,
     static_check: check ? { errors: check.errors, warnings: check.warnings, findings: check.items.filter((x) => x.level !== 'ok').map((x) => ({ level: x.level, task: x.task, rule: x.rule, text: x.text })) } : null,
   };
   setMode('done');
@@ -1015,13 +1022,39 @@ function renderReport() {
   }).join('');
   const sc = report.static_check;
   const scLine = sc ? `<div class="vcheck ${sc.errors ? 'bad' : sc.warnings ? 'warn' : 'ok'}">靜態預檢：${sc.errors ? `錯誤 ${sc.errors} · ` : ''}${sc.warnings ? `警告 ${sc.warnings}` : '無警告'}${sc.findings.length ? `<ul>${sc.findings.map((f) => `<li>${escapeHtml(f.text)}</li>`).join('')}</ul>` : ''}</div>` : '';
-  box.innerHTML = `${s.verdict}<small>成功 ${s.success}/${s.total} · 碰撞 ${s.collisions} · 模擬時間 ${s.total_time_s} s</small><div class="vtasks">${lines}</div>${scLine}`;
+  const gr = report.goal_result;
+  const ICON = { pass: '✔', fail: '✘', pending: '⏳' };
+  const goalBlock = gr
+    ? `<div class="vgoal ${gr.met === gr.total ? 'ok' : 'bad'}"><div class="vgh">目標達成對照 ${gr.met}/${gr.total} ${gr.met === gr.total ? '✔' : '✘'}</div>${report.goal ? `<div class="vgt">「${escapeHtml(report.goal)}」</div>` : ''}${gr.items.map((x) => `<div class="vg ${x.status}"><i>${ICON[x.status]}</i><span><b>${escapeHtml(x.id)} ${escapeHtml(x.clause)}</b><small>${escapeHtml(x.evidence)}</small></span></div>`).join('')}</div>`
+    : report.goal ? `<div class="vgoal none"><div class="vgh">目標達成對照：未拆解</div><div class="vgt">「${escapeHtml(report.goal)}」</div></div>` : '';
+  box.innerHTML = `${s.verdict}<small>成功 ${s.success}/${s.total} · 碰撞 ${s.collisions} · 模擬時間 ${s.total_time_s} s</small>${goalBlock}<div class="vtasks">${lines}</div>${scLine}`;
   badge.className = 'badge ' + (pass ? 'pass' : 'fail');
   badge.textContent = s.verdict;
   $('reportPre').textContent = JSON.stringify(report, null, 2);
   $('btnSaveRun').disabled = !isDesktop;
   $('btnSaveRun').title = isDesktop ? '' : '瀏覽器版無法寫入本機證據鏈，請使用地端安裝版';
   $('btnExport').disabled = false;
+}
+
+// 語意目標文字條：畫面上方固定顯示語意目標，每完成一個任務，對應的子句打勾
+const goalBar = document.createElement('div');
+goalBar.id = 'goalBar';
+goalBar.className = 'overlay';
+goalBar.hidden = true;
+let goalSig = '';
+function updateGoalBar() {
+  const clauses = goalSpec && Array.isArray(goalSpec.clauses) && goalSpec.clauses.length ? goalSpec.clauses : null;
+  if (!goalBar.parentNode) $('toast').parentNode.appendChild(goalBar);
+  if (!goalSpec || (!clauses && !goalSpec.goal)) { if (!goalBar.hidden) { goalBar.hidden = true; goalSig = ''; } return; }
+  const done = mode === 'done';
+  const res = clauses ? evalGoal(clauses, tasks, done, report ? report.summary.total_time_s : simTime - runStart) : null;
+  const sig = JSON.stringify([goalSpec.goal, res && res.items.map((x) => x.status)]);
+  if (sig === goalSig && !goalBar.hidden) return;
+  goalSig = sig;
+  goalBar.hidden = false;
+  const ICON = { pass: '✔', fail: '✘', pending: '…' };
+  goalBar.innerHTML = `<div class="gb-goal"><span>🎯 語意目標</span>「${escapeHtml(goalSpec.goal || '')}」${res ? `<b class="${res.met === res.total ? 'ok' : ''}">${res.met}/${res.total}</b>` : ''}</div>`
+    + (res ? `<div class="gb-cl">${res.items.map((x) => `<span class="${x.status}" title="${escapeHtml(x.evidence)}"><i>${ICON[x.status]}</i>${escapeHtml(x.id)} ${escapeHtml(x.clause)}</span>`).join('')}</div>` : '<div class="gb-cl"><span class="pending">未拆解</span></div>');
 }
 
 function renderObjChips() {
@@ -1076,6 +1109,7 @@ const _v = new THREE.Vector3();
 
 function frame(now) {
   now = now ?? clockNow();
+  updateGoalBar();
   if (CAPTURE && toastHideAt && now > toastHideAt) { toastHideAt = 0; $('toast').classList.remove('show'); }
   const dtReal = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
@@ -1234,6 +1268,7 @@ $('objChips').addEventListener('click', (e) => {
 
 function applyBT(bt, source) {
   btData = bt;
+  goalSpec = bt && bt._goal && typeof bt._goal === 'object' ? bt._goal : null;
   $('btInput').value = JSON.stringify(bt, null, 2);
   resetScene();
   const unknown = tasks.filter((t) => t.skip).length;
@@ -1481,6 +1516,8 @@ window.__gdo = {
   bodies: () => Object.fromEntries(Object.entries(objects).map(([k, o]) => [k, { p: o.body.position.toArray().map((v) => +v.toFixed(3)), q: o.body.quaternion.toArray().map((v) => +v.toFixed(3)), lo: o.body.aabb.lowerBound.toArray().map((v) => +v.toFixed(3)), hi: o.body.aabb.upperBound.toArray().map((v) => +v.toFixed(3)) }])),
   fps: () => fpsShown,
   get check() { return check; },
+  get goal() { return goalSpec; },
+  goalStatus: () => { const c = goalSpec && goalSpec.clauses; return c && c.length ? evalGoal(c, tasks, mode === 'done', report ? report.summary.total_time_s : simTime - runStart) : null; },
   replay: {
     get state() { return replay ? { t: replay.t, playing: replay.playing, end: rpEnd(), marks: rec.marks.map((m) => ({ ...m })) } : null; },
     get marks() { return rec.marks.map((m) => ({ ...m })); },
@@ -1495,6 +1532,7 @@ renderObjChips();
 onResize();
 { const sp = Number(new URLSearchParams(location.search).get('speed')); if ([0.5, 1, 2, 4].includes(sp)) setSpeed(sp); }
 btData = await loadInitialBT();
+goalSpec = btData && btData._goal && typeof btData._goal === 'object' ? btData._goal : null;
 $('btInput').value = JSON.stringify(btData, null, 2);
 resetScene();
 if (!CAPTURE) requestAnimationFrame(raf);

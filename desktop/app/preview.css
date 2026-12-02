@@ -162,5 +162,30 @@ button.primary:hover { background: linear-gradient(180deg, #5594ff, #2a6be6); }
 .events li[data-t] { cursor: pointer; }
 .events li[data-t]:hover { outline: 1px solid var(--line2); }
 .viewport:has(.overlay.tc:not([style*="none"])) .toast { top: 64px; }
+/* 里程碑 11.5：語意目標文字條（上方置中；回放列出現時往下移） */
+#goalBar { top: 14px; left: 50%; transform: translateX(-50%); width: min(860px, calc(100% - 430px)); background: rgba(14,20,32,.93); border: 1px solid #2b4f8f; border-radius: 10px; padding: 7px 12px; font-size: 12.5px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+#goalBar[hidden] { display: none; }
+.viewport:has(.overlay.tc:not([style*="none"])) #goalBar { top: 64px; }
+#goalBar .gb-goal { color: #dfe8f7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#goalBar .gb-goal span { color: var(--cyan); font-weight: 600; margin-right: 6px; }
+#goalBar .gb-goal b { float: right; font-family: var(--mono); color: var(--yellow); }
+#goalBar .gb-goal b.ok { color: var(--green); }
+#goalBar .gb-cl { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 5px; }
+#goalBar .gb-cl span { padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line2); color: var(--muted); background: #10151d; font-size: 12px; }
+#goalBar .gb-cl span i { font-style: normal; margin-right: 4px; }
+#goalBar .gb-cl span.pass { color: var(--green); border-color: #24563a; background: #0f2219; }
+#goalBar .gb-cl span.fail { color: var(--red); border-color: #5a2630; background: #221015; }
+.viewport:has(#goalBar:not([hidden])) .toast { top: 86px; }
+.viewport:has(#goalBar:not([hidden])):has(.overlay.tc:not([style*="none"])) .toast { top: 136px; }
+.verdict .vgoal { margin-top: 12px; padding: 8px 10px; border-radius: 8px; background: rgba(0,0,0,.25); border: 1px solid var(--line2); text-align: left; font-size: 12px; font-weight: 400; }
+.verdict .vgoal.ok { border-color: #24563a; } .verdict .vgoal.bad { border-color: #5a2630; }
+.verdict .vgoal .vgh { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.verdict .vgoal.ok .vgh { color: var(--green); } .verdict .vgoal.bad .vgh { color: var(--red); }
+.verdict .vgoal .vgt { color: #cfe0ff; margin-bottom: 6px; }
+.verdict .vgoal .vg { display: flex; gap: 8px; padding: 3px 0; }
+.verdict .vgoal .vg i { font-style: normal; width: 14px; }
+.verdict .vgoal .vg.pass i { color: var(--green); } .verdict .vgoal .vg.fail i { color: var(--red); }
+.verdict .vgoal .vg b { display: block; color: var(--text); font-weight: 600; }
+.verdict .vgoal .vg small { display: block; margin: 0; font-size: 11.5px; color: var(--muted); }
 
 .task .meta .pre.err { color: var(--red); }

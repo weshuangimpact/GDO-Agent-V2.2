@@ -283,9 +283,18 @@ async function runHeadlessTest() {
     if (!(await waitFor(previewWin, "window.__gdo.mode === 'done'", 8 * 60 * 1000))) return fail('bt_sequence 沒有在時限內結束');
     const seqRun = await previewWin.webContents.executeJavaScript('({ summary: window.__gdo.report.summary, tasks: window.__gdo.report.tasks.map(t => [t.target, t.grasp, t.placed, t.collisions.length]) })');
     log('bt_sequence 選單', JSON.stringify(menus), 'Step 5', seqGov, '沙盒', JSON.stringify(seqRun.summary));
+    // 里程碑 11.5：語意目標 → 目標達成對照（劇本 A＝展示模式預設的那次、劇本 B 另跑一次）
+    const goalA = { summary_goal: summary.goal || null };
+    await mainWin.webContents.executeJavaScript("runDemoMode('B')");
+    if (!(await waitFor(previewWin, "window.__gdo.tasks().length === 2 && window.__gdo.mode === 'run' && window.__gdo.goal && window.__gdo.goal.clauses && window.__gdo.goal.clauses[0].check.type === 'order_before'", 30000))) return fail('劇本 B 沒有在沙盒自動播放');
+    if (!(await waitFor(previewWin, "window.__gdo.mode === 'done'", 8 * 60 * 1000))) return fail('劇本 B 沒有在時限內結束');
+    const goalB = await previewWin.webContents.executeJavaScript('({ summary: window.__gdo.report.summary, items: window.__gdo.report.goal_result && window.__gdo.report.goal_result.items.map(x => x.id + ":" + x.status) })');
+    const demoTag = await mainWin.webContents.executeJavaScript("!document.getElementById('demoTag').hidden");
+    log('語意目標', 'A', JSON.stringify(goalA.summary_goal), 'B', JSON.stringify(goalB), 'demoTag', demoTag);
+    const okGoal = !!(goalA.summary_goal && goalA.summary_goal.met === 3 && goalA.summary_goal.total === 3 && goalB.summary.goal && goalB.summary.goal.met === 3 && goalB.summary.verdict === 'PASS' && demoTag);
     const okSeq = menus.main.includes('bt_sequence') && menus.sandbox.includes('bt_sequence') && seqGov === 'ALLOW' && seqRun.summary.verdict === 'PASS' && seqRun.summary.total === 2;
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okSeq && okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, console_errors: errors };
+    const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);
