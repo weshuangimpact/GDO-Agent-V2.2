@@ -42,13 +42,13 @@ const isDesktop = !!(window.gdo && window.gdo.isDesktop);
 const $ = (id) => document.getElementById(id);
 
 // ======================================================================
-// 預設 BT（與舊版 defaultBTData 相同）
+// 預設 BT：與 demo/bt_pass.json 相同（舊版會撞北牆的那組保留在 demo/bt_collision.json 當反例）
 // ======================================================================
 function defaultBTData() {
   return {
     Action: 'Sequence',
     Nodes: [
-      { Node: 'Sequence', Nodes: [{ Node: 'FindGraspPoint', Target: 'shaft_top', offset_xyz: [0, 0.05, -0.38], rot_euler: [0, 1.57, 0], drop_xyz: [-0.9, 0.15, -0.3] }] },
+      { Node: 'Sequence', Nodes: [{ Node: 'FindGraspPoint', Target: 'shaft_top', offset_xyz: [0, 0.05, -0.38], rot_euler: [0, 0, 0], drop_xyz: [-0.9, 0.15, -0.3] }] },
       { Node: 'Sequence', Nodes: [{ Node: 'FindGraspPoint', Target: 'gear_top_left', offset_xyz: [-0.4, 0.05, -0.28], rot_euler: [0, 0, 0], drop_xyz: [-0.9, 0.15, 0.1] }] },
       { Node: 'Sequence', Nodes: [{ Node: 'FindGraspPoint', Target: 'central_t_assembly', offset_xyz: [0, 0.15, 0], rot_euler: [0, 1.57, 0], drop_xyz: [0.9, 0.15, 0] }] },
     ],
@@ -946,7 +946,8 @@ function renderTasks() {
     const err = t.error == null ? '–' : `${(t.error * 100).toFixed(1)} cm`;
     const cyc = t.cycle == null ? (t.status === 'running' ? '…' : '–') : `${t.cycle.toFixed(2)} s`;
     const pre = check ? check.items.filter((x) => x.task === i + 1 && x.level !== 'ok') : [];
-    const preChip = pre.length ? `<span class="pre" title="${escapeHtml(pre.map((x) => x.text).join('\n'))}">預檢 ⚠ ${pre.map((x) => x.rule).join('/')}</span>` : '';
+    const preErr = pre.some((x) => x.level === 'err');
+    const preChip = pre.length ? `<span class="pre ${preErr ? 'err' : ''}" title="${escapeHtml(pre.map((x) => x.text).join('\n'))}">預檢 ${preErr ? '✖' : '⚠'} ${pre.map((x) => x.rule).join('/')}</span>` : '';
     return `<li class="${cardCls}" data-i="${i}">
       <div class="row1"><span class="idx">#${i + 1}</span><span class="tgt">${escapeHtml(t.target || '(空白)')}</span><span class="st ${st.cls}">${st.text}</span></div>
       <div class="meta"><span>週期 ${cyc}</span><span>放置誤差 ${err}</span><span>碰撞 ${t.collisions.length}</span><span>放置 (${t.drop.map((v) => v.toFixed(2)).join(', ')})</span>${preChip}</div>
@@ -1334,8 +1335,8 @@ checkBox.className = 'check-box';
 $('btMsg').after(checkBox);
 function renderCheck() {
   if (!check) { checkBox.innerHTML = ''; return; }
-  const head = check.errors ? `<b class="bad">✖ 靜態預檢：錯誤 ${check.errors}、警告 ${check.warnings}</b>`
-    : check.warnings ? `<b class="warn">⚠ 靜態預檢：警告 ${check.warnings}（模擬前預估，仍以物理驗證為準）</b>`
+  const head = check.errors ? `<b class="bad">✖ 靜態預檢：錯誤 ${check.errors}、警告 ${check.warnings}（主程式 Step 5 會 REJECT；沙盒仍可執行觀察）</b>`
+    : check.warnings ? `<b class="warn">⚠ 靜態預檢：警告 ${check.warnings}（不影響裁決，仍以物理驗證為準）</b>`
     : `<b class="ok">✔ 靜態預檢通過（${check.tasks} 個任務）</b>`;
   const ICON = { ok: '✔', warn: '⚠', err: '✖' };
   checkBox.innerHTML = head + `<ul>${check.items.map((x) => `<li class="${x.level}"><i>${ICON[x.level]}</i><span class="rule">${escapeHtml(x.rule)}</span>${escapeHtml(x.text)}</li>`).join('')}</ul>`;

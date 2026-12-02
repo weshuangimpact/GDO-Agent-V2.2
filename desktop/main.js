@@ -257,8 +257,15 @@ async function runHeadlessTest() {
     await mainWin.webContents.executeJavaScript("document.getElementById('sandboxResult').scrollIntoView()");
     await sleep(400);
     await shot(mainWin, '06_主程式收到沙盒結果');
+    // 里程碑 8：Step 5 治理裁決接上靜態預檢 → bt_pass ALLOW、bt_grasp_miss / bt_collision REJECT
+    const gov = {};
+    for (const name of ['bt_pass', 'bt_grasp_miss', 'bt_collision']) {
+      gov[name] = await mainWin.webContents.executeJavaScript(`(async () => { const bt = await fetchDemo('${name}'); delete bt._demo; document.getElementById('outCandidate').value = JSON.stringify(bt, null, 2); proceedToStep(5); return { gov: govResult, errors: lastGovCheck ? lastGovCheck.errors : null, simBtn: document.getElementById('btnCont5').style.display !== 'none' }; })()`);
+    }
+    log('Step 5 裁決', JSON.stringify(gov));
+    const okGov = gov.bt_pass.gov === 'ALLOW' && gov.bt_pass.simBtn && gov.bt_grasp_miss.gov === 'REJECT' && !gov.bt_grasp_miss.simBtn && gov.bt_collision.gov === 'REJECT' && !gov.bt_collision.simBtn;
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
-    const result = { ok: okChain && okExtra && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, console_errors: errors };
+    const result = { ok: okChain && okExtra && okGov && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, console_errors: errors };
     fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
     log(result.ok ? 'PASS' : 'FAIL');
     app.exit(result.ok ? 0 : 1);

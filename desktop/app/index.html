@@ -117,6 +117,11 @@
         #outGov { background: #0c1016; color: var(--muted); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line2); font-family: var(--mono); font-size: 12.5px; min-height: 52px; }
         #outGov.allow { color: var(--green); border-color: #2a6b47; background: #0f2219; }
         #outGov.reject { color: var(--red); border-color: #5a2630; background: #221015; }
+        #outGov .gov-title { font-weight: 700; }
+        #outGov .gov-sec { margin-top: 8px; font-family: var(--sans); font-size: 12.5px; font-weight: 600; }
+        #outGov .gov-sec ul { margin: 4px 0 0; padding-left: 20px; font-weight: 400; }
+        #outGov .gov-sec li { margin: 2px 0; }
+        #outGov .gov-sec.err { color: #ff8f9a; } #outGov .gov-sec.warn { color: var(--yellow); }
 
         /* 區塊 3 */
         .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 10px; align-items: stretch; }
@@ -366,6 +371,7 @@
 <script type="module">
     // 第 10 節採用：BT 結構樹 + 靜態預檢（規則與 3D 沙盒共用 bt_check.js）
     import { staticCheck, btTree } from './bt_check.js';
+    window.GDOStaticCheck = staticCheck;   // Step 5 治理裁決使用
     const esc = (x) => String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     window.renderBtInsight = function (bt) {
         const tv = document.getElementById('btTreeView'), cv = document.getElementById('btCheckView');
@@ -507,7 +513,8 @@
         side.className = doneN === 5 ? 'ok' : '';
         document.querySelectorAll('#miniSteps i').forEach((i, k) => { i.className = stepState[k + 1] === 'done' ? 'done' : stepState[k + 1] === 'active' ? 'active' : ''; });
         const g = document.getElementById('sideGov');
-        g.textContent = govResult === 'ALLOW' ? 'ALLOW · 裁決通過' : govResult === 'REJECT' ? 'REJECT · 已駁回' : '尚未裁決';
+        const nE = lastGovCheck ? lastGovCheck.errors : 0, nW = lastGovCheck ? lastGovCheck.warnings : 0;
+        g.textContent = govResult === 'ALLOW' ? 'ALLOW · 裁決通過' + (nW ? `（預檢警告 ${nW}）` : '') : govResult === 'REJECT' ? 'REJECT · 已駁回' + (nE ? `（預檢錯誤 ${nE}）` : '') : '尚未裁決';
         g.className = govResult === 'ALLOW' ? 'ok' : govResult === 'REJECT' ? 'bad' : '';
     }
 
@@ -662,8 +669,8 @@
                 document.getElementById('outPlan').value = '{\n  "exploration_strategy": "分階段移除周圍干涉物後，再抓取中央目標。",\n  "simulation_cases": [\n    {"case_id": "SIM_01", "approach_speed": 0.1, "grip_force": 40}\n  ]\n}';
             } else if (step === 4) {
                 getEditorJson('outPlan');
-                // 預設輸出相容於 4.2.3 沙盒的三組物件夾取排程
-                document.getElementById('outCandidate').value = '{\n  "Action": "Sequence",\n  "Nodes": [\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "shaft_top",\n          "offset_xyz": [0, 0.05, -0.38],\n          "rot_euler": [0, 1.57, 0],\n          "drop_xyz": [-0.9, 0.15, -0.3]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "gear_top_left",\n          "offset_xyz": [-0.4, 0.05, -0.28],\n          "rot_euler": [0, 0, 0],\n          "drop_xyz": [-0.9, 0.15, 0.1]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "central_t_assembly",\n          "offset_xyz": [0, 0.15, 0],\n          "rot_euler": [0, 1.57, 0],\n          "drop_xyz": [0.9, 0.15, 0]\n        }\n      ]\n    }\n  ]\n}';
+                // 預設輸出 = demo/bt_pass.json（去掉 _demo）；舊版會撞北牆的那組保留在 demo/bt_collision.json 當反例
+                document.getElementById('outCandidate').value = '{\n  "Action": "Sequence",\n  "Nodes": [\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "shaft_top",\n          "offset_xyz": [0, 0.05, -0.38],\n          "rot_euler": [0, 0, 0],\n          "drop_xyz": [-0.9, 0.15, -0.3]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "gear_top_left",\n          "offset_xyz": [-0.4, 0.05, -0.28],\n          "rot_euler": [0, 0, 0],\n          "drop_xyz": [-0.9, 0.15, 0.1]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "central_t_assembly",\n          "offset_xyz": [0, 0.15, 0],\n          "rot_euler": [0, 1.57, 0],\n          "drop_xyz": [0.9, 0.15, 0]\n        }\n      ]\n    }\n  ]\n}';
             }
             validateAll();
         } catch(e) {
@@ -683,9 +690,14 @@
             if(targetStep === 5) {
                 const bt = getEditorJson('outCandidate');
                 if (!bt.Nodes) throw new Error("REJECT: 缺乏 Nodes 陣列");
+                // 接上 bt_check.js 靜態預檢：有任何「錯誤」→ REJECT（逐條列出）；只有「警告」→ ALLOW 並以黃字列出
+                if (typeof window.GDOStaticCheck !== 'function') throw new Error('靜態預檢模組尚未載入，請稍後重試');
+                const chk = window.GDOStaticCheck(bt);
+                lastGovCheck = chk;
+                const errs = chk.items.filter((x) => x.level === 'err'), warns = chk.items.filter((x) => x.level === 'warn');
+                if (errs.length) { const e = new Error(`靜態預檢有 ${errs.length} 項錯誤`); e.check = chk; throw e; }
 
-                document.getElementById('outGov').innerText = "ALLOW: 動態約束與物理邊界校驗通過";
-                document.getElementById('outGov').className = 'allow';
+                renderGov('allow', 'ALLOW: 動態約束與物理邊界校驗通過，靜態預檢無錯誤' + (warns.length ? `（警告 ${warns.length}）` : ''), [], warns);
                 document.getElementById('btnCont5').style.display = 'inline-block';
                 document.getElementById('isaacBtn').disabled = false;
                 for (let n = 1; n <= 4; n++) stepState[n] = 'done';
@@ -702,8 +714,9 @@
             if (next && next.scrollIntoView) next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         } catch (e) {
             if(targetStep === 5) {
-                document.getElementById('outGov').innerText = "REJECT: " + e.message;
-                document.getElementById('outGov').className = 'reject';
+                const chk = e.check || null;
+                lastGovCheck = chk;
+                renderGov('reject', 'REJECT: ' + e.message.replace(/^REJECT:\s*/, ''), chk ? chk.items.filter((x) => x.level === 'err') : [], chk ? chk.items.filter((x) => x.level === 'warn') : []);
                 document.getElementById('btnCont5').style.display = 'none';
                 document.getElementById('isaacBtn').disabled = true;
                 govResult = 'REJECT';
@@ -715,6 +728,18 @@
             }
         }
     }
+
+    // 裁決框：標題 + 錯誤（紅，逐條）+ 警告（黃，逐條）
+    let lastGovCheck = null;
+    function renderGov(kind, title, errs, warns) {
+        const box = document.getElementById('outGov');
+        box.className = kind;
+        const li = (x) => `<li>${escHtml(x.text)}</li>`;
+        box.innerHTML = `<div class="gov-title">${escHtml(title)}</div>`
+            + (errs.length ? `<div class="gov-sec err">✖ 預檢錯誤 ${errs.length} 項（須修正後重新裁決）<ul>${errs.map(li).join('')}</ul></div>` : '')
+            + (warns.length ? `<div class="gov-sec warn">⚠ 預檢警告 ${warns.length} 項（不影響裁決）<ul>${warns.map(li).join('')}</ul></div>` : '');
+    }
+    function escHtml(x) { return String(x).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
     function triggerSimulation() { sendToIsaac(); }
     function sendToIsaac() {
@@ -741,6 +766,7 @@
         Object.keys(stepExpanded).forEach(k => delete stepExpanded[k]);
         govResult = null;
         ['outVlm','outUnderstanding','outPlan','outCandidate'].forEach(id => document.getElementById(id).value = '');
+        lastGovCheck = null;
         const gov = document.getElementById('outGov'); gov.innerText = '等待輸入...'; gov.className = '';
         document.getElementById('btnCont5').style.display = 'none';
         document.getElementById('isaacBtn').disabled = true;
@@ -798,7 +824,9 @@
             validateField('outCandidate');
             toast(`📂 已載入展示檔：${d.title || name}（預期 ${d.expect || '?'}）`, 'ok');
             proceedToStep(5);
-            if (govResult === 'ALLOW') openPreviewPage({ autoplay: true });
+            // Step 4 的沙盒預覽不受 Step 5 影響：REJECT 的 BT 也開沙盒，觀察它為什麼會失敗
+            if (govResult !== 'ALLOW') toast('治理裁決 REJECT；仍開啟沙盒供觀察（不會傳送至物理模擬）。', 'warn');
+            openPreviewPage({ autoplay: true });
         } catch (e) {
             toast('展示檔載入失敗：' + e.message, 'err');
         } finally {

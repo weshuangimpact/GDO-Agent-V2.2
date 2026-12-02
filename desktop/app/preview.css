@@ -162,3 +162,5 @@ button.primary:hover { background: linear-gradient(180deg, #5594ff, #2a6be6); }
 .events li[data-t] { cursor: pointer; }
 .events li[data-t]:hover { outline: 1px solid var(--line2); }
 .viewport:has(.overlay.tc:not([style*="none"])) .toast { top: 64px; }
+
+.task .meta .pre.err { color: var(--red); }

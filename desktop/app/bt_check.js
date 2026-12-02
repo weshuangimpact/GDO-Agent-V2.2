@@ -77,8 +77,8 @@ const cm = (v) => (v * 100).toFixed(1) + ' cm';
 
 /**
  * 回傳 { items: [{ level: 'ok'|'warn'|'err', task: number|null, rule, text }], errors, warnings, tasks }
- * err  = 一定無法執行（例：未知 Target、找不到抓取節點）
- * warn = 模擬很可能失敗（例：抓取點不在物件上、夾爪掌會撞牆）
+ * err  = 治理裁決 REJECT：Target 不存在、格式錯誤、抓取點不在物件內、夾爪在抓取姿態下碰到料箱牆、放置點超出範圍
+ * warn = 仍 ALLOW，但列出提醒：重複 Target、缺少 drop_xyz（用預設值）、放置點在料箱內或互相太近
  */
 export function staticCheck(bt) {
   const items = [];
@@ -103,14 +103,15 @@ export function staticCheck(bt) {
     if (seen.has(id)) add('warn', k, 'Target', `任務 #${k}：「${id}」與任務 #${seen.get(id)} 重複，第二次抓取時物件已被移走`);
     else seen.set(id, k);
     if (!tcp) { add('err', k, '參數', `任務 #${k}：offset_xyz 需為 3 個數值`); return; }
-    if (n.rot_euler !== undefined && !num3(n.rot_euler)) add('warn', k, '參數', `任務 #${k}：rot_euler 格式錯誤，將以 [0,0,0] 代替`);
-    if (!drop) add('warn', k, '參數', `任務 #${k}：drop_xyz 缺少或格式錯誤，將以預設 [0.9, 0.15, 0] 代替`);
+    if (n.rot_euler !== undefined && !num3(n.rot_euler)) add('err', k, '參數', `任務 #${k}：rot_euler 格式錯誤（需為 3 個數值）`);
+    if (n.drop_xyz !== undefined && !drop) add('err', k, '參數', `任務 #${k}：drop_xyz 格式錯誤（需為 3 個數值）`);
+    else if (!drop) add('warn', k, '參數', `任務 #${k}：缺少 drop_xyz，將以預設 [0.9, 0.15, 0] 代替`);
 
     // 抓取點是否落在物件包圍盒內（與沙盒 MISS 判定同一規則；以初始場景估算）
     const out = [0, 1, 2].map((a) => Math.max(box.lo[a] - TCP_MARGIN - tcp[a], 0, tcp[a] - box.hi[a] - TCP_MARGIN));
     if (out.some((d) => d > 0)) {
       const why = out[1] > 0 && tcp[1] > box.hi[1] ? `抓取高度 y=${tcp[1]} 高於物件頂端 ${box.hi[1]} m（差 ${cm(tcp[1] - box.hi[1])}）` : `抓取點偏離物件包圍盒 ${cm(Math.hypot(...out))}`;
-      add('warn', k, '抓取點', `任務 #${k} ${id}：${why} → 可能抓空 (MISS)`);
+      add('err', k, '抓取點', `任務 #${k} ${id}：${why} → 抓取點不在物件內，會抓空 (MISS)`);
     } else add('ok', k, '抓取點', `任務 #${k} ${id}：抓取點在物件範圍內`);
 
     // 夾爪（掌 + 兩指，接近時的張開寬度）在抓取姿態下是否與料箱牆重疊
@@ -123,7 +124,7 @@ export function staticCheck(bt) {
       const bb = boxAABB(tcp, m, part);
       for (const [wname, w] of Object.entries(WALLS)) if (overlap(bb, w)) hits.push(`${pname}↔${wname}`);
     }
-    if (hits.length) add('warn', k, '碰撞', `任務 #${k} ${id}：抓取姿態下 ${[...new Set(hits)].join('、')} 會重疊 → 建議調整 rot_euler 或抓取點`);
+    if (hits.length) add('err', k, '碰撞', `任務 #${k} ${id}：抓取姿態下 ${[...new Set(hits)].join('、')} 會重疊 → 建議調整 rot_euler 或抓取點`);
     else add('ok', k, '碰撞', `任務 #${k} ${id}：抓取姿態下夾爪不碰牆`);
 
     if (drop) {
