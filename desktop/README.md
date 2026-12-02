@@ -1,0 +1,90 @@
+# GDO Agent v5.0 — 地端安裝版
+
+GDO 管線主程式 + 3D 動態沙盒（幾何預覽與物理驗證）的 Windows 桌面版。
+three.js / cannon-es 都已內建在程式裡，**不需要網路也能使用**；只有呼叫 Gemini 時才會連網。
+
+## 安裝
+
+| 檔案 | 用途 |
+|---|---|
+| `GDO-Agent-Setup-5.0.0.exe` | 安裝程式：可選安裝位置、建立桌面捷徑「GDO Agent」。以目前使用者安裝，不需要系統管理員權限。 |
+| `GDO-Agent-Portable-5.0.0.exe` | 免安裝版：直接雙擊執行，適合放在隨身碟。 |
+
+> 安裝檔沒有程式碼簽章，第一次執行時 Windows SmartScreen 可能出現「Windows 已保護您的電腦」，請按「其他資訊 → 仍要執行」。
+
+## 資料存放位置
+
+| 內容 | 位置 |
+|---|---|
+| 沙盒驗證報告 | `文件\GDO-Agent\runs\run-<時間>.json` |
+| 證據鏈 | `文件\GDO-Agent\evidence.jsonl`（每行一筆，`prev_hash` → `entry_hash` 以 SHA-256 串接） |
+| 專案檔 | `文件\GDO-Agent\projects\*.json`（側欄「儲存專案／載入專案」） |
+| 程式設定（模型、API Key） | `%APPDATA%\GDO Agent\settings.json` |
+
+側欄「🗂️ 開啟資料夾」或選單「檔案 → 開啟資料夾」可以直接打開 `文件\GDO-Agent`。
+
+### 證據鏈驗證方式
+每筆 `entry` 的 `entry_hash = SHA-256(JSON.stringify({ ts, file, verdict, report_sha256, prev_hash }))`，
+`report_sha256` 是對應報告檔內容的 SHA-256，第一筆的 `prev_hash` 為 `GENESIS`。
+任何一份報告或任何一行被修改，後面的雜湊都會對不起來。
+
+## API Key 的儲存方式
+- 在主程式輸入 Gemini API Key 後按「儲存至本機」，Key 會以 Electron `safeStorage`（Windows DPAPI，綁定目前的 Windows 使用者）加密後寫入 `settings.json`。
+- Key 不會存進瀏覽器 `localStorage`，也不會傳給頁面：Gemini 是由主程序（main process）呼叫，Key 放在 `x-goog-api-key` 標頭，不會出現在網址上。
+- 欄位留空即沿用已儲存的 Key；儲存空值可刪除。
+- 若系統沒有可用的加密金鑰庫，會改以 Base64 編碼保存，畫面上會提示。
+
+## 使用方式
+1. **管線主程式**：Step 1–5 以 stepper 顯示（待處理／進行中／已確認）。JSON 欄位會即時驗證，格式錯誤時會標出行列位置。
+2. **3D 沙盒**：在 Step 4 按「👁️ 開啟動態沙盒預覽」，會開啟獨立視窗並載入 Candidate BT。執行結束後，結果會回傳到主程式第 3 區塊。
+3. **證據鏈**：在沙盒「驗證報告」分頁按「🔒 存入本機證據鏈」。
+4. **展示**：側欄「▶ 展示模式」會自動填入展示專案並確認 Step 1→4、裁決、開啟沙盒並自動播放；「載入展示檔」可選 3 個案例（PASS／MISS／碰撞）。沙盒頂列的「展示案例」下拉也能直接切換。
+
+### 沙盒快捷鍵（輸入框聚焦時不觸發）
+| 按鍵 | 功能 |
+|---|---|
+| `Space` | 執行／暫停 |
+| `N` | 單步（跑完目前任務後暫停） |
+| `R` | 重置場景 |
+| `1` `2` `3` `4` | 等角／俯視／正視／側視 |
+| `L` | 物件標籤開關 |
+| `T` | TCP 軌跡開關 |
+
+主程式選單：`Ctrl+P` 開啟 3D 沙盒。
+
+## 從原始碼打包
+
+需要 Node.js 18 以上（已在 Node 26 測過）。
+
+```powershell
+cd desktop
+npm i
+npm run vendor          # 把 three / cannon-es 複製到 app/vendor（離線用）
+npm start               # 開發模式執行
+npm run dist:win        # 產生 dist\GDO-Agent-Setup-5.0.0.exe 與 dist\GDO-Agent-Portable-5.0.0.exe
+```
+
+### Windows 打包常見問題
+- **npm 11 擋下 Electron 安裝腳本**：執行 `npm install-scripts approve electron`，再跑一次 `npm i`。
+- **Electron 解壓不完整（Node 26 + extract-zip）**：把 `%LOCALAPPDATA%\electron\Cache\...\electron-v33.4.11-win32-x64.zip` 解壓到 `node_modules\electron\dist`，並建立內容為 `electron.exe` 的 `node_modules\electron\path.txt`。
+- **`Cannot create symbolic link`（winCodeSign）**：一般使用者沒有建立符號連結的權限。可以把 `winCodeSign-2.6.0.7z` 以 `7za x -x!darwin` 解壓到 `%LOCALAPPDATA%\electron-builder\Cache\winCodeSign\winCodeSign-2.6.0`，再重新打包。
+
+### 自動化測試（headless，不開任何視窗）
+```powershell
+$env:GDO_HEADLESS_TEST = '1'
+npx electron .                       # 或 dist\win-unpacked\"GDO Agent.exe"
+```
+測試會自動執行展示模式 → 沙盒自動播放到結束 → 截圖 → 寫入證據鏈並驗證 `evidence.jsonl` 多一行，然後結束（exit code 0 表示通過）。
+截圖目錄可用 `GDO_SHOT_DIR` 指定，檔名前綴可用 `GDO_SHOT_PREFIX` 指定。
+
+## 檔案結構
+```
+desktop/
+  main.js            主程序：app:// 協定、IPC、safeStorage、證據鏈、測試模式
+  preload.js         window.gdo API（contextIsolation + sandbox）
+  scripts/vendor.js  複製 three / cannon-es 到 app/vendor
+  build/icon.png     程式圖示
+  app/index.html     管線主程式
+  app/preview.html   3D 沙盒（preview.js / preview.css）
+  app/demo/          展示專案與 3 個展示 BT（隨程式打包）
+```

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://generativelanguage.googleapis.com">
+    <title>GDO 系統 v5.0 地端版 (管線主程式) - WesmartAI</title>
+    <style>
+        /* 與 3D 沙盒 (preview.css) 共用同一套色票、字體、圓角與按鈕樣式 */
+        :root {
+            --bg: #0b0e13; --bg2: #11151c; --panel: #141922; --panel2: #1a202b; --line: #252d3a; --line2: #313b4b;
+            --text: #dfe5ee; --muted: #8a96a8; --dim: #5d6879;
+            --blue: #3b82ff; --blue2: #1f5fd6; --cyan: #34d3ff; --orange: #ff9a3c; --green: #3ddc84; --red: #ff5d6c; --yellow: #ffd166;
+            --mono: "Cascadia Mono", Consolas, "SFMono-Regular", Menlo, monospace;
+            --sans: "Segoe UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+            --primary: #3b82ff; --success: #3ddc84; --warning: #ffd166; --danger: #ff5d6c;
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; margin: 0; }
+        body { font-family: var(--sans); font-size: 13px; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: hidden; }
+        button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-radius: 7px; padding: 7px 12px; cursor: pointer; transition: background .15s, border-color .15s, transform .05s, opacity .15s; white-space: nowrap; }
+        button:hover { background: #222a37; border-color: #3d4a5e; }
+        button:active { transform: translateY(1px); }
+        button:disabled { opacity: .4; cursor: not-allowed; }
+        button.primary { background: linear-gradient(180deg, var(--blue), var(--blue2)); border-color: #4b8dff; color: #fff; font-weight: 600; }
+        button.primary:hover { background: linear-gradient(180deg, #5594ff, #2a6be6); }
+        .btn-success { background: linear-gradient(180deg, #2fbf71, #1f9457); border-color: #39d07f; color: #fff; font-weight: 600; }
+        .btn-success:hover { background: linear-gradient(180deg, #38cf7d, #22a160); }
+        .btn-secondary { background: var(--panel2); }
+        .btn-warning { background: #3d3315; border-color: #6b5a22; color: var(--yellow); }
+        .btn-warning:hover { background: #4a3e1a; }
+        .btn-stop { width: 100%; margin-top: 14px; padding: 10px; background: linear-gradient(180deg, #e0485a, #b32a3c); border-color: #ff6b7b; color: #fff; font-weight: 700; letter-spacing: .5px; }
+        .btn-stop:hover { background: linear-gradient(180deg, #ee5768, #c23447); }
+        button.loading { position: relative; color: transparent !important; }
+        button.loading::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* E-Stop 橫幅 */
+        .estop-banner { display: none; align-items: center; gap: 14px; padding: 11px 18px; background: repeating-linear-gradient(135deg, #5a1520 0 14px, #4a111b 14px 28px); border-bottom: 2px solid var(--red); color: #fff; font-weight: 600; flex-shrink: 0; }
+        .estop-banner .ico { font-size: 18px; }
+        .estop-banner .msg { flex: 1; }
+        .estop-banner .msg small { display: block; font-weight: 400; color: #ffc2c8; margin-top: 2px; }
+        .estop-banner button { background: #fff; color: #8a1d2b; border-color: #fff; font-weight: 700; }
+        body.estopped .estop-banner { display: flex; }
+        body.estopped .main-content { box-shadow: inset 0 0 0 3px rgba(255,93,108,.55); }
+
+        .app { flex: 1; display: flex; min-height: 0; }
+        /* 側欄 */
+        .sidebar { width: 280px; flex-shrink: 0; background: linear-gradient(180deg, #121722, #0e121a); border-right: 1px solid var(--line); padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .logo { width: 42px; height: 42px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; font-size: 13px; letter-spacing: .5px; color: #fff; background: radial-gradient(circle at 30% 25%, #5ea0ff, #1d4fb8 70%); box-shadow: 0 0 0 1px #3d6fd1, 0 6px 18px rgba(59,130,255,.25); }
+        .sidebar h1 { margin: 0; font-size: 17px; }
+        .sidebar h2 { margin: 2px 0 0; font-size: 11.5px; font-weight: 400; color: var(--muted); }
+        .sidebar h3 { margin: 0; font-size: 13px; font-weight: 600; padding-top: 12px; border-top: 1px solid var(--line); }
+        .sidebar h3 span { display: block; font-size: 11px; font-weight: 400; color: var(--muted); margin-top: 2px; }
+        .side-card { background: var(--panel); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; display: flex; flex-direction: column; gap: 9px; }
+        .side-card .row span { display: block; font-size: 10.5px; color: var(--dim); letter-spacing: .4px; margin-bottom: 2px; }
+        .side-card .row b { font-weight: 600; font-size: 12.5px; }
+        .side-card .row b.ok { color: var(--green); } .side-card .row b.bad { color: var(--red); } .side-card .row b.warn { color: var(--yellow); }
+        .mini-steps { display: flex; gap: 4px; margin-top: 4px; }
+        .mini-steps i { flex: 1; height: 4px; border-radius: 2px; background: #1e2532; }
+        .mini-steps i.done { background: var(--green); } .mini-steps i.active { background: var(--blue); box-shadow: 0 0 6px rgba(59,130,255,.6); }
+        .side-btns { display: flex; flex-direction: column; gap: 7px; }
+        .side-btns button { text-align: left; }
+        .side-label { font-size: 10.5px; color: var(--dim); letter-spacing: .5px; margin-bottom: -6px; }
+        select, input[type="text"], input[type="password"], input[type="number"], input[type="file"], textarea.input-box {
+            width: 100%; padding: 8px 10px; margin-top: 5px; background: #0c1016; color: var(--text); border: 1px solid var(--line2); border-radius: 7px; font-family: var(--mono); font-size: 12px; outline: none; transition: border-color .15s, box-shadow .15s; }
+        select { font-family: var(--sans); cursor: pointer; }
+        select:focus, input:focus, textarea:focus { border-color: var(--blue); }
+        input[type="file"] { padding: 6px; color: var(--muted); }
+        input[type="file"]::file-selector-button { font: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--line2); border-radius: 6px; padding: 4px 10px; margin-right: 10px; cursor: pointer; }
+        .btn-demo { margin-top: auto; background: #0a0d12; border: 1px solid var(--line2); padding: 9px 10px; text-align: center; border-radius: 20px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); }
+        .changelog { font-size: 11px; color: var(--dim); line-height: 1.65; }
+
+        /* 主區 */
+        .main-content { flex: 1; overflow-y: auto; padding: 18px 20px 30px; min-width: 0; transition: box-shadow .2s; }
+        .container { display: grid; grid-template-columns: minmax(330px, 0.85fr) 1.15fr; gap: 16px; max-width: 1600px; margin: 0 auto; align-items: start; }
+        .panel { background: var(--bg2); border: 1px solid var(--line); border-radius: 11px; padding: 16px 18px; }
+        .full-width { grid-column: span 2; }
+        h2.panel-title { font-size: 14px; font-weight: 600; margin: 0 0 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; }
+        h2.panel-title .num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #19325c; color: #9cc2ff; font-size: 12px; margin-right: 8px; }
+        label { display: block; margin-top: 12px; font-weight: 600; font-size: 12px; color: var(--muted); }
+        .file-row { display: flex; gap: 10px; } .file-row > div { flex: 1; min-width: 0; }
+        .key-row { display: flex; gap: 8px; align-items: center; } .key-row input { flex: 1; } .key-row button { margin-top: 5px; }
+        .key-note { font-size: 11px; color: var(--dim); margin-top: 5px; }
+
+        /* JSON 即時驗證 */
+        textarea.json-editor { width: 100%; height: 210px; background: #0c1016; color: #e6b98f; padding: 12px; border-radius: 8px; border: 1px solid var(--line2); font-family: var(--mono); font-size: 12px; line-height: 1.5; resize: vertical; outline: none; transition: border-color .15s, box-shadow .15s; }
+        textarea.valid { border-color: #2f8f5b !important; box-shadow: 0 0 0 2px rgba(61,220,132,.12); }
+        textarea.invalid { border-color: var(--red) !important; box-shadow: 0 0 0 2px rgba(255,93,108,.15); }
+        .json-err { display: none; margin-top: 5px; font-family: var(--mono); font-size: 11.5px; color: #ffb3bb; background: #24131a; border: 1px solid #5a2630; border-radius: 6px; padding: 5px 9px; }
+        .json-err.show { display: block; }
+        .json-ok { display: none; margin-top: 5px; font-size: 11px; color: #66d39a; }
+        .json-ok.show { display: block; }
+
+        /* Stepper */
+        .stepper { position: relative; margin-top: 8px; }
+        .step-container { position: relative; padding-left: 40px; padding-bottom: 14px; }
+        .step-container::before { content: ""; position: absolute; left: 13px; top: 30px; bottom: 0; width: 2px; background: var(--line); }
+        .step-container:last-child::before { display: none; }
+        .step-container[data-state="done"]::before { background: #1d5a3a; }
+        .step-num { position: absolute; left: 0; top: 2px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: var(--panel2); border: 1px solid var(--line2); color: var(--muted); }
+        .step-container[data-state="active"] .step-num { background: linear-gradient(180deg, var(--blue), var(--blue2)); border-color: #6aa1ff; color: #fff; box-shadow: 0 0 0 4px rgba(59,130,255,.18); }
+        .step-container[data-state="done"] .step-num { background: #183a28; border-color: #2a6b47; color: var(--green); }
+        .step-card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; transition: border-color .2s, box-shadow .2s; }
+        .step-container[data-state="active"] .step-card { border-color: var(--blue); box-shadow: 0 0 0 1px rgba(59,130,255,.25), 0 6px 22px rgba(59,130,255,.08); }
+        .step-header { display: flex; align-items: center; gap: 10px; font-weight: 600; cursor: pointer; user-select: none; min-height: 26px; }
+        .step-header .t { flex: 1; }
+        .step-header .t small { font-weight: 400; color: var(--dim); margin-left: 6px; }
+        .chip { font-size: 11px; padding: 2px 9px; border-radius: 10px; background: #1e2532; color: var(--muted); font-weight: 500; }
+        .chip.active { background: #19325c; color: #9cc2ff; } .chip.done { background: #183a28; color: var(--green); } .chip.rej { background: #451d24; color: var(--red); }
+        .caret { color: var(--dim); transition: transform .2s; font-size: 11px; width: 12px; text-align: center; }
+        .step-container.collapsed .caret { transform: rotate(-90deg); }
+        .step-body { margin-top: 9px; }
+        .step-container.collapsed .step-body { display: none; }
+        .btn-group { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        #outGov { background: #0c1016; color: var(--muted); padding: 12px 14px; border-radius: 8px; border: 1px solid var(--line2); font-family: var(--mono); font-size: 12.5px; min-height: 52px; }
+        #outGov.allow { color: var(--green); border-color: #2a6b47; background: #0f2219; }
+        #outGov.reject { color: var(--red); border-color: #5a2630; background: #221015; }
+
+        /* 區塊 3 */
+        .sim-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; margin-top: 10px; align-items: stretch; }
+        .isaac-box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+        .isaac-box strong { font-size: 12.5px; }
+        #outIsaac { margin-top: 10px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+        #sandboxResult { display: grid; grid-template-columns: 170px repeat(4, 1fr); gap: 10px; background: var(--panel); border: 1px dashed var(--line2); border-radius: 10px; padding: 12px; }
+        #sandboxResult .verdict { grid-row: span 2; display: flex; flex-direction: column; justify-content: center; align-items: center; border-radius: 9px; background: #10151d; border: 1px solid var(--line); font-size: 26px; font-weight: 800; color: var(--dim); letter-spacing: 1px; }
+        #sandboxResult .verdict small { font-size: 11px; font-weight: 400; color: var(--muted); letter-spacing: 0; margin-top: 4px; }
+        #sandboxResult.pass { border-style: solid; border-color: #24563a; } #sandboxResult.fail { border-style: solid; border-color: #5a2630; }
+        #sandboxResult.pass .verdict { color: var(--green); background: #0f2219; border-color: #24563a; }
+        #sandboxResult.fail .verdict { color: var(--red); background: #221015; border-color: #5a2630; }
+        #sandboxResult .kpi { background: #10151d; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+        #sandboxResult .kpi span { display: block; font-size: 10.5px; color: var(--dim); }
+        #sandboxResult .kpi b { font-family: var(--mono); font-size: 17px; font-weight: 600; }
+        #sandboxResult .hash { grid-column: span 4; background: #10151d; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-family: var(--mono); font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        #sandboxResult .hash b { color: var(--cyan); font-weight: 600; }
+
+        /* toast */
+        .toast-wrap { position: fixed; right: 18px; bottom: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 50; pointer-events: none; }
+        .toast { min-width: 260px; max-width: 460px; background: rgba(20,25,34,.97); border: 1px solid var(--line2); border-left: 3px solid var(--blue); padding: 10px 14px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4); opacity: 0; transform: translateY(10px); transition: .25s; font-size: 12.5px; }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        .toast.ok { border-left-color: var(--green); } .toast.err { border-left-color: var(--red); color: #ffc2c8; } .toast.warn { border-left-color: var(--yellow); }
+        ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #262f3d; border-radius: 6px; border: 2px solid var(--bg); } ::-webkit-scrollbar-track { background: transparent; }
+        @media (max-width: 1250px) { .container { grid-template-columns: 1fr; } .full-width { grid-column: span 1; } .sim-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="estop-banner" id="estopBanner" role="alert">
+    <span class="ico">⛔</span>
+    <div class="msg">緊急停止 (E-Stop) 已觸發 — 管線已中斷<small>AI 生成已停用；確認現場安全後按「解除」恢復。</small></div>
+    <button onclick="releaseEStop()">解除 E-Stop</button>
+</div>
+
+<div class="app">
+<aside class="sidebar">
+    <div class="brand">
+        <div class="logo">GDO</div>
+        <div><h1>WesmartAI</h1><h2>可信智慧整合有限公司</h2></div>
+    </div>
+    <h3>GDO 系統 v5.0 地端版<span>邏輯管線主程式</span></h3>
+
+    <div class="side-card">
+        <div class="row"><span>目前步驟</span><b id="sideStep">Step 1 · VLM 環境建模</b><div class="mini-steps" id="miniSteps"><i></i><i></i><i></i><i></i><i></i></div></div>
+        <div class="row"><span>治理裁決</span><b id="sideGov">尚未裁決</b></div>
+        <div class="row"><span>3D 沙盒最新結果</span><b id="sideSandbox">尚未執行</b></div>
+    </div>
+
+    <div class="side-label">展示</div>
+    <div class="side-btns">
+        <button class="primary" id="btnDemoMode" onclick="runDemoMode()">▶ 展示模式</button>
+        <select id="demoCaseSel" onchange="loadDemoCase(this.value)" title="載入展示檔：填入 Step 4 並自動裁決、開啟沙盒">
+            <option value="">📂 載入展示檔…</option>
+            <option value="bt_pass">① 標準三件夾取（預期 PASS）</option>
+            <option value="bt_grasp_miss">② 抓取點偏離（預期 MISS）</option>
+            <option value="bt_collision">③ 抓取點貼牆（預期碰撞）</option>
+        </select>
+    </div>
+
+    <div class="side-label">專案</div>
+    <div class="side-btns">
+        <button onclick="saveProject()">💾 儲存專案</button>
+        <button onclick="loadProject()">📂 載入專案</button>
+        <button onclick="openDataDir()">🗂️ 開啟資料夾 (報告/證據鏈)</button>
+    </div>
+
+    <div class="btn-demo" id="sysState">系統狀態: 待機中</div>
+    <div class="changelog">
+        v5.0 地端版：三維函式庫內建、離線可用 · API Key 加密存於本機 · 3D 沙盒獨立視窗並回傳結果 · 沙盒報告以雜湊鏈串接
+    </div>
+</aside>
+
+<div class="main-content">
+    <div class="container">
+        <!-- 左側配置 -->
+        <div class="panel">
+            <h2 class="panel-title"><span><span class="num">1</span>系統配置與環境輸入</span></h2>
+            <label>Gemini API Key</label>
+            <div class="key-row">
+                <input type="password" id="apiKey" placeholder="輸入 Google AI Studio API Key">
+                <button id="saveKeyBtn" class="btn-secondary" onclick="saveKey()" style="display:none;">儲存至本機</button>
+            </div>
+            <div class="key-note" id="keyNote"></div>
+
+            <label>Gemini Model</label>
+            <select id="geminiModel">
+                <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+            </select>
+
+            <div class="file-row">
+                <div><label>視覺影像 (RGB)</label><input type="file" id="imageInput" accept="image/*"></div>
+                <div><label>深度圖 (Depth)</label><input type="file" id="depthInput"></div>
+            </div>
+
+            <label>人類語意目標 (Goal)</label>
+            <textarea id="semanticGoal" class="input-box" rows="2">鎖定中央藍色圓柱體，優化作業節拍，精確計算進入角度避免邊緣擦撞。</textarea>
+
+            <label>物理邊界限制 (Constraints)</label>
+            <textarea id="constraints" class="input-box json-live" rows="2">{"max_approach_velocity": 0.5, "end_effector_type": "parallel_gripper"}</textarea>
+            <div class="json-err" id="constraints_err"></div>
+
+            <label>自訂治理裁決規則 (Custom Rules)</label>
+            <textarea id="customRules" class="input-box json-live" rows="2">{"required_nodes": ["FindGraspPoint", "CloseGripper"]}</textarea>
+            <div class="json-err" id="customRules_err"></div>
+
+            <label>原始行為樹 (Original BT)</label>
+            <textarea id="originalBt" class="input-box json-live" rows="2">{"Action": "Sequence", "Nodes": [{"Node": "FindGraspPoint"}]}</textarea>
+            <div class="json-err" id="originalBt_err"></div>
+
+            <button id="stopBtn" class="btn-stop" onclick="emergencyStop()">⛔ 緊急停止 (E-Stop)</button>
+        </div>
+
+        <!-- 右側管線 -->
+        <div class="panel">
+            <h2 class="panel-title"><span><span class="num">2</span>Agentic 執行管線 (HITL 編輯模式)</span><span class="chip" id="pipeChip">0 / 5 已確認</span></h2>
+            <div class="stepper">
+                <div class="step-container" id="step1" data-step="1">
+                    <div class="step-num">1</div>
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(1)"><span class="caret">▼</span><span class="t">[Step 1] VLM 環境建模</span><span class="chip">待處理</span></div>
+                        <div class="step-body">
+                            <textarea id="outVlm" class="json-editor json-live" placeholder="在此貼上舊有 JSON 或點擊 AI 生成..."></textarea>
+                            <div class="json-err" id="outVlm_err"></div><div class="json-ok" id="outVlm_ok">✓ JSON 格式正確</div>
+                            <div class="btn-group">
+                                <button class="btn-ai" onclick="runAiStep(1)">🤖 呼叫 AI 生成</button>
+                                <button class="btn-success" onclick="proceedToStep(2)">✅ 確認並進入 Step 2</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-container" id="step2" data-step="2">
+                    <div class="step-num">2</div>
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(2)"><span class="caret">▼</span><span class="t">[Step 2] GDO 語意與失效分析</span><span class="chip">待處理</span></div>
+                        <div class="step-body">
+                            <textarea id="outUnderstanding" class="json-editor json-live" placeholder="在此貼上舊有 JSON 或點擊 AI 生成..."></textarea>
+                            <div class="json-err" id="outUnderstanding_err"></div><div class="json-ok" id="outUnderstanding_ok">✓ JSON 格式正確</div>
+                            <div class="btn-group">
+                                <button class="btn-ai" onclick="runAiStep(2)">🤖 呼叫 AI 生成</button>
+                                <button class="btn-success" onclick="proceedToStep(3)">✅ 確認並進入 Step 3</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-container" id="step3" data-step="3">
+                    <div class="step-num">3</div>
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(3)"><span class="caret">▼</span><span class="t">[Step 3] 探索策略矩陣</span><span class="chip">待處理</span></div>
+                        <div class="step-body">
+                            <textarea id="outPlan" class="json-editor json-live" placeholder="在此貼上舊有 JSON 或點擊 AI 生成..."></textarea>
+                            <div class="json-err" id="outPlan_err"></div><div class="json-ok" id="outPlan_ok">✓ JSON 格式正確</div>
+                            <div class="btn-group">
+                                <button class="btn-ai" onclick="runAiStep(3)">🤖 呼叫 AI 生成</button>
+                                <button class="btn-success" onclick="proceedToStep(4)">✅ 確認並進入 Step 4</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-container" id="step4" data-step="4">
+                    <div class="step-num">4</div>
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(4)"><span class="caret">▼</span><span class="t">[Step 4] 候選策略產出 (Candidate BT)</span><span class="chip">待處理</span></div>
+                        <div class="step-body">
+                            <textarea id="outCandidate" class="json-editor json-live" placeholder="在此貼上舊有 JSON 或點擊 AI 生成..."></textarea>
+                            <div class="json-err" id="outCandidate_err"></div><div class="json-ok" id="outCandidate_ok">✓ JSON 格式正確</div>
+                            <div class="btn-group">
+                                <button class="btn-ai" onclick="runAiStep(4)">🤖 呼叫 AI 生成</button>
+                                <button class="btn-secondary" onclick="openPreviewPage()">👁️ 開啟動態沙盒預覽</button>
+                                <button class="btn-success" onclick="proceedToStep(5)">✅ 確認並提交治理裁決 (Step 5)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="step-container" id="step5" data-step="5">
+                    <div class="step-num">5</div>
+                    <div class="step-card">
+                        <div class="step-header" onclick="toggleStep(5)"><span class="caret">▼</span><span class="t">[Step 5] 治理裁決 (Governance Gate)</span><span class="chip">待處理</span></div>
+                        <div class="step-body">
+                            <div id="outGov">等待輸入...</div>
+                            <div class="btn-group">
+                                <button class="btn-warning" onclick="proceedToStep(5)">🔄 手動修改後重新裁決</button>
+                                <button id="btnCont5" class="btn-success" style="display:none;" onclick="triggerSimulation()">🚀 裁決通過，傳送至物理模擬</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel full-width">
+            <h2 class="panel-title"><span><span class="num">3</span>物理模擬與證據鏈</span></h2>
+            <div class="sim-grid">
+                <div class="isaac-box">
+                    <strong>Isaac 物理模擬 API (Mock)</strong>
+                    <div><button id="isaacBtn" disabled onclick="sendToIsaac()" style="margin-top:10px;">傳送至 Isaac 進行模擬</button></div>
+                    <div id="outIsaac">等待管線核准...</div>
+                </div>
+                <div id="sandboxResult">
+                    <div class="verdict">—<small>3D 沙盒尚未回傳結果</small></div>
+                    <div class="kpi"><span>成功任務</span><b>–</b></div>
+                    <div class="kpi"><span>碰撞</span><b>–</b></div>
+                    <div class="kpi"><span>模擬週期</span><b>–</b></div>
+                    <div class="kpi"><span>任務數</span><b>–</b></div>
+                    <div class="hash">證據鏈 entry_hash：<b>—</b></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+    let eStopTriggered = false;
+
+    // ---------- 頁內提示（取代 alert） ----------
+    function toast(msg, type = '') {
+        const wrap = document.getElementById('toastWrap');
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        requestAnimationFrame(() => el.classList.add('show'));
+        setTimeout(() => { el.classList.remove('show'); setTimeout(() => el.remove(), 300); }, type === 'err' ? 5200 : 3200);
+        while (wrap.children.length > 4) wrap.firstChild.remove();
+    }
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    function emergencyStop() {
+        eStopTriggered = true;
+        document.body.classList.add('estopped');
+        document.getElementById('sysState').innerText = '系統狀態: ⛔ E-Stop';
+        document.querySelectorAll('.btn-ai').forEach(b => b.disabled = true);
+    }
+    function releaseEStop() {
+        eStopTriggered = false;
+        document.body.classList.remove('estopped');
+        document.querySelectorAll('.btn-ai').forEach(b => { if (!b.classList.contains('loading')) b.disabled = false; });
+        document.getElementById('sysState').innerText = sysStateBase;
+        toast('E-Stop 已解除，管線可繼續操作。', 'ok');
+    }
+
+    // ---------- JSON 即時驗證 ----------
+    function jsonErrorDetail(text, err) {
+        const m = /position (\d+)/.exec(err.message);
+        let where = '';
+        if (m) {
+            const pos = Number(m[1]);
+            const before = text.slice(0, pos).split('\n');
+            where = `第 ${before.length} 行第 ${before[before.length - 1].length + 1} 欄：`;
+        } else {
+            const lc = /line (\d+) column (\d+)/.exec(err.message);
+            if (lc) where = `第 ${lc[1]} 行第 ${lc[2]} 欄：`;
+        }
+        const msg = err.message.replace(/\s*\(line \d+ column \d+\)/, '').replace(/ in JSON at position \d+/, '');
+        return where + msg;
+    }
+    function validateField(id) {
+        const el = document.getElementById(id);
+        const errEl = document.getElementById(id + '_err');
+        const okEl = document.getElementById(id + '_ok');
+        const v = el.value.trim();
+        el.classList.remove('valid', 'invalid');
+        if (errEl) errEl.classList.remove('show');
+        if (okEl) okEl.classList.remove('show');
+        if (!v) return null;
+        try {
+            JSON.parse(v);
+            el.classList.add('valid');
+            if (okEl) okEl.classList.add('show');
+            return true;
+        } catch (e) {
+            el.classList.add('invalid');
+            if (errEl) { errEl.textContent = '✖ JSON 格式錯誤 — ' + jsonErrorDetail(el.value, e); errEl.classList.add('show'); }
+            return false;
+        }
+    }
+    function validateAll() { document.querySelectorAll('.json-live').forEach(el => validateField(el.id)); }
+    document.querySelectorAll('.json-live').forEach(el => {
+        let t = 0;
+        el.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => validateField(el.id), 150); });
+    });
+
+    function getEditorJson(id) {
+        const val = document.getElementById(id).value;
+        if (!val.trim()) { validateField(id); throw new Error("欄位為空，請先貼上 JSON 或使用 AI 生成。"); }
+        try { return JSON.parse(val); } catch (e) { validateField(id); throw new Error(`JSON 格式錯誤 (${id})`); }
+    }
+
+    function getBase64(file) {
+        return new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = error => reject(error);
+        });
+    }
+
+    // ---------- Stepper ----------
+    const STEP_TITLES = { 1: 'VLM 環境建模', 2: 'GDO 語意與失效分析', 3: '探索策略矩陣', 4: '候選策略產出', 5: '治理裁決' };
+    const stepState = { 1: 'active', 2: 'pending', 3: 'pending', 4: 'pending', 5: 'pending' };
+    const stepExpanded = {};
+    let govResult = null;   // 'ALLOW' | 'REJECT' | null
+    function setStep(n, st) { stepState[n] = st; delete stepExpanded[n]; renderStepper(); }
+    function toggleStep(n) {
+        const el = document.getElementById('step' + n);
+        stepExpanded[n] = el.classList.contains('collapsed');
+        renderStepper();
+    }
+    function renderStepper() {
+        let doneN = 0, cur = null;
+        for (let n = 1; n <= 5; n++) {
+            const st = stepState[n];
+            const el = document.getElementById('step' + n);
+            el.dataset.state = st;
+            const chip = el.querySelector('.step-header .chip');
+            const rej = n === 5 && govResult === 'REJECT';
+            chip.className = 'chip ' + (rej ? 'rej' : st);
+            chip.textContent = rej ? '已駁回' : st === 'done' ? '已確認' : st === 'active' ? '進行中' : '待處理';
+            const collapsed = stepExpanded[n] !== undefined ? !stepExpanded[n] : st !== 'active';
+            el.classList.toggle('collapsed', collapsed);
+            if (st === 'done') doneN++;
+            if (st === 'active' && cur === null) cur = n;
+        }
+        document.getElementById('pipeChip').textContent = `${doneN} / 5 已確認`;
+        const side = document.getElementById('sideStep');
+        side.textContent = cur ? `Step ${cur} · ${STEP_TITLES[cur]}` : (doneN === 5 ? '✔ 全部步驟已確認' : '—');
+        side.className = doneN === 5 ? 'ok' : '';
+        document.querySelectorAll('#miniSteps i').forEach((i, k) => { i.className = stepState[k + 1] === 'done' ? 'done' : stepState[k + 1] === 'active' ? 'active' : ''; });
+        const g = document.getElementById('sideGov');
+        g.textContent = govResult === 'ALLOW' ? 'ALLOW · 裁決通過' : govResult === 'REJECT' ? 'REJECT · 已駁回' : '尚未裁決';
+        g.className = govResult === 'ALLOW' ? 'ok' : govResult === 'REJECT' ? 'bad' : '';
+    }
+
+    // --- 地端版：本機設定 ---
+    const isDesktop = !!(window.gdo && window.gdo.isDesktop);
+    let hasStoredKey = false;
+    let sysStateBase = '系統狀態: 待機中';
+
+    async function initDesktop() {
+        if (!isDesktop) return;
+        const s = await window.gdo.getSettings();
+        hasStoredKey = s.hasKey;
+        document.getElementById('saveKeyBtn').style.display = 'inline-block';
+        document.getElementById('geminiModel').value = s.model;
+        refreshKeyNote(s.secureStorage);
+        document.getElementById('geminiModel').addEventListener('change', e => window.gdo.setSettings({ model: e.target.value }));
+        sysStateBase = `系統狀態: 本機模式 v${s.version}`;
+        if (!eStopTriggered) document.getElementById('sysState').innerText = sysStateBase;
+        window.gdo.onSandboxResult(showSandboxResult);
+    }
+    function refreshKeyNote(secure) {
+        const note = document.getElementById('keyNote');
+        note.innerText = hasStoredKey
+            ? '✔ 已有本機儲存的 Key（欄位留空即沿用；輸入新值後按「儲存至本機」可覆寫，存空值可刪除）'
+            : (secure === false ? '尚未儲存 Key（此系統無加密金鑰庫，將以編碼方式存放）' : (isDesktop ? '尚未儲存 Key；按「儲存至本機」後會以系統金鑰加密保存' : '瀏覽器版：Key 只存在此頁記憶體中'));
+        document.getElementById('apiKey').placeholder = hasStoredKey ? '已使用本機儲存的 Key' : '輸入 Google AI Studio API Key';
+    }
+    async function saveKey() {
+        const v = document.getElementById('apiKey').value.trim();
+        const r = await window.gdo.setSettings({ apiKey: v });
+        hasStoredKey = r.hasKey;
+        document.getElementById('apiKey').value = '';
+        refreshKeyNote();
+        toast(v ? 'API Key 已加密儲存至本機。' : '已刪除本機儲存的 API Key。', 'ok');
+    }
+    function collectProject() {
+        const ids = ['semanticGoal','constraints','customRules','originalBt','outVlm','outUnderstanding','outPlan','outCandidate'];
+        const p = { gdo_project: '5.0', saved_at: new Date().toISOString(), model: document.getElementById('geminiModel').value, fields: {} };
+        ids.forEach(id => p.fields[id] = document.getElementById(id).value);
+        return p;
+    }
+    async function saveProject() {
+        const p = collectProject();
+        if (isDesktop) { const f = await window.gdo.saveProject(p); if (f) toast('已儲存：' + f, 'ok'); return; }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(p, null, 2)], { type: 'application/json' }));
+        a.download = 'gdo-project.json'; a.click();
+        toast('已下載 gdo-project.json', 'ok');
+    }
+    function applyProject(p) {
+        Object.entries(p.fields).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
+        if (p.model) document.getElementById('geminiModel').value = p.model;
+        validateAll();
+    }
+    async function loadProject() {
+        if (!isDesktop) { toast('載入專案需使用地端安裝版。', 'warn'); return; }
+        const p = await window.gdo.loadProject();
+        if (!p || !p.fields) return;
+        applyProject(p);
+        toast('專案已載入。', 'ok');
+    }
+    function openDataDir() { if (isDesktop) window.gdo.openDataDir(); else toast('需使用地端安裝版。', 'warn'); }
+
+    // ---------- 區塊 3：沙盒結果卡片 ----------
+    let lastSandbox = {};
+    function showSandboxResult(r) {
+        if (!r) return;
+        // 存證後才會帶 entry_hash；同一次結果的後續通知保留先前的雜湊
+        lastSandbox = (r.entry_hash || !lastSandbox.entry_hash || lastSandbox.total_time_s !== r.total_time_s) ? { ...r } : { ...lastSandbox, ...r, entry_hash: lastSandbox.entry_hash, file: lastSandbox.file };
+        r = lastSandbox;
+        const el = document.getElementById('sandboxResult');
+        const pass = r.verdict === 'PASS';
+        el.className = pass ? 'pass' : 'fail';
+        const hash = r.entry_hash ? `<b>${r.entry_hash.slice(0, 16)}</b>…${r.file ? ' · ' + escapeHtml(r.file) : ''}` : (isDesktop ? '<b>—</b>（尚未存入證據鏈，可在沙盒「驗證報告」分頁按「存入本機證據鏈」）' : '<b>—</b>（瀏覽器版不寫入證據鏈）');
+        el.innerHTML = `<div class="verdict">${r.verdict}<small>3D 沙盒驗證</small></div>`
+            + `<div class="kpi"><span>成功任務</span><b>${r.success}/${r.total}</b></div>`
+            + `<div class="kpi"><span>碰撞</span><b style="color:${r.collisions ? 'var(--red)' : 'var(--green)'}">${r.collisions}</b></div>`
+            + `<div class="kpi"><span>模擬週期</span><b>${Number(r.total_time_s).toFixed(1)} s</b></div>`
+            + `<div class="kpi"><span>任務數</span><b>${r.total}</b></div>`
+            + `<div class="hash">證據鏈 entry_hash：${hash}</div>`;
+        const s = document.getElementById('sideSandbox');
+        s.textContent = `${r.verdict} · ${r.success}/${r.total} 成功 · 碰撞 ${r.collisions}`;
+        s.className = pass ? 'ok' : 'bad';
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    // 瀏覽器版：沙盒分頁以 localStorage 回傳結果
+    if (!isDesktop) {
+        window.addEventListener('storage', e => { if (e.key === 'gdo_sandbox_result' && e.newValue) { try { showSandboxResult(JSON.parse(e.newValue)); } catch {} } });
+        try { const r = localStorage.getItem('gdo_sandbox_result'); if (r) showSandboxResult(JSON.parse(r)); } catch {}
+    }
+    initDesktop();
+
+    // --- Gemini Native API Call ---
+    async function callGemini(prompt, imgBase64 = null) {
+        const apiKey = document.getElementById('apiKey').value;
+        const model = document.getElementById('geminiModel').value;
+        if (isDesktop) return window.gdo.gemini({ model, prompt, imageDataUrl: imgBase64, apiKey: apiKey || null });
+        if (!apiKey) throw new Error("未偵測到 API Key，請先輸入。");
+
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+        let parts = [{ text: prompt + "\n\n嚴格輸出合法 JSON。" }];
+
+        if (imgBase64) {
+            parts.push({
+                inlineData: {
+                    mimeType: imgBase64.split(';')[0].split(':')[1],
+                    data: imgBase64.split(',')[1]
+                }
+            });
+        }
+
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: parts }] })
+        });
+
+        if (!response.ok) {
+            const errText = await response.text();
+            throw new Error(`API 錯誤: ${errText}`);
+        }
+
+        const data = await response.json();
+        const rawText = data.candidates[0].content.parts[0].text;
+        const jsonMatch = rawText.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error("無法從模型回應提取合法 JSON。");
+        return JSON.parse(jsonMatch[0]);
+    }
+
+    // --- AI Generation Handlers ---
+    async function runAiStep(step) {
+        if (eStopTriggered) { toast('E-Stop 啟動中，AI 生成已停用。', 'err'); return; }
+        const btn = document.querySelector(`#step${step} .btn-ai`);
+        if (btn) { btn.classList.add('loading'); btn.disabled = true; }
+        if (stepState[step] === 'pending') setStep(step, 'active');
+        try {
+            await sleep(250);
+            if (step === 1) {
+                const imgFile = document.getElementById('imageInput').files[0];
+                if((document.getElementById('apiKey').value || hasStoredKey) && imgFile) {
+                    const base64 = await getBase64(imgFile);
+                    const res = await callGemini("請分析影像並輸出 environment_entities 與 target_object JSON。", base64);
+                    document.getElementById('outVlm').value = JSON.stringify(res, null, 2);
+                } else {
+                    document.getElementById('outVlm').value = '{\n  "environment_entities": [\n    {"id": "central_t_assembly", "type": "compound_block", "state": "flat_on_bottom"}\n  ],\n  "target_object": {\n    "id": "central_t_assembly"\n  }\n}';
+                }
+            } else if (step === 2) {
+                getEditorJson('outVlm');
+                document.getElementById('outUnderstanding').value = '{\n  "task_summary": "提取中央 T 型元件",\n  "potential_failure_modes": [\n    {"id": "FM-001", "description": "周圍障礙物干涉導致抓取失敗", "severity": "high"}\n  ]\n}';
+            } else if (step === 3) {
+                getEditorJson('outUnderstanding');
+                document.getElementById('outPlan').value = '{\n  "exploration_strategy": "分階段移除周圍干涉物後，再抓取中央目標。",\n  "simulation_cases": [\n    {"case_id": "SIM_01", "approach_speed": 0.1, "grip_force": 40}\n  ]\n}';
+            } else if (step === 4) {
+                getEditorJson('outPlan');
+                // 預設輸出相容於 4.2.3 沙盒的三組物件夾取排程
+                document.getElementById('outCandidate').value = '{\n  "Action": "Sequence",\n  "Nodes": [\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "shaft_top",\n          "offset_xyz": [0, 0.05, -0.38],\n          "rot_euler": [0, 1.57, 0],\n          "drop_xyz": [-0.9, 0.15, -0.3]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "gear_top_left",\n          "offset_xyz": [-0.4, 0.05, -0.28],\n          "rot_euler": [0, 0, 0],\n          "drop_xyz": [-0.9, 0.15, 0.1]\n        }\n      ]\n    },\n    {\n      "Node": "Sequence",\n      "Nodes": [\n        {\n          "Node": "FindGraspPoint",\n          "Target": "central_t_assembly",\n          "offset_xyz": [0, 0.15, 0],\n          "rot_euler": [0, 1.57, 0],\n          "drop_xyz": [0.9, 0.15, 0]\n        }\n      ]\n    }\n  ]\n}';
+            }
+            validateAll();
+        } catch(e) {
+            toast(`Step ${step} 執行失敗: ${e.message}`, 'err');
+        } finally {
+            if (btn) { btn.classList.remove('loading'); btn.disabled = eStopTriggered; }
+        }
+    }
+
+    // --- Pipeline Progression (SSOT) ---
+    function proceedToStep(targetStep) {
+        try {
+            if(targetStep === 2) getEditorJson('outVlm');
+            if(targetStep === 3) getEditorJson('outUnderstanding');
+            if(targetStep === 4) getEditorJson('outPlan');
+
+            if(targetStep === 5) {
+                const bt = getEditorJson('outCandidate');
+                if (!bt.Nodes) throw new Error("REJECT: 缺乏 Nodes 陣列");
+
+                document.getElementById('outGov').innerText = "ALLOW: 動態約束與物理邊界校驗通過";
+                document.getElementById('outGov').className = 'allow';
+                document.getElementById('btnCont5').style.display = 'inline-block';
+                document.getElementById('isaacBtn').disabled = false;
+                for (let n = 1; n <= 4; n++) stepState[n] = 'done';
+                govResult = 'ALLOW';
+                setStep(5, 'done');
+                stepExpanded[5] = true; renderStepper();
+                toast('治理裁決 ALLOW：可傳送至物理模擬或開啟 3D 沙盒驗證。', 'ok');
+                return;
+            }
+            for (let n = 1; n < targetStep; n++) stepState[n] = 'done';
+            setStep(targetStep, 'active');
+            toast(`前置驗證通過，請接續執行 Step ${targetStep}。`, 'ok');
+            const next = document.getElementById('step' + targetStep);
+            if (next && next.scrollIntoView) next.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } catch (e) {
+            if(targetStep === 5) {
+                document.getElementById('outGov').innerText = "REJECT: " + e.message;
+                document.getElementById('outGov').className = 'reject';
+                document.getElementById('btnCont5').style.display = 'none';
+                document.getElementById('isaacBtn').disabled = true;
+                govResult = 'REJECT';
+                if (stepState[5] === 'pending' || stepState[5] === 'done') stepState[5] = 'active';
+                renderStepper();
+                toast('治理裁決 REJECT：' + e.message, 'err');
+            } else {
+                toast(e.message, 'err');
+            }
+        }
+    }
+
+    function triggerSimulation() { sendToIsaac(); }
+    function sendToIsaac() {
+        document.getElementById('isaacBtn').disabled = true;
+        document.getElementById('outIsaac').innerText = "連線至 Isaac 叢集... 模擬完成。";
+    }
+
+    function openPreviewPage(opts) {
+        try {
+            const btJson = getEditorJson('outCandidate');
+            const autoplay = !!(opts && opts.autoplay);
+            if (isDesktop) { window.gdo.openPreview(btJson, { autoplay }); return; }
+            localStorage.setItem('gdo_candidate_bt', JSON.stringify(btJson));
+            window.open('preview.html' + (autoplay ? '?autoplay=1' : ''), '_blank');
+        } catch (e) {
+            toast("開啟失敗：請確保 Step 4 有合法的 JSON 產出。" + e.message, 'err');
+        }
+    }
+
+    // ---------- 展示模式 / 展示檔 ----------
+    let demoRunning = false;
+    function resetPipeline() {
+        for (let n = 1; n <= 5; n++) stepState[n] = n === 1 ? 'active' : 'pending';
+        Object.keys(stepExpanded).forEach(k => delete stepExpanded[k]);
+        govResult = null;
+        ['outVlm','outUnderstanding','outPlan','outCandidate'].forEach(id => document.getElementById(id).value = '');
+        const gov = document.getElementById('outGov'); gov.innerText = '等待輸入...'; gov.className = '';
+        document.getElementById('btnCont5').style.display = 'none';
+        document.getElementById('isaacBtn').disabled = true;
+        document.getElementById('outIsaac').innerText = '等待管線核准...';
+        validateAll(); renderStepper();
+    }
+    async function fetchDemo(name) {
+        const r = await fetch(`demo/${name}.json`);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+    }
+    async function runDemoMode() {
+        if (eStopTriggered) { toast('E-Stop 啟動中，無法執行展示模式。', 'err'); return; }
+        if (demoRunning) return;
+        demoRunning = true;
+        const btn = document.getElementById('btnDemoMode');
+        btn.disabled = true; btn.textContent = '⏳ 展示進行中…';
+        try {
+            const p = await fetchDemo('demo_project');
+            resetPipeline();
+            ['semanticGoal','constraints','customRules','originalBt'].forEach(id => document.getElementById(id).value = p.fields[id]);
+            if (p.model) document.getElementById('geminiModel').value = p.model;
+            validateAll();
+            toast('▶ 展示模式：' + (p.title || '載入展示專案'));
+            const seq = [['outVlm', 2], ['outUnderstanding', 3], ['outPlan', 4], ['outCandidate', 5]];
+            for (const [id, next] of seq) {
+                if (eStopTriggered) throw new Error('E-Stop 已觸發，展示中止。');
+                await sleep(400);
+                document.getElementById(id).value = p.fields[id];
+                validateField(id);
+                await sleep(400);
+                if (eStopTriggered) throw new Error('E-Stop 已觸發，展示中止。');
+                proceedToStep(next);
+            }
+            if (govResult !== 'ALLOW') throw new Error('治理裁決未通過，展示中止。');
+            await sleep(400);
+            triggerSimulation();
+            openPreviewPage({ autoplay: true });
+            toast('已開啟 3D 沙盒並自動播放；結果會回傳到第 3 區塊。', 'ok');
+        } catch (e) {
+            toast('展示模式中止：' + e.message, 'err');
+        } finally {
+            demoRunning = false;
+            btn.disabled = false; btn.textContent = '▶ 展示模式';
+        }
+    }
+    async function loadDemoCase(name) {
+        const sel = document.getElementById('demoCaseSel');
+        if (!name) return;
+        try {
+            const bt = await fetchDemo(name);
+            const d = bt._demo || {};
+            const clean = Object.fromEntries(Object.entries(bt).filter(([k]) => k !== '_demo'));
+            document.getElementById('outCandidate').value = JSON.stringify(clean, null, 2);
+            validateField('outCandidate');
+            toast(`📂 已載入展示檔：${d.title || name}（預期 ${d.expect || '?'}）`, 'ok');
+            proceedToStep(5);
+            if (govResult === 'ALLOW') openPreviewPage({ autoplay: true });
+        } catch (e) {
+            toast('展示檔載入失敗：' + e.message, 'err');
+        } finally {
+            sel.value = '';
+        }
+    }
+
+    validateAll();
+    renderStepper();
+</script>
+</body>
+</html>

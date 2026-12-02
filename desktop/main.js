@@ -1,0 +1,300 @@
+// GDO Agent — 地端安裝版主程序 (Electron main process)
+// - 以自訂 app:// 協定載入本機 app/ 資料夾（完全離線，不依賴 CDN）
+// - Gemini API Key 以作業系統金鑰保護 (safeStorage) 存在本機，不經瀏覽器 localStorage
+// - 管線主程式 ↔ 3D 沙盒以 IPC 傳遞 Candidate BT
+// - 沙盒驗證報告寫入「文件/GDO-Agent」並以 SHA-256 雜湊鏈串接 (evidence.jsonl)
+
+const { app, BrowserWindow, ipcMain, protocol, net, safeStorage, shell, dialog, Menu } = require('electron');
+const path = require('path');
+const fs = require('fs');
+const crypto = require('crypto');
+const { pathToFileURL } = require('url');
+
+const APP_DIR = path.join(__dirname, 'app');
+const APP_ORIGIN = 'app://gdo';
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }
+]);
+
+// ---------- Headless 測試模式 ----------
+// GDO_HEADLESS_TEST=1：所有視窗 show:false，自動跑展示模式 → 沙盒自動播放到結束 → capturePage 截圖
+// → saveRun 寫入證據鏈並驗證 evidence.jsonl 多一行 → 自動結束（exit code 0 = 通過）
+const TEST = process.env.GDO_HEADLESS_TEST === '1';
+const TEST_SHOT_DIR = process.env.GDO_SHOT_DIR || path.join('C:', 'agent', 'gdo', 'screenshots');
+const TEST_PREFIX = process.env.GDO_SHOT_PREFIX || 'E_electron';
+const winOpts = (o) => TEST ? { ...o, show: false, webPreferences: { ...o.webPreferences, backgroundThrottling: false } } : o;
+
+let mainWin = null;
+let previewWin = null;
+let currentBT = null;
+let launchOpts = {};   // 例如 { autoplay: true }，沙盒開啟時讀取一次
+
+// ---------- 本機資料 ----------
+function dataDir() {
+  const dir = path.join(app.getPath('documents'), 'GDO-Agent');
+  fs.mkdirSync(path.join(dir, 'runs'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'projects'), { recursive: true });
+  return dir;
+}
+const settingsPath = () => path.join(app.getPath('userData'), 'settings.json');
+
+function readSettings() {
+  try { return JSON.parse(fs.readFileSync(settingsPath(), 'utf8')); } catch { return {}; }
+}
+function writeSettings(s) {
+  fs.mkdirSync(path.dirname(settingsPath()), { recursive: true });
+  fs.writeFileSync(settingsPath(), JSON.stringify(s, null, 2));
+}
+function getStoredKey() {
+  const s = readSettings();
+  if (!s.apiKey) return '';
+  try {
+    if (s.apiKeyEnc === 'safeStorage') return safeStorage.decryptString(Buffer.from(s.apiKey, 'base64'));
+    return Buffer.from(s.apiKey, 'base64').toString('utf8');
+  } catch { return ''; }
+}
+
+// ---------- 視窗 ----------
+function createMainWindow() {
+  mainWin = new BrowserWindow(winOpts({
+    width: 1440, height: 920, minWidth: 1100, minHeight: 700,
+    title: 'GDO Agent', backgroundColor: '#0b0e13',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  }));
+  mainWin.loadURL(`${APP_ORIGIN}/index.html`);
+  mainWin.on('closed', () => { mainWin = null; if (previewWin) previewWin.close(); });
+}
+
+function openPreviewWindow() {
+  if (previewWin && !previewWin.isDestroyed()) {
+    previewWin.webContents.send('bt:update', currentBT, launchOpts);
+    launchOpts = {};
+    if (previewWin.isMinimized()) previewWin.restore();
+    previewWin.focus();
+    return;
+  }
+  previewWin = new BrowserWindow(winOpts({
+    width: 1600, height: 960, minWidth: 1100, minHeight: 680,
+    title: 'GDO 3D 動態沙盒', backgroundColor: '#0d1016',
+    icon: path.join(__dirname, 'build', 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  }));
+  previewWin.loadURL(`${APP_ORIGIN}/preview.html${TEST ? '?speed=4&maxsub=48&bg=1' : ''}`);
+  previewWin.on('closed', () => { previewWin = null; });
+}
+
+// 只允許在 app:// 內導覽；外部連結交給系統瀏覽器
+app.on('web-contents-created', (_e, contents) => {
+  contents.on('will-navigate', (ev, url) => { if (!url.startsWith(APP_ORIGIN)) { ev.preventDefault(); shell.openExternal(url); } });
+  contents.setWindowOpenHandler(({ url }) => {
+    if (url.includes('preview.html')) { openPreviewWindow(); return { action: 'deny' }; }
+    if (/^https?:/.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+});
+
+// ---------- IPC ----------
+ipcMain.handle('settings:get', () => {
+  const s = readSettings();
+  return { hasKey: !!getStoredKey(), model: s.model || 'gemini-2.5-flash', dataDir: dataDir(), version: app.getVersion(), secureStorage: safeStorage.isEncryptionAvailable() };
+});
+
+ipcMain.handle('settings:set', (_e, patch) => {
+  const s = readSettings();
+  if (typeof patch.model === 'string') s.model = patch.model;
+  if (typeof patch.apiKey === 'string') {
+    if (!patch.apiKey) { delete s.apiKey; delete s.apiKeyEnc; }
+    else if (safeStorage.isEncryptionAvailable()) { s.apiKey = safeStorage.encryptString(patch.apiKey).toString('base64'); s.apiKeyEnc = 'safeStorage'; }
+    else { s.apiKey = Buffer.from(patch.apiKey, 'utf8').toString('base64'); s.apiKeyEnc = 'base64'; }
+  }
+  writeSettings(s);
+  return { ok: true, hasKey: !!getStoredKey() };
+});
+
+ipcMain.handle('gemini:generate', async (_e, { model, prompt, imageDataUrl, apiKey }) => {
+  const key = apiKey || getStoredKey();
+  if (!key) throw new Error('未設定 API Key，請先輸入或儲存至本機。');
+  const parts = [{ text: prompt + '\n\n嚴格輸出合法 JSON。' }];
+  if (imageDataUrl) {
+    const [meta, data] = imageDataUrl.split(',');
+    parts.push({ inlineData: { mimeType: meta.split(';')[0].split(':')[1], data } });
+  }
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+  const res = await net.fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+    body: JSON.stringify({ contents: [{ parts }] })
+  });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`API 錯誤 (${res.status}): ${text.slice(0, 800)}`);
+  const data = JSON.parse(text);
+  const raw = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+  const m = raw.match(/\{[\s\S]*\}/);
+  if (!m) throw new Error('無法從模型回應提取合法 JSON。');
+  return JSON.parse(m[0]);
+});
+
+ipcMain.handle('preview:open', (_e, bt, opts) => { currentBT = bt; launchOpts = (opts && typeof opts === 'object') ? opts : {}; openPreviewWindow(); return true; });
+ipcMain.handle('preview:launchOptions', () => { const o = launchOpts; launchOpts = {}; return o; });
+ipcMain.handle('preview:getBT', () => currentBT);
+ipcMain.handle('preview:setBT', (_e, bt) => { currentBT = bt; return true; });
+
+// 沙盒驗證報告 → runs/*.json + evidence.jsonl 雜湊鏈
+ipcMain.handle('runs:save', (_e, report) => {
+  const dir = dataDir();
+  const chainPath = path.join(dir, 'evidence.jsonl');
+  let prevHash = 'GENESIS';
+  if (fs.existsSync(chainPath)) {
+    const lines = fs.readFileSync(chainPath, 'utf8').trim().split('\n').filter(Boolean);
+    if (lines.length) { try { prevHash = JSON.parse(lines[lines.length - 1]).entry_hash; } catch {} }
+  }
+  const stamp = new Date().toISOString().replace(/[:.]/g, '-');
+  const fileName = `run-${stamp}.json`;
+  const body = JSON.stringify(report, null, 2);
+  fs.writeFileSync(path.join(dir, 'runs', fileName), body);
+  const reportHash = crypto.createHash('sha256').update(body).digest('hex');
+  const entry = { ts: new Date().toISOString(), file: `runs/${fileName}`, verdict: report?.summary?.verdict, report_sha256: reportHash, prev_hash: prevHash };
+  entry.entry_hash = crypto.createHash('sha256').update(JSON.stringify(entry)).digest('hex');
+  fs.appendFileSync(chainPath, JSON.stringify(entry) + '\n');
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('sandbox:result', { ...report.summary, file: entry.file, entry_hash: entry.entry_hash });
+  return { file: path.join(dir, 'runs', fileName), entry_hash: entry.entry_hash };
+});
+
+ipcMain.handle('sandbox:notify', (_e, summary) => {
+  if (mainWin && !mainWin.isDestroyed()) mainWin.webContents.send('sandbox:result', summary);
+  return true;
+});
+
+ipcMain.handle('project:save', async (e, project) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showSaveDialog(win, {
+    defaultPath: path.join(dataDir(), 'projects', `gdo-project-${Date.now()}.json`),
+    filters: [{ name: 'GDO 專案', extensions: ['json'] }]
+  });
+  if (r.canceled || !r.filePath) return null;
+  fs.writeFileSync(r.filePath, JSON.stringify(project, null, 2));
+  return r.filePath;
+});
+
+ipcMain.handle('project:load', async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showOpenDialog(win, { defaultPath: path.join(dataDir(), 'projects'), filters: [{ name: 'GDO 專案', extensions: ['json'] }], properties: ['openFile'] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  return JSON.parse(fs.readFileSync(r.filePaths[0], 'utf8'));
+});
+
+ipcMain.handle('data:open', () => shell.openPath(dataDir()));
+
+async function runHeadlessTest() {
+  const log = (...a) => console.log('[GDO_TEST]', ...a);
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const fail = (msg) => { log('FAIL', msg); app.exit(1); };
+  setTimeout(() => fail('timeout (10 min)'), 10 * 60 * 1000).unref();
+  const shot = async (win, name) => {
+    // 隱藏視窗的合成畫面可能停在舊幀 → 先強制重繪再擷取
+    for (let i = 0; i < 4; i++) { win.webContents.invalidate(); await sleep(400); }
+    const img = await win.webContents.capturePage();
+    fs.mkdirSync(TEST_SHOT_DIR, { recursive: true });
+    const f = path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_${name}.png`);
+    fs.writeFileSync(f, img.toPNG());
+    log('screenshot', f);
+  };
+  const waitFor = async (win, expr, timeoutMs) => {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      try { if (await win.webContents.executeJavaScript(expr)) return true; } catch {}
+      await sleep(400);
+    }
+    return false;
+  };
+  try {
+    const errors = [];
+    const watch = (win, tag) => win.webContents.on('console-message', (_e, level, message) => { if (level >= 3) errors.push(`${tag}: ${message}`); });
+    watch(mainWin, 'main');
+    await new Promise((r) => mainWin.webContents.once('did-finish-load', r));
+    await sleep(800);
+    await shot(mainWin, '01_主程式啟動');
+
+    const chainPath = path.join(dataDir(), 'evidence.jsonl');
+    const countLines = () => fs.existsSync(chainPath) ? fs.readFileSync(chainPath, 'utf8').split(/\r?\n/).filter(Boolean) : [];
+    const linesBefore = countLines().length;
+
+    // 主程式：展示模式（填入 Step 1→4、裁決、開啟沙盒並自動播放）
+    await mainWin.webContents.executeJavaScript('runDemoMode()');
+    const t0 = Date.now();
+    while (!previewWin && Date.now() - t0 < 30000) await sleep(200);
+    if (!previewWin) return fail('沙盒視窗沒有開啟');
+    watch(previewWin, 'preview');
+    await shot(mainWin, '02_展示模式裁決通過');
+    if (!(await waitFor(previewWin, 'window.__gdo && window.__gdo.ready === true', 30000))) return fail('沙盒沒有就緒');
+    if (!(await waitFor(previewWin, "window.__gdo.mode === 'run'", 30000))) return fail('沙盒沒有自動播放');
+    await sleep(2500);
+    await shot(previewWin, '03_沙盒自動播放中');
+    if (!(await waitFor(previewWin, "window.__gdo.mode === 'done'", 8 * 60 * 1000))) return fail('排程沒有在時限內結束');
+    await sleep(600);
+    const summary = await previewWin.webContents.executeJavaScript('window.__gdo.report.summary');
+    log('summary', JSON.stringify(summary));
+    await shot(previewWin, '04_沙盒執行完成');
+
+    // 存入證據鏈
+    await previewWin.webContents.executeJavaScript("window.__gdo.switchTab('report'); window.__gdo.saveRun();");
+    if (!(await waitFor(previewWin, 'window.__gdo.lastSave && window.__gdo.lastSave.entry_hash', 15000))) return fail('saveRun 沒有回傳');
+    const saved = await previewWin.webContents.executeJavaScript('window.__gdo.lastSave');
+    log('saved', JSON.stringify(saved));
+    await sleep(500);
+    await shot(previewWin, '05_沙盒報告已存證');
+    const lines = countLines();
+    const last = JSON.parse(lines[lines.length - 1]);
+    const okChain = lines.length === linesBefore + 1 && last.entry_hash === saved.entry_hash;
+    log('evidence.jsonl', `${linesBefore} → ${lines.length} 行`, okChain ? 'OK' : 'MISMATCH');
+    await sleep(500);
+    await mainWin.webContents.executeJavaScript("document.getElementById('sandboxResult').scrollIntoView()");
+    await sleep(400);
+    await shot(mainWin, '06_主程式收到沙盒結果');
+    log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
+    const result = { ok: okChain && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], console_errors: errors };
+    fs.writeFileSync(path.join(TEST_SHOT_DIR, `${TEST_PREFIX}_result.json`), JSON.stringify(result, null, 2));
+    log(result.ok ? 'PASS' : 'FAIL');
+    app.exit(result.ok ? 0 : 1);
+  } catch (e) {
+    fail(e && e.stack || String(e));
+  }
+}
+
+// ---------- 啟動 ----------
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => { if (mainWin) { if (mainWin.isMinimized()) mainWin.restore(); mainWin.focus(); } });
+
+  app.whenReady().then(() => {
+    protocol.handle('app', (req) => {
+      const { pathname } = new URL(req.url);
+      const rel = decodeURIComponent(pathname).replace(/^\/+/, '') || 'index.html';
+      const full = path.normalize(path.join(APP_DIR, rel));
+      if (!full.startsWith(APP_DIR)) return new Response('Forbidden', { status: 403 });
+      return net.fetch(pathToFileURL(full).toString());
+    });
+
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { label: '檔案', submenu: [
+        { label: '開啟資料夾 (報告 / 專案)', click: () => shell.openPath(dataDir()) },
+        { label: '開啟 3D 沙盒', accelerator: 'CmdOrCtrl+P', click: () => openPreviewWindow() },
+        { type: 'separator' }, { role: 'quit', label: '結束' }
+      ]},
+      { label: '檢視', submenu: [
+        { role: 'reload', label: '重新載入' }, { role: 'toggleDevTools', label: '開發者工具' },
+        { type: 'separator' }, { role: 'resetZoom', label: '實際大小' }, { role: 'zoomIn', label: '放大' }, { role: 'zoomOut', label: '縮小' },
+        { type: 'separator' }, { role: 'togglefullscreen', label: '全螢幕' }
+      ]}
+    ]));
+
+    createMainWindow();
+    if (TEST) runHeadlessTest();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createMainWindow(); });
+  });
+
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}
