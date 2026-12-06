@@ -8,10 +8,10 @@
    "target": "shaft_top",
    "lift_m": 0.6457,
    "grasp": "OK",
-   "placement_error_m": 0.0006,
+   "placement_error_m": 0.0005,
    "placed": true,
    "carry_offset_m": 0.0245,
-   "cycle_time_s": 13.19,
+   "cycle_time_s": 12.89,
    "collisions": []
   },
   {
@@ -22,7 +22,7 @@
    "placement_error_m": 0.0001,
    "placed": true,
    "carry_offset_m": 0.0279,
-   "cycle_time_s": 12.05,
+   "cycle_time_s": 11.75,
    "collisions": []
   },
   {
@@ -30,10 +30,10 @@
    "target": "central_t_assembly",
    "lift_m": 0.5455,
    "grasp": "OK",
-   "placement_error_m": 0.007,
+   "placement_error_m": 0.0069,
    "placed": true,
    "carry_offset_m": 0.0311,
-   "cycle_time_s": 12.56,
+   "cycle_time_s": 12.26,
    "collisions": []
   }
  ],
@@ -41,8 +41,8 @@
   "total": 3,
   "success": 3,
   "collisions": 0,
-  "total_time_s": 37.8,
+  "total_time_s": 36.9,
   "verdict": "PASS"
  },
- "wall_s": 32.21
+ "wall_s": 24.12
 }

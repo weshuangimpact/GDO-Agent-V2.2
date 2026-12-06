@@ -1,0 +1,19 @@
+{
+ "a_descend_cases": 632,
+ "still_fail_with_aligned_approach": 621,
+ "pass_with_aligned_approach": 11,
+ "by_target": {
+  "central_t_assembly": [
+   207,
+   197
+  ],
+  "gear_top_left": [
+   253,
+   252
+  ],
+  "shaft_top": [
+   172,
+   172
+  ]
+ }
+}

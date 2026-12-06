@@ -1,0 +1,809 @@
+{
+ "rounds": [
+  {
+   "round": 1,
+   "boxes": 13,
+   "sampled_boxes": 13,
+   "replays": 2100,
+   "failed_points": 634,
+   "per_box": {
+    "gripper_set__close": {
+     "points": 170,
+     "failed": 0
+    },
+    "gripper_set__open": {
+     "points": 170,
+     "failed": 5
+    },
+    "move_approach": {
+     "points": 320,
+     "failed": 142
+    },
+    "move_grasp__central_t_assembly": {
+     "points": 96,
+     "failed": 28
+    },
+    "move_grasp__gear_top_left": {
+     "points": 192,
+     "failed": 110
+    },
+    "move_grasp__shaft_top": {
+     "points": 192,
+     "failed": 72
+    },
+    "move_place__central_t_assembly": {
+     "points": 48,
+     "failed": 0
+    },
+    "move_place__gear_top_left": {
+     "points": 96,
+     "failed": 0
+    },
+    "move_place__shaft_top": {
+     "points": 96,
+     "failed": 0
+    },
+    "move_retreat__central_t_assembly": {
+     "points": 48,
+     "failed": 0
+    },
+    "move_retreat__gear_top_left": {
+     "points": 96,
+     "failed": 0
+    },
+    "move_retreat__shaft_top": {
+     "points": 96,
+     "failed": 0
+    },
+    "move_transport": {
+     "points": 480,
+     "failed": 277
+    }
+   },
+   "split_events": [
+    {
+     "tool": "gripper_set__open",
+     "split_by": "target"
+    },
+    {
+     "tool": "move_approach",
+     "split_by": "target"
+    },
+    {
+     "tool": "move_grasp__gear_top_left",
+     "split_by": "yaw"
+    },
+    {
+     "tool": "move_transport",
+     "split_by": "target"
+    }
+   ],
+   "cuts_in_build": 23,
+   "split": {
+    "move_grasp": [
+     "target"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 2,
+   "boxes": 20,
+   "sampled_boxes": 13,
+   "replays": 1450,
+   "failed_points": 370,
+   "per_box": {
+    "gripper_set__open__central_t_assembly": {
+     "points": 34,
+     "failed": 0
+    },
+    "gripper_set__open__gear_top_left": {
+     "points": 68,
+     "failed": 0
+    },
+    "gripper_set__open__shaft_top": {
+     "points": 68,
+     "failed": 0
+    },
+    "move_approach__central_t_assembly": {
+     "points": 64,
+     "failed": 0
+    },
+    "move_approach__gear_top_left": {
+     "points": 128,
+     "failed": 22
+    },
+    "move_approach__shaft_top": {
+     "points": 128,
+     "failed": 0
+    },
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 17
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 44
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 17
+    },
+    "move_grasp__shaft_top__yaw0": {
+     "points": 192,
+     "failed": 56
+    },
+    "move_transport__central_t_assembly": {
+     "points": 96,
+     "failed": 48
+    },
+    "move_transport__gear_top_left": {
+     "points": 192,
+     "failed": 84
+    },
+    "move_transport__shaft_top": {
+     "points": 192,
+     "failed": 82
+    }
+   },
+   "split_events": [
+    {
+     "tool": "move_approach__gear_top_left",
+     "split_by": "yaw"
+    },
+    {
+     "tool": "move_transport__central_t_assembly",
+     "split_by": "phase"
+    },
+    {
+     "tool": "move_transport__gear_top_left",
+     "split_by": "phase"
+    },
+    {
+     "tool": "move_transport__shaft_top",
+     "split_by": "phase"
+    }
+   ],
+   "cuts_in_build": 32,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target"
+    ],
+    "move_transport": [
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 3,
+   "boxes": 24,
+   "sampled_boxes": 14,
+   "replays": 1240,
+   "failed_points": 83,
+   "per_box": {
+    "move_approach__central_t_assembly__yaw90": {
+     "points": 64,
+     "failed": 0
+    },
+    "move_approach__gear_top_left__yaw0": {
+     "points": 64,
+     "failed": 0
+    },
+    "move_approach__gear_top_left__yaw30": {
+     "points": 64,
+     "failed": 0
+    },
+    "move_approach__shaft_top__yaw0": {
+     "points": 128,
+     "failed": 0
+    },
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 13
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 28
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 16
+    },
+    "move_grasp__shaft_top__yaw0": {
+     "points": 192,
+     "failed": 26
+    },
+    "move_transport__carry__central_t_assembly": {
+     "points": 40,
+     "failed": 0
+    },
+    "move_transport__carry__gear_top_left": {
+     "points": 80,
+     "failed": 0
+    },
+    "move_transport__carry__shaft_top": {
+     "points": 80,
+     "failed": 0
+    },
+    "move_transport__lift__central_t_assembly": {
+     "points": 48,
+     "failed": 0
+    },
+    "move_transport__lift__gear_top_left": {
+     "points": 96,
+     "failed": 0
+    },
+    "move_transport__lift__shaft_top": {
+     "points": 96,
+     "failed": 0
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 41,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 4,
+   "boxes": 24,
+   "sampled_boxes": 4,
+   "replays": 480,
+   "failed_points": 52,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 28
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 16
+    },
+    "move_grasp__shaft_top__yaw0": {
+     "points": 192,
+     "failed": 0
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 48,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 5,
+   "boxes": 24,
+   "sampled_boxes": 3,
+   "replays": 288,
+   "failed_points": 44,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 28
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 8
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 53,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 6,
+   "boxes": 24,
+   "sampled_boxes": 3,
+   "replays": 288,
+   "failed_points": 24,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 8
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 57,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 7,
+   "boxes": 24,
+   "sampled_boxes": 3,
+   "replays": 288,
+   "failed_points": 16,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw30": {
+     "points": 96,
+     "failed": 0
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 62,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 8,
+   "boxes": 24,
+   "sampled_boxes": 2,
+   "replays": 192,
+   "failed_points": 11,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 7
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 4
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 65,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 9,
+   "boxes": 24,
+   "sampled_boxes": 2,
+   "replays": 192,
+   "failed_points": 12,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 4
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 69,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 10,
+   "boxes": 24,
+   "sampled_boxes": 2,
+   "replays": 192,
+   "failed_points": 11,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 7
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 4
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 71,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 11,
+   "boxes": 24,
+   "sampled_boxes": 2,
+   "replays": 192,
+   "failed_points": 7,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 7
+    },
+    "move_grasp__gear_top_left__yaw0": {
+     "points": 96,
+     "failed": 0
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 75,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 12,
+   "boxes": 24,
+   "sampled_boxes": 1,
+   "replays": 96,
+   "failed_points": 7,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 7
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 78,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 13,
+   "boxes": 24,
+   "sampled_boxes": 1,
+   "replays": 96,
+   "failed_points": 7,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 7
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 81,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 14,
+   "boxes": 24,
+   "sampled_boxes": 1,
+   "replays": 96,
+   "failed_points": 8,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 8
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 83,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  },
+  {
+   "round": 15,
+   "boxes": 24,
+   "sampled_boxes": 1,
+   "replays": 96,
+   "failed_points": 0,
+   "per_box": {
+    "move_grasp__central_t_assembly__yaw90": {
+     "points": 96,
+     "failed": 0
+    }
+   },
+   "split_events": [],
+   "cuts_in_build": 85,
+   "split": {
+    "move_grasp": [
+     "target",
+     "yaw"
+    ],
+    "move_place": [
+     "target"
+    ],
+    "move_retreat": [
+     "target"
+    ],
+    "gripper_set__open": [
+     "target"
+    ],
+    "move_approach": [
+     "target",
+     "yaw"
+    ],
+    "move_transport": [
+     "phase",
+     "target"
+    ]
+   },
+   "fresh_check_all_boxes": false
+  }
+ ]
+}

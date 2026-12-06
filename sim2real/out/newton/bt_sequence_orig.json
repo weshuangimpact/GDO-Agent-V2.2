@@ -8,10 +8,10 @@
    "target": "shaft_top",
    "lift_m": 0.6457,
    "grasp": "OK",
-   "placement_error_m": 0.0006,
+   "placement_error_m": 0.0005,
    "placed": true,
    "carry_offset_m": 0.0245,
-   "cycle_time_s": 13.19,
+   "cycle_time_s": 12.89,
    "collisions": []
   },
   {
@@ -21,10 +21,10 @@
    "grasp": "MISS",
    "placed": false,
    "reason": "物件未跟隨上升（Δz=-0.002 m）",
-   "cycle_time_s": 7.37,
+   "cycle_time_s": 7.07,
    "collisions": [
     {
-     "t": 17.188,
+     "t": 16.888,
      "task_target": "gear_top_left",
      "with": "bin_floor",
      "phase": "descend"
@@ -36,8 +36,8 @@
   "total": 2,
   "success": 1,
   "collisions": 1,
-  "total_time_s": 20.56,
+  "total_time_s": 19.96,
   "verdict": "FAIL"
  },
- "wall_s": 38.65
+ "wall_s": 15.57
 }

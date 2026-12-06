@@ -1,24 +1,25 @@
 {
- "evidence_file": "C:\\agent\\gdo\\sim2real\\evidence_mvp\\s20261202T153957-317847de.json",
+ "evidence_file": "C:\\agent\\gdo\\sim2real\\evidence_mvp\\s20261203T102010-9a0a184c.json",
  "changed": {
-  "offset": 65889,
+  "rule_id": "r200.move_transport__carry__central_t_assembly.speed_limit_mps",
+  "offset": 101597,
   "from": "7",
   "to": "9",
-  "rulepack": "rp-gdo-robot.v2.0.0.json",
-  "context": "  \"min\": 0.186,      \"max\": 0.799     } "
+  "rulepack": "rp-gdo-robot.v3.0.0.json",
+  "context": "  \"min\": 0.434,      \"max\": 0.799     } "
  },
  "original": {
   "returncode": 0,
   "status": "PASS"
  },
- "tampered_rulepack": "C:\\agent\\gdo\\sim2real\\out\\mvp\\tamper\\rp-gdo-robot.v2.0.0.tampered.json",
+ "tampered_rulepack": "C:\\agent\\gdo\\sim2real\\out\\mvp\\tamper\\rp-gdo-robot.v3.0.0.tampered.json",
  "returncode": 1,
  "status": "FAIL",
- "reason": "FAIL  session=s20261202T153957-317847de  decision=ALLOW / [FAIL] rulepack_hash / {\"expected_in_evidence\": \"7adff96fb700f50d437a46fed24dd71a1927197adc4c4250a72f513db25ea11c\", \"computed_from_file\": \"93d8b75ce5b0633dba6fd6190352c5b65364fae878c48f964e5decb31392bcf0\", \"message\": \"rulepack hash mismatch: the supplied rulepack is not the bound version\"} / [FAIL] verdict_replay",
+ "reason": "FAIL  session=s20261203T102010-9a0a184c  decision=ALLOW / [FAIL] rulepack_hash / {\"expected_in_evidence\": \"ad755921f0a0a5c9d74c8698b73c519751b529a5ca5ece3e8ce92d3d37909958\", \"computed_from_file\": \"f51ade4d48d02b57690a4f109633f51639f2532e718e75e68768ee32f6bc7bec\", \"message\": \"rulepack hash mismatch: the supplied rulepack is not the bound version\"} / [FAIL] verdict_replay",
  "reason_short": "規則包雜湊不符",
  "output_tail": [
   "  [FAIL] rulepack_hash",
-  "         {\"expected_in_evidence\": \"7adff96fb700f50d437a46fed24dd71a1927197adc4c4250a72f513db25ea11c\", \"computed_from_file\": \"93d8b75ce5b0633dba6fd6190352c5b65364fae878c48f964e5decb31392bcf0\", \"message\": \"rulepack hash mismatch: the supplied rulepack is not the bound version\"}",
+  "         {\"expected_in_evidence\": \"ad755921f0a0a5c9d74c8698b73c519751b529a5ca5ece3e8ce92d3d37909958\", \"computed_from_file\": \"f51ade4d48d02b57690a4f109633f51639f2532e718e75e68768ee32f6bc7bec\", \"message\": \"rulepack hash mismatch: the supplied rulepack is not the bound version\"}",
   "  [ok  ] rulepack_id_version",
   "  [ok  ] engine_version",
   "  [ok  ] event_chain",
@@ -28,7 +29,7 @@
   "  [FAIL] verdict_replay",
   "         [\"rulepack.hash\"]",
   "  [FAIL] digest",
-  "         {\"stored\": \"dec4c7835b52da0c80c43f2eeecfc1a5082b6e9db3728dcad33da83b76bf9a8b\", \"recomputed\": \"0d86fe551c58a196087e2a4719afda9325cb923ecf88e7646bb907ae6857a8f2\"}",
+  "         {\"stored\": \"01c9c9179b29873c682bc9022edf392013444781cd018a5b6be40cf877c3c0f8\", \"recomputed\": \"c0ab9c834c3659144e97ed8b092f96f2d3bd74f1f5438647a6de9368ae3a27d9\"}",
   "  [ok  ] routing_replay",
   "  [ok  ] bundle_hash",
   "  [ok  ] signature",

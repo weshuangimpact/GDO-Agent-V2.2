@@ -1,6 +1,6 @@
 {
  "gdo_sandbox": "5.0",
- "generated_at": "2026-12-02T14:56:14.073Z",
+ "generated_at": "2026-12-03T10:23:31.233Z",
  "bt": {
   "_demo": {
    "title": "展示 1：標準三件夾取（PASS）",
@@ -91,7 +91,7 @@
    "grasp": "OK",
    "placed": true,
    "placement_error_m": 0.0007,
-   "cycle_time_s": 11.958,
+   "cycle_time_s": 11.967,
    "collisions": []
   },
   {
@@ -117,7 +117,7 @@
   "total": 3,
   "success": 3,
   "collisions": 0,
-  "total_time_s": 36.66,
+  "total_time_s": 36.67,
   "verdict": "PASS"
  },
  "goal": null,

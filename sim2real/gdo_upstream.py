@@ -13,6 +13,8 @@ Scenarios:
   deny_speed                  -> bt_pass task 2 carry speed set to 1.5 m/s
   deny_unknown                -> a non-allowlisted command move_j_direct inserted after bt_pass task 1
   deny_attitude               -> bt_pass task 2 descend (move_grasp) tilted: ry_deg = 25 (milestone 14)
+  deny_combo                  -> bt_pass: one command replaced by a parameter combination that fails alone in MuJoCo; every parameter is inside
+                                 the v2 ranges, the combination is outside the v3 box (rulepack_meta/deny_combo.json, milestone 15)
 Start: uvicorn gdo_upstream:app --host 127.0.0.1 --port 8790 (cwd = sim2real; see mvp_stack.ps1)
 """
 from __future__ import annotations
@@ -68,6 +70,9 @@ def scenario(name: str) -> list[dict]:
         k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'descend'); cs[k]['tcp_z_m'] = 0.0
     elif name == 'deny_attitude':
         k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'descend'); cs[k]['ry_deg'] = 25.0
+    elif name == 'deny_combo':
+        cb = json.load(open(os.path.join(HERE, 'rulepack_meta', 'deny_combo.json'), encoding='utf-8'))
+        k = next(i for i, c in enumerate(cs) if c['task'] == cb['task'] and c['phase'] == cb['phase']); cs[k].update(cb['values'])
     elif name == 'deny_speed':
         k = next(i for i, c in enumerate(cs) if c['task'] == 2 and c['phase'] == 'carry'); cs[k]['speed_limit_mps'] = 1.5
     elif name == 'deny_unknown':

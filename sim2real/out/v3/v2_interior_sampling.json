@@ -1,0 +1,5117 @@
+{
+ "split": [
+  "move_grasp",
+  "move_place",
+  "move_retreat"
+ ],
+ "per_box": {
+  "gripper_set__close": {
+   "points": 170,
+   "failed": 0
+  },
+  "gripper_set__open": {
+   "points": 170,
+   "failed": 4
+  },
+  "move_approach": {
+   "points": 320,
+   "failed": 134
+  },
+  "move_grasp__central_t_assembly": {
+   "points": 96,
+   "failed": 39
+  },
+  "move_grasp__gear_top_left": {
+   "points": 192,
+   "failed": 150
+  },
+  "move_grasp__shaft_top": {
+   "points": 192,
+   "failed": 100
+  },
+  "move_place__central_t_assembly": {
+   "points": 48,
+   "failed": 0
+  },
+  "move_place__gear_top_left": {
+   "points": 96,
+   "failed": 0
+  },
+  "move_place__shaft_top": {
+   "points": 96,
+   "failed": 0
+  },
+  "move_retreat__central_t_assembly": {
+   "points": 48,
+   "failed": 0
+  },
+  "move_retreat__gear_top_left": {
+   "points": 96,
+   "failed": 0
+  },
+  "move_retreat__shaft_top": {
+   "points": 96,
+   "failed": 0
+  },
+  "move_transport": {
+   "points": 480,
+   "failed": 279
+  }
+ },
+ "points": 2100,
+ "failed": 706,
+ "failures": [
+  {
+   "key": [
+    "gripper_set__open",
+    "bt_pass",
+    3,
+    "release",
+    0
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "gripper_set__open",
+    "bt_pass",
+    3,
+    "release",
+    15
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "gripper_set__open",
+    "bt_pass",
+    3,
+    "release",
+    24
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "gripper_set__open",
+    "bt_pass",
+    3,
+    "release",
+    27
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    0
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    1
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    2
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    3
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    4
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    5
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    6
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    7
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    8
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    10
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    32
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    36
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    37
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n",
+      "bin_floor",
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    39
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    41
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    44
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    46
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    48
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    51
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    52
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    53
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    54
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    56
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    57
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    58
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    62
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    1,
+    "approach",
+    63
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    1
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    3
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    16
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    17
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    18
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    19
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    20
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    21
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    22
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    23
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    24
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    25
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    26
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    27
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    33
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    35
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    36
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    38
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    42
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    44
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    45
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    46
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left",
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    50
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    51
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    2,
+    "approach",
+    61
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "spring_top_left"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    16
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    18
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_pass",
+    3,
+    "approach",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    0
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    1
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    2
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    3
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    4
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    5
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    6
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    7
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    8
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    10
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    32
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    36
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    37
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n",
+      "bin_floor",
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    39
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    41
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    44
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    46
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    48
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    51
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    52
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    53
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    54
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    56
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    57
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    58
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    62
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    1,
+    "approach",
+    63
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     false,
+     [
+      "bin_wall_n",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    1
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    3
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    32
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    37
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    44
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    46
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    51
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    58
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_approach",
+    "bt_sequence",
+    2,
+    "approach",
+    63
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_n"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    0
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    2
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    8
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    10
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    20
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    22
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    24
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    25
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    26
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    27
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    28
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    29
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    30
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    31
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    40
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    42
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    44
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    46
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    54
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    56
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    58
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    60
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    62
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    66
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    68
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    70
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    73
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    78
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    86
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    87
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    88
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    90
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__central_t_assembly",
+    "bt_pass",
+    3,
+    "descend",
+    91
+   ],
+   "kind": "lhs",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    0
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    1
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    2
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    3
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    4
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    5
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    6
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    7
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    8
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    9
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    10
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    11
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "spring_top_left",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    12
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    13
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    14
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    15
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    16
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    17
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    18
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_floor"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    19
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [
+      "bin_wall_w",
+      "bin_floor",
+      "spring_top_left"
+     ],
+     "MISS"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    20
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    21
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [
+      "bin_wall_w",
+      "bin_floor",
+      "bin_wall_n"
+     ],
+     "OK"
+    ]
+   ]
+  },
+  {
+   "key": [
+    "move_grasp__gear_top_left",
+    "bt_pass",
+    2,
+    "descend",
+    22
+   ],
+   "kind": "corner",
+   "detail": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  }
+ ]
+}

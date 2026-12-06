@@ -1,5 +1,6 @@
-# 達明機器人 TMflow Simulator 詢問信（定稿，可直接寄出）
+# 達明機器人 TMflow Simulator 詢問信（定稿；目前為內部試跑，暫不寄出）
 
+> 依 `GDO_TASK_RULEPACK_V3.md` 第 4 項：內部試跑階段不對外詢問，列為待辦（PROGRESS.md、SIM2REAL_RESEARCH.md 13.10），等對外階段再寄。
 > 由 Wes 自行寄送；agent 沒有寄出、沒有註冊或登入任何帳號。
 > 公開資訊查核與來源見 `TM_inquiry.md` Part 1（2026-12-02 查核）。
 > 寄送對象建議：達明機器人官網聯絡表單或業務窗口（官網 https://www.tm-robot.com/ 。公開頁面查不到專責 Simulator 的電子郵件，請 Wes 依實際窗口填入收件人）。

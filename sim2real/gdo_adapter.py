@@ -12,7 +12,7 @@ Usage: python gdo_adapter.py --scenario bt_pass [--no-robot]   (mvp_stack.ps1 st
 """
 from __future__ import annotations
 
-import argparse, json, math, os, subprocess, sys, time
+import argparse, glob, json, math, os, subprocess, sys, time
 import httpx
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +24,7 @@ CONTAINER = 'gdo-ursim'
 
 
 def split_tool(name):
-    """Tool name format (milestone 14): <group> or <group>__<target>; the group decides the URScript (move_* -> movel, gripper_set -> DO0)"""
+    """Tool name format (milestone 14/15): <group>[__<phase>][__<target>] (gripper_set__close / gripper_set__open[__<target>]); the group decides the URScript (move_* -> movel, gripper_set -> DO0)"""
     return name.split('__', 1)[0], None
 
 
@@ -117,7 +117,7 @@ def main():
     if all_allow and not a.no_robot:
         run = execute(cmds, prefix=f'gdo_{sid[:8]}')
     after = None if a.no_robot else ursim_program_starts()
-    rp_path = os.path.join(st['rulepack_dir'], 'rp-gdo-robot.v2.0.0.json')
+    rp_path = sorted(glob.glob(os.path.join(st['rulepack_dir'], 'rp-gdo-robot.v*.json')))[-1]   # milestone 15: the one rulepack in RULEPACK_DIR (older versions are archived)
     vf = verify(ev_path, rp_path)
     rep = {
         'format': 'gdo.mvp_adjudicated_run/1', 'scenario': a.scenario, 'session_id': sid, 'evidence_file': ev_path,

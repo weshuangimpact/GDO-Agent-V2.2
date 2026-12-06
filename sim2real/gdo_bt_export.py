@@ -163,11 +163,22 @@ def rpy_deg_to_quat(rx, ry, rz):
 
 def tool_name(c, split=()):
     """MVP tool 名稱＝指令群組；SOP 拆分（覆蓋率不足時拆成多個 id）：
-    gripper_set 一律依模式拆成 gripper_set__close／gripper_set__open（閉合：寬度 0＋夾持力；張開：開口＋力 0，兩群數值不重疊）；
-    Sim-to-Rule 判定需依物件拆分的群組（split）再加 __<target>"""
-    if c['cmd'] == 'gripper_set':
-        return 'gripper_set__close' if c['gripper_width_m'] < GRIP_CLOSE_BELOW_M else 'gripper_set__open'
-    return f"{c['cmd']}__{c['target']}" if c['cmd'] in split else c['cmd']
+    gripper_set 一律依模式拆成 gripper_set__close／gripper_set__open（閉合：寬度 0＋夾持力；張開：開口＋力 0，兩群數值不重疊）。
+    split：
+      - list／tuple（里程碑 14 v2 格式）：列出的群組加 __<target>
+      - dict（里程碑 15 v3 格式）：{基本名稱: [鍵, ...]}，鍵為 'phase'、'target' 或 'yaw'，依序加 __<值>（yaw：rz_deg 四捨五入到 15° 的倍數，例 yaw30）；
+        基本名稱為群組名稱或 gripper_set__close／gripper_set__open。例：move_transport → ['phase', 'target'] → move_transport__lift__shaft_top"""
+    base = c['cmd']
+    if base == 'gripper_set':
+        base = 'gripper_set__close' if c['gripper_width_m'] < GRIP_CLOSE_BELOW_M else 'gripper_set__open'
+    if isinstance(split, dict):
+        keys = split.get(base) or split.get(c['cmd']) or []
+    else:
+        keys = ['target'] if (base in split or c['cmd'] in split) else []
+    def val(k):
+        if k == 'yaw': return f"yaw{int(round(c['rz_deg'] / 15.0) * 15)}"   # same object, different nominal yaw (e.g. gear_top_left 0 deg in bt_pass, 30 deg in bt_sequence)
+        return str(c[k])
+    return '__'.join([base] + [val(k) for k in keys])
 
 
 def export_commands(bt, name):

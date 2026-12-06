@@ -1,0 +1,55 @@
+{
+ "format": "gdo.mvp_adjudicated_run/1",
+ "scenario": "deny_combo",
+ "session_id": "s20261203T102154-a84d3a04",
+ "evidence_file": "C:\\agent\\gdo\\sim2real\\evidence_mvp\\s20261203T102154-a84d3a04.json",
+ "adjudicator": "中介層裁決MVP（P3 軟體實施例，展示用代替 SVG 硬體；正式落地為 SVG 硬體）",
+ "rulepack": {
+  "rulepack_id": "rp-gdo-robot",
+  "version": "3.0.0",
+  "hash": "ad755921f0a0a5c9d74c8698b73c519751b529a5ca5ece3e8ce92d3d37909958"
+ },
+ "decision": "ALLOW",
+ "tool_calls_proposed": 24,
+ "allow": 23,
+ "deny": 1,
+ "denied": [
+  {
+   "index": 17,
+   "name": "move_grasp__central_t_assembly__yaw90",
+   "rule_id": "r200.move_grasp__central_t_assembly__yaw90.tcp_x_m",
+   "reason": "tcp_x_m=-0.0097 < min -0.001724"
+  }
+ ],
+ "adapter_policy": "any DENY in the session -> execute none",
+ "executed": false,
+ "robot": "URSim e-series (UR10e, Docker)",
+ "ursim_log_before": {
+  "count": 42,
+  "last": "2026-12-03_11:21:40:91333 00:01:56:602 INFO    - Starting program: gdo_s2026120_17"
+ },
+ "ursim_log_after": {
+  "count": 42,
+  "last": "2026-12-03_11:21:40:91333 00:01:56:602 INFO    - Starting program: gdo_s2026120_17"
+ },
+ "ursim_programs_received": 0,
+ "verify": {
+  "status": "PASS",
+  "returncode": 0,
+  "output_tail": [
+   "  [ok  ] rulepack_id_version",
+   "  [ok  ] engine_version",
+   "  [ok  ] event_chain",
+   "  [ok  ] chain_tail",
+   "  [ok  ] archive_boundary",
+   "  [ok  ] post_seal_audit_chain",
+   "  [ok  ] verdict_replay",
+   "  [ok  ] digest",
+   "  [ok  ] routing_replay",
+   "  [ok  ] bundle_hash",
+   "  [ok  ] signature",
+   "  signature: valid  public_key_id=109d13f215ee6483  source_verified=True"
+  ]
+ },
+ "run": null
+}

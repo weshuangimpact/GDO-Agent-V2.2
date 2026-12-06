@@ -6,12 +6,12 @@
   {
    "index": 0,
    "target": "shaft_top",
-   "lift_m": 0.6421,
+   "lift_m": 0.642,
    "grasp": "OK",
    "placement_error_m": 0.0,
    "placed": true,
    "carry_offset_m": 0.0133,
-   "cycle_time_s": 12.23,
+   "cycle_time_s": 11.93,
    "collisions": [
     {
      "t": 3.066,
@@ -35,7 +35,7 @@
    "placement_error_m": 0.0103,
    "placed": true,
    "carry_offset_m": 0.0183,
-   "cycle_time_s": 13.32,
+   "cycle_time_s": 13.02,
    "collisions": []
   },
   {
@@ -46,7 +46,7 @@
    "placement_error_m": 0.0107,
    "placed": true,
    "carry_offset_m": 0.0321,
-   "cycle_time_s": 12.69,
+   "cycle_time_s": 12.39,
    "collisions": []
   }
  ],
@@ -54,8 +54,8 @@
   "total": 3,
   "success": 3,
   "collisions": 2,
-  "total_time_s": 38.24,
+  "total_time_s": 37.34,
   "verdict": "FAIL"
  },
- "wall_s": 34.45
+ "wall_s": 30.56
 }

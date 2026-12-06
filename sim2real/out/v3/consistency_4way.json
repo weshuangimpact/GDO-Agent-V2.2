@@ -1,0 +1,135 @@
+{
+ "all_consistent": true,
+ "rows": [
+  {
+   "bt": "bt_pass",
+   "task": 1,
+   "target": "shaft_top",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_pass",
+   "task": 2,
+   "target": "gear_top_left",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_pass",
+   "task": 3,
+   "target": "central_t_assembly",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_grasp_miss",
+   "task": 1,
+   "target": "shaft_top",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_grasp_miss",
+   "task": 2,
+   "target": "gear_top_left",
+   "precheck_ok": false,
+   "sandbox": "MISS",
+   "mujoco": "MISS",
+   "newton": "MISS",
+   "agree": true
+  },
+  {
+   "bt": "bt_grasp_miss",
+   "task": 3,
+   "target": "central_t_assembly",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_collision",
+   "task": 1,
+   "target": "shaft_top",
+   "precheck_ok": false,
+   "sandbox": "OK 碰撞1",
+   "mujoco": "OK 碰撞2",
+   "newton": "OK 碰撞2",
+   "agree": true
+  },
+  {
+   "bt": "bt_collision",
+   "task": 2,
+   "target": "gear_top_right",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_collision",
+   "task": 3,
+   "target": "central_t_assembly",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_sequence",
+   "task": 1,
+   "target": "shaft_top",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_sequence",
+   "task": 2,
+   "target": "gear_top_left",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_sequence_orig",
+   "task": 1,
+   "target": "shaft_top",
+   "precheck_ok": true,
+   "sandbox": "OK",
+   "mujoco": "OK",
+   "newton": "OK",
+   "agree": true
+  },
+  {
+   "bt": "bt_sequence_orig",
+   "task": 2,
+   "target": "gear_top_left",
+   "precheck_ok": false,
+   "sandbox": "MISS",
+   "mujoco": "MISS 碰撞1",
+   "newton": "MISS 碰撞1",
+   "agree": true
+  }
+ ]
+}

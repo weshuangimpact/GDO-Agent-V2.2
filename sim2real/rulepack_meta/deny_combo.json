@@ -1,0 +1,31 @@
+{
+ "source": "N:bt_pass#s001 task 3 descend (N_train)",
+ "task": 3,
+ "phase": "descend",
+ "target": "central_t_assembly",
+ "cause_in_sweep": "物件未跟隨上升（Δz=-0.000 m）",
+ "fails_alone_in_mujoco_replay": true,
+ "values": {
+  "tcp_x_m": -0.0097,
+  "tcp_y_m": -0.0003,
+  "tcp_z_m": 0.1626,
+  "rx_deg": 0.0,
+  "ry_deg": 0.0,
+  "rz_deg": 92.34,
+  "speed_limit_mps": 0.202,
+  "ang_speed_limit_radps": 1.6,
+  "gripper_width_m": 0.3712,
+  "gripper_force_limit_n": 0.0
+ },
+ "v2_tool": "move_grasp__central_t_assembly",
+ "v2": "inside the v2 box (every parameter within the v2 ranges)",
+ "v3_tool": "move_grasp__central_t_assembly__yaw90",
+ "v3_outside_params": [
+  "tcp_x_m",
+  "tcp_z_m",
+  "rz_deg",
+  "speed_limit_mps",
+  "gripper_width_m"
+ ],
+ "candidates": 233
+}

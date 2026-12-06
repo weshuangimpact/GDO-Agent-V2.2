@@ -257,7 +257,7 @@ ipcMain.handle('mvp:status', () => {
   const runs = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } })
     .filter((x) => x && x.format === 'gdo.mvp_adjudicated_run/1');
   if (!runs.length) return { available: false, reason: '尚無裁決結果' };
-  const order = ['bt_pass', 'bt_sequence', 'deny_z_low', 'deny_speed', 'deny_unknown', 'deny_attitude'];
+  const order = ['bt_pass', 'bt_sequence', 'deny_z_low', 'deny_speed', 'deny_unknown', 'deny_attitude', 'deny_combo'];
   runs.sort((a, b) => (order.indexOf(a.scenario) + 99) % 99 - (order.indexOf(b.scenario) + 99) % 99);
   let tamper = null;
   const tp = path.join(dir, 'tamper_check.json');
@@ -268,6 +268,18 @@ ipcMain.handle('mvp:status', () => {
   if (fs.existsSync(pp)) {
     try {
       const p = JSON.parse(fs.readFileSync(pp, 'utf8')), c = p.coverage || {}, g = p.groups || {};
+      if (p.v1_v2_v3) {   // 里程碑 15：規則包 v3（盒內失敗指令 0、盒內抽樣驗證、失敗歸因）
+        const v3 = p.v1_v2_v3.v3, v2 = p.v1_v2_v3.v2, L = v3.leak, L2 = v2.leak, cls = (p.attribution && p.attribution.summary && p.attribution.summary.by_set) || {};
+        const sum = (o, k) => ['train', 'validation', 'test'].reduce((n, x) => n + ((o[x] || {})[k] || 0), 0);
+        const cnt = (k) => ['train', 'validation', 'test'].reduce((n, x) => n + ((cls[x] || {})[k] || 0), 0);
+        rpInfo = { ver: 3, tools: v3.boxes, rules: v3.rules, falseAllow: v3.single_param_false_allow,
+          split: Object.entries((p.boxes && p.boxes.split) || {}).map(([k, v]) => `${k}（${v.map((x) => ({ phase: '階段', target: '物件', yaw: '偏航' })[x] || x).join('＋')}）`),
+          aInside: `${sum(L, 'a_inside')}/${sum(L, 'a_commands')}`, aInsideV2: `${sum(L2, 'a_inside')}/${sum(L2, 'a_commands')}`,
+          aParts: ['train', 'validation', 'test'].map((x) => `${(L[x] || {}).a_inside || 0}/${(L[x] || {}).a_commands || 0}`),
+          sampling: `${v3.interior_sampling.failed}/${v3.interior_sampling.points}`, samplingV2: v2.interior_sampling ? `${v2.interior_sampling.failed}/${v2.interior_sampling.points}` : null,
+          valFB: v3.false_block_wide.rate, valFB_b: v3.false_block_narrow.rate, testFB: v3.false_block_test.rate, v2FB: v2.false_block_wide.rate, v2FB_b: v2.false_block_narrow.rate,
+          nominalFB: v3.nominal_false_block, clsA: cnt('a'), clsB: cnt('b1') + cnt('b2') };
+      } else
       rpInfo = { groups: (g.phase_to_group ? new Set(Object.values(g.phase_to_group)).size : null), split: g.split_groups || [], tools: Object.keys(p.bounds || {}).length,
         rules: p.v1_vs_v2 && p.v1_vs_v2.v2 ? p.v1_vs_v2.v2.rules : null, falseAllow: `${c.false_allow}/${c.violation_commands}`,
         simFailAllowed: `${(c.sim_failure_allowed_train || 0) + (c.sim_failure_allowed_validation || 0)}/${(c.sim_failure_commands_train || 0) + (c.sim_failure_commands_validation || 0)}`,
@@ -431,9 +443,9 @@ async function runHeadlessTest() {
     await sleep(800);
     const mvp = await mainWin.webContents.executeJavaScript("document.getElementById('mvpBody').innerText.slice(0, 900)");
     log('落地裁決面板', JSON.stringify(mvp));
-    // 里程碑 14：面板須顯示規則包 v2、指令群組數與姿態越界序列（若裁決結果存在）
-    const okMvp = !fs.existsSync(path.join(simCfg().simDir, 'rulepack_meta', 'rp-gdo-robot.provenance.json')) || (mvp.includes('v2.0.0') && mvp.includes('指令群組') && mvp.includes('deny_attitude'));
-    log('規則包 v2 面板', okMvp);
+    // 里程碑 15：面板須顯示規則包 v3、「盒內失敗指令 0」與單一指令參數組合越界序列（若裁決結果存在）
+    const okMvp = !fs.existsSync(path.join(simCfg().simDir, 'rulepack_meta', 'rp-gdo-robot.provenance.json')) || (mvp.includes('v3.0.0') && mvp.includes('盒內失敗指令 0') && mvp.includes('deny_combo'));
+    log('規則包 v3 面板', okMvp);
     await shot(mainWin, '08_落地裁決面板');
     log('console errors', errors.length, JSON.stringify(errors.slice(0, 5)));
     const result = { ok: okGoal && okSeq && okChain && okExtra && okGov && okRename && okSim && okMvp && errors.length === 0 && summary.verdict === 'PASS', summary, saved, evidence_lines: [linesBefore, lines.length], static_check: extra.sc, replay: extra.replay, governance: gov, bt_sequence: { menus, gov: seqGov, ...seqRun }, goal: { A: goalA.summary_goal, B: goalB, demoTag }, step5_rename: rename, sim_backends: Object.fromEntries(Object.entries(sim.backends).map(([k, v]) => [k, v.available ? v.version : v.reason])), mujoco_recheck: simRes, mvp_panel: mvp, console_errors: errors };

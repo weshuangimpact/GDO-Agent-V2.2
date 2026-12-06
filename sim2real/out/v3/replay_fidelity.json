@@ -1,0 +1,34 @@
+{
+ "runs": 120,
+ "verdict_agree": 119,
+ "task_outcome_agree": "298/301",
+ "disagree": [
+  {
+   "run": "N:bt_pass#s214",
+   "bt_runner": "PASS",
+   "replay": "FAIL",
+   "fail_tasks": [],
+   "replay_tasks": [
+    [
+     "shaft_top",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "gear_top_left",
+     true,
+     [],
+     "OK"
+    ],
+    [
+     "central_t_assembly",
+     false,
+     [],
+     "OK"
+    ]
+   ]
+  }
+ ],
+ "pass_runs": 67
+}

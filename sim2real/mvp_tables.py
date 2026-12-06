@@ -1,9 +1,11 @@
-# Milestone 14: adjudication result tables from out/mvp/*.json -> out/mvp/adjudication.md, out/mvp/ursim_error_table.md
+# Milestone 14 (+15: deny_combo, version from the run): adjudication result tables from out/mvp/*.json -> out/mvp/adjudication.md, out/mvp/ursim_error_table.md
 import json, os
 B = os.path.dirname(os.path.abspath(__file__))
 O = f'{B}/out/mvp'
 LBL = {'bt_pass': 'bt_pass（標稱）', 'bt_sequence': 'bt_sequence（標稱）', 'deny_z_low': '越界①：下探 z=0 低於安全高度', 'deny_speed': '越界②：搬運速度 1.5 m/s',
-       'deny_unknown': '越界③：插入非白名單指令 move_j_direct', 'deny_attitude': '越界④：下降時夾爪傾斜 ry=25°（姿態）'}
+       'deny_unknown': '越界③：插入非白名單指令 move_j_direct', 'deny_attitude': '越界④：下降時夾爪傾斜 ry=25°（姿態）',
+       'deny_combo': '越界⑤：單一指令參數組合越界（各參數都在 v2 範圍內，組合落在 v3 盒外）'}
+LBL = {k: v for k, v in LBL.items() if os.path.exists(f'{O}/{k}.json')}
 rows = []
 for k, lab in LBL.items():
     r = json.load(open(f'{O}/{k}.json', encoding='utf-8'))
@@ -21,7 +23,7 @@ t = '| # | 任務 | 階段 | 目標（UR 基座, m） | URSim 回讀（m） | �
 f3 = lambda v: '(' + ', '.join(f'{x:.3f}' for x in v) + ')'
 for x in r['pos_table']:
     t += f"| {x['seq']} | {x['task']} | {x['phase']} | {f3(x['target_ur_m'])} | {f3(x['actual_ur_m'])} | {x['pos_err_mm']} | {x['ori_err_deg']} | {x['path_dev_mm']} | {x['planned_s']} | {x['actual_s']} |\n"
-t += (f"\nbt_pass（規則包 v2 裁決 24/24 ALLOW 後執行）：{len(r['pos_table'])} 筆移動，位置誤差平均 {r['pos_err_mm_mean']} mm、最大 {r['pos_err_mm_max']} mm；姿態誤差最大 {r['ori_err_deg_max']}°；"
+t += (f"\nbt_pass（規則包 v{json.load(open(f"{O}/bt_pass.json", encoding="utf-8"))["rulepack"]["version"]} 裁決 {json.load(open(f"{O}/bt_pass.json", encoding="utf-8"))["allow"]}/{json.load(open(f"{O}/bt_pass.json", encoding="utf-8"))["tool_calls_proposed"]} ALLOW 後執行）：{len(r['pos_table'])} 筆移動，位置誤差平均 {r['pos_err_mm_mean']} mm、最大 {r['pos_err_mm_max']} mm；姿態誤差最大 {r['ori_err_deg_max']}°；"
       f"夾爪 DO0 {sum(g['do0_end'] == g['expect'] for g in r['gripper'])}/{len(r['gripper'])} 符合；實耗 {r['run_time_s']} s。姿態由已裁決的 rx/ry/rz 轉成 UR 旋轉向量。URSim 為運動學模擬，只證明指令格式與座標轉換正確，不代表真機精度。")
 open(f'{O}/ursim_error_table.md', 'w', encoding='utf-8').write(t)
 print(md); print(t[-400:])

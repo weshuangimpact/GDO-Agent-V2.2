@@ -1,6 +1,6 @@
 {
  "gdo_sandbox": "5.0",
- "generated_at": "2026-12-02T14:56:57.846Z",
+ "generated_at": "2026-12-03T10:24:19.749Z",
  "bt": {
   "_demo": {
    "title": "展示 3：抓取點貼牆 → 撞擊料箱（FAIL）",
@@ -91,7 +91,7 @@
    "grasp": "OK",
    "placed": true,
    "placement_error_m": 0.0008,
-   "cycle_time_s": 11.958,
+   "cycle_time_s": 11.967,
    "collisions": [
     {
      "a": "gripper",
@@ -124,7 +124,7 @@
   "total": 3,
   "success": 3,
   "collisions": 1,
-  "total_time_s": 38.09,
+  "total_time_s": 38.1,
   "verdict": "FAIL"
  },
  "goal": null,

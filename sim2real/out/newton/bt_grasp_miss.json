@@ -8,10 +8,10 @@
    "target": "shaft_top",
    "lift_m": 0.6457,
    "grasp": "OK",
-   "placement_error_m": 0.0006,
+   "placement_error_m": 0.0005,
    "placed": true,
    "carry_offset_m": 0.0245,
-   "cycle_time_s": 13.19,
+   "cycle_time_s": 12.89,
    "collisions": []
   },
   {
@@ -20,7 +20,7 @@
    "grasp": "MISS",
    "placed": false,
    "reason": "TCP 不在目標包圍盒內",
-   "cycle_time_s": 3.58,
+   "cycle_time_s": 3.03,
    "collisions": []
   },
   {
@@ -28,10 +28,10 @@
    "target": "central_t_assembly",
    "lift_m": 0.5455,
    "grasp": "OK",
-   "placement_error_m": 0.007,
+   "placement_error_m": 0.0069,
    "placed": true,
    "carry_offset_m": 0.0311,
-   "cycle_time_s": 12.28,
+   "cycle_time_s": 11.98,
    "collisions": []
   }
  ],
@@ -39,8 +39,8 @@
   "total": 3,
   "success": 2,
   "collisions": 0,
-  "total_time_s": 29.05,
+  "total_time_s": 27.9,
   "verdict": "FAIL"
  },
- "wall_s": 18.95
+ "wall_s": 13.39
 }
